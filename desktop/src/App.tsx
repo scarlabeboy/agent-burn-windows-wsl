@@ -623,6 +623,7 @@ export default function App({ initialSettings, onThemeChange }: {
                         scopedAt={claude?.observedAtMs}
                         multi={multi}
                         raw={multi && card.harness === "claude"}
+                        readError={card.sourceId ? quotaErrors[`${card.sourceId}|${card.harness}`] : undefined}
                       />
                     );
                   })}

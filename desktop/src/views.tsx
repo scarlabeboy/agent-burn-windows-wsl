@@ -21,11 +21,13 @@ import {
   formatDay,
   formatAge,
   formatDuration,
+  forecast,
   freshness,
   isMonthly,
   projectable,
   projectedUse,
   pastGauge,
+  quotaFailure,
   type GaugeModel,
   type QuotaCard,
 } from "./quota";
@@ -734,6 +736,7 @@ export function QuotaSection({
   scopedAt,
   multi = false,
   raw = false,
+  readError,
 }: {
   card: QuotaCard;
   resetCredits?: number;
@@ -745,6 +748,8 @@ export function QuotaSection({
   multi?: boolean;
   /** Readings recorded as measured (several Claude Code accounts): the curves follow them. */
   raw?: boolean;
+  /** The last failed read of the card's source, kept until a reading succeeds. */
+  readError?: string;
 }) {
   const weekly = card.weekly;
   const monthly = isMonthly(weekly.window.windowMinutes);
@@ -752,7 +757,13 @@ export function QuotaSection({
   const emptyAt = weekly.minutesToEmpty !== null ? card.observedAt + weekly.minutesToEmpty * 60_000 : null;
   const nowMs = useNow(15_000);
   const state = freshness(card.observedAt, nowMs);
+  // A live reading far enough along that ends with quota left: said in green, like the gauges.
+  const onTrack =
+    emptyAt === null && state.fresh && !cycleEnded(weekly, nowMs) ? forecast(weekly) : null;
+  // No longer live, as the side bar greys its pills: the projection may be out of date, so the
+  // red and green banners give way to a grey one. A failed read says why when the CLI did.
   const text = t().views;
+  const cause = readError === undefined ? undefined : (quotaFailure([readError]) ?? text.staleUnreadable);
   return (
     <section className="card">
       <header className="card-head">
@@ -772,12 +783,23 @@ export function QuotaSection({
           </span>
         </InfoTooltip>
       </header>
-      {emptyAt !== null && (
+      {!state.fresh && (
+        <div className="banner stale">
+          <strong>{text.staleTitle(state.label)}</strong> {cause ? text.staleFailed(cause) : text.staleWaiting}
+        </div>
+      )}
+      {emptyAt !== null && state.fresh && (
         <div className="banner">
           <strong>{text.limitReached(formatDay(emptyAt), monthly)}</strong>{" "}
           {spend.perDay
             ? text.stayUnder(decimal(spend.percent), formatDay(weekly.endMs))
             : text.leftToLast(whole(spend.percent), formatDay(weekly.endMs))}
+        </div>
+      )}
+      {onTrack && (
+        <div className="banner ok">
+          <strong>{text.onTrack(whole(onTrack.remainingAtReset), formatDay(weekly.endMs))}</strong>
+          {spend.perDay && <> {text.upTo(decimal(spend.percent))}</>}
         </div>
       )}
       {/* A plan with only a monthly quota (Codex Free) has no session: its card fills the row. */}

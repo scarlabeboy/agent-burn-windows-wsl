@@ -27,6 +27,10 @@
   --error-border: rgba(255, 93, 108, 0.4);
   --banner-bg: rgba(255, 93, 108, 0.1);
   --banner-border: rgba(255, 93, 108, 0.35);
+  --banner-ok-bg: rgba(46, 213, 115, 0.08);
+  --banner-ok-border: rgba(46, 213, 115, 0.3);
+  --banner-stale-bg: rgba(154, 154, 162, 0.08);
+  --banner-stale-border: rgba(154, 154, 162, 0.3);
   --gauge-danger-border: rgba(255, 93, 108, 0.45);
   --pace-ok-bg: rgba(46, 213, 115, 0.12);
   --pace-bad-bg: rgba(255, 93, 108, 0.12);
@@ -71,6 +75,10 @@
   --error-border: rgba(214, 52, 71, 0.4);
   --banner-bg: rgba(214, 52, 71, 0.1);
   --banner-border: rgba(214, 52, 71, 0.35);
+  --banner-ok-bg: rgba(31, 157, 85, 0.08);
+  --banner-ok-border: rgba(31, 157, 85, 0.3);
+  --banner-stale-bg: rgba(107, 107, 118, 0.08);
+  --banner-stale-border: rgba(107, 107, 118, 0.3);
   --gauge-danger-border: rgba(214, 52, 71, 0.45);
   --pace-ok-bg: rgba(31, 157, 85, 0.12);
   --pace-bad-bg: rgba(214, 52, 71, 0.12);
@@ -372,6 +380,8 @@ th .sort:hover, th .sort.on { color: var(--text); }
   background: var(--banner-bg); border: 1px solid var(--banner-border);
   color: var(--danger); border-radius: 10px; padding: 10px 14px; margin-bottom: 14px;
 }
+.banner.stale { background: var(--banner-stale-bg); border-color: var(--banner-stale-border); color: var(--muted); }
+.banner.ok { background: var(--banner-ok-bg); border-color: var(--banner-ok-border); color: var(--ok); }
 .gauge-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
 .gauge-card { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
 .gauge-card.danger { border-color: var(--gauge-danger-border); }
