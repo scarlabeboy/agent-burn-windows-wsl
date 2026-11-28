@@ -380,7 +380,10 @@ th .sort:hover, th .sort.on { color: var(--text); }
 .banner {
   background: var(--banner-bg); border: 1px solid var(--banner-border);
   color: var(--danger); border-radius: 10px; padding: 10px 14px; margin-bottom: 14px;
+  display: flex; align-items: flex-start; gap: 10px;
 }
+/* The icon sits on the first line of the text, which can wrap. */
+.banner > svg { flex: none; margin-top: 2px; }
 .banner.stale { background: var(--banner-stale-bg); border-color: var(--banner-stale-border); color: var(--muted); }
 .banner.ok { background: var(--banner-ok-bg); border-color: var(--banner-ok-border); color: var(--ok); }
 .gauge-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }

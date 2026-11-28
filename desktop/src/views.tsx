@@ -797,21 +797,31 @@ export function QuotaSection({
       </header>
       {!state.fresh && (
         <div className="banner stale">
-          <strong>{text.staleTitle(state.label)}</strong> {cause ? text.staleFailed(cause) : text.staleWaiting}
+          <Glyph kind="clock" size={16} />
+          <span>
+            <strong>{text.staleTitle}</strong> {text.staleRead(state.label)}{" "}
+            {cause ? text.staleFailed(cause) : text.staleWaiting}
+          </span>
         </div>
       )}
       {emptyAt !== null && current && (
         <div className="banner">
-          <strong>{text.limitReached(formatDay(emptyAt), monthly)}</strong>{" "}
-          {spend.perDay
-            ? text.stayUnder(decimal(spend.percent), formatDay(weekly.endMs))
-            : text.leftToLast(whole(spend.percent), formatDay(weekly.endMs))}
+          <Glyph kind="alert" size={16} />
+          <span>
+            <strong>{text.limitReached(formatDay(emptyAt), monthly)}</strong>{" "}
+            {spend.perDay
+              ? text.stayUnder(decimal(spend.percent), formatDay(weekly.endMs))
+              : text.leftToLast(whole(spend.percent), formatDay(weekly.endMs))}
+          </span>
         </div>
       )}
       {onTrack && (
         <div className="banner ok">
-          <strong>{text.onTrack(whole(onTrack.remainingAtReset), formatDay(weekly.endMs))}</strong>
-          {spend.perDay && <> {text.upTo(decimal(spend.percent))}</>}
+          <Glyph kind="check" size={16} />
+          <span>
+            <strong>{text.onTrack}</strong> {text.leftAtReset(whole(onTrack.remainingAtReset), formatDay(weekly.endMs))}
+            {spend.perDay && <> {text.upTo(decimal(spend.percent))}</>}
+          </span>
         </div>
       )}
       {/* A plan with only a monthly quota (Codex Free) has no session: its card fills the row. */}
