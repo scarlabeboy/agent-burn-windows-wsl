@@ -364,6 +364,7 @@ export const fr = {
     atReset: (percent: string) => `≈ ${percent} % au reset`,
     emptyOn: (day: string) => `Vide ${day}`,
     now: "Maintenant",
+    lastReading: "Dernier relevé",
   },
   limit: {
     title: "Limite hebdomadaire utilisée par jour",

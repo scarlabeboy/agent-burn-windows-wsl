@@ -4,6 +4,7 @@ import { test } from "node:test";
 import {
   budget,
   formatAxis,
+  formatDay,
   FRESH_MS,
   freshness,
   gauge,
@@ -193,4 +194,12 @@ test("the projected use follows the reading on screen, as the CLI works it out",
   assert.equal(Math.round(projectedUse({ windowMinutes: 10080, usedPercent: 32, elapsedPercent: 10 })), 320);
   assert.equal(projectedUse({ windowMinutes: 10080, usedPercent: 61, elapsedPercent: 84 }).toFixed(1), "72.6");
   assert.equal(projectedUse({ windowMinutes: 10080, usedPercent: 50, elapsedPercent: 0.1 }), 999);
+});
+
+test("a day six days away or more carries its date, a nearer one only its weekday", () => {
+  const now = new Date(2026, 10, 29, 12, 0).getTime();
+  const day = 24 * 3_600_000;
+  assert.doesNotMatch(formatDay(now + 2 * day, now), /\d{2}\/\d{2}/);
+  assert.match(formatDay(now + 20 * day, now), /19\/12/);
+  assert.match(formatDay(now - 10 * day, now), /19\/11/);
 });

@@ -358,6 +358,7 @@ export const en: Strings = {
     atReset: (percent: string) => `≈ ${percent}% at reset`,
     emptyOn: (day: string) => `Empty ${day}`,
     now: "Now",
+    lastReading: "Last reading",
   },
   limit: {
     title: "Weekly limit used per day",

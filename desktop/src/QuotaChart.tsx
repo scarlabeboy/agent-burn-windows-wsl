@@ -21,10 +21,22 @@ interface Props {
   wide?: boolean;
   /** The samples as measured, without the filter (several Claude Code accounts). */
   raw?: boolean;
+  /** The reading is no longer live: its point is the last reading, not now, and has no forecast. */
+  stale?: boolean;
 }
 
 /** Remaining quota over one window: recorded steps, even pace, and the forecast to the reset. */
-export function QuotaChart({ harness, model, observedAt, color, weekly, past = false, wide = false, raw = false }: Props) {
+export function QuotaChart({
+  harness,
+  model,
+  observedAt,
+  color,
+  weekly,
+  past = false,
+  wide = false,
+  raw = false,
+  stale = false,
+}: Props) {
   const W = wide ? WIDE_W : NARROW_W;
   const { startMs, endMs } = model;
   const x = (t: number) =>
@@ -57,7 +69,7 @@ export function QuotaChart({ harness, model, observedAt, color, weekly, past = f
     `${recorded} L ${x(observedAt)} ${y(pace(observedAt))} ` +
     `L ${x(points[0].t)} ${y(pace(points[0].t))} Z`;
 
-  const projection = past ? null : forecast(model);
+  const projection = past || stale ? null : forecast(model);
   const nowX = x(observedAt);
   const nowY = y(model.remaining);
   const emptyAt = projection?.emptyAtMs ?? null;
@@ -167,7 +179,7 @@ export function QuotaChart({ harness, model, observedAt, color, weekly, past = f
         <>
           <line x1={nowX} x2={nowX} y1={PAD.top} y2={H - PAD.bottom} stroke={color} strokeOpacity="0.5" />
           <text x={nowX} y={PAD.top - 8} textAnchor={nowAnchor} className="qnote" fill={color}>
-            {t().chart.now}
+            {stale ? t().chart.lastReading : t().chart.now}
           </text>
         </>
       )}

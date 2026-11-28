@@ -695,7 +695,16 @@ function GaugeCard({
           </span>
         )}
       </div>
-      <QuotaChart harness={card.harness} model={model} observedAt={card.observedAt} color={color} weekly={weekly} wide={wide} raw={raw} />
+      <QuotaChart
+        harness={card.harness}
+        model={model}
+        observedAt={card.observedAt}
+        color={color}
+        weekly={weekly}
+        wide={wide}
+        raw={raw}
+        stale={!freshness(card.observedAt, nowMs).fresh}
+      />
     </div>
   );
 }

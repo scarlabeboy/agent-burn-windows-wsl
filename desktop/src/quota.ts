@@ -263,7 +263,12 @@ export const formatAxis = (ms: number, weekly: boolean): string =>
     minute: "2-digit",
   }).format(ms);
 
-export const formatDay = (ms: number): string =>
-  new Intl.DateTimeFormat(locale(), { weekday: "short", hour: "2-digit", minute: "2-digit" }).format(
-    ms,
-  );
+/** Six days away or more, a weekday alone would read as the coming one: the date is added. */
+const DATED_MS = 6 * 1440 * MINUTE_MS;
+export const formatDay = (ms: number, nowMs = Date.now()): string =>
+  new Intl.DateTimeFormat(locale(), {
+    weekday: "short",
+    ...(Math.abs(ms - nowMs) >= DATED_MS ? { day: "2-digit", month: "2-digit" } : {}),
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(ms);
