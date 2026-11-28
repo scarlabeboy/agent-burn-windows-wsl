@@ -757,12 +757,15 @@ export function QuotaSection({
   const emptyAt = weekly.minutesToEmpty !== null ? card.observedAt + weekly.minutesToEmpty * 60_000 : null;
   const nowMs = useNow(15_000);
   const state = freshness(card.observedAt, nowMs);
+  // The red and green banners speak of a live reading of a cycle still running.
+  const current = state.fresh && !cycleEnded(weekly, nowMs);
   // A live reading far enough along that ends with quota left: said in green, like the gauges.
-  const onTrack =
-    emptyAt === null && state.fresh && !cycleEnded(weekly, nowMs) ? forecast(weekly) : null;
+  // Less than half a point left at the reset reads 0 %: that is no longer on track.
+  const ahead = emptyAt === null && current ? forecast(weekly) : null;
+  const onTrack = ahead && ahead.remainingAtReset >= 0.5 ? ahead : null;
+  const text = t().views;
   // No longer live, as the side bar greys its pills: the projection may be out of date, so the
   // red and green banners give way to a grey one. A failed read says why when the CLI did.
-  const text = t().views;
   const cause = readError === undefined ? undefined : (quotaFailure([readError]) ?? text.staleUnreadable);
   return (
     <section className="card">
@@ -788,7 +791,7 @@ export function QuotaSection({
           <strong>{text.staleTitle(state.label)}</strong> {cause ? text.staleFailed(cause) : text.staleWaiting}
         </div>
       )}
-      {emptyAt !== null && state.fresh && (
+      {emptyAt !== null && current && (
         <div className="banner">
           <strong>{text.limitReached(formatDay(emptyAt), monthly)}</strong>{" "}
           {spend.perDay

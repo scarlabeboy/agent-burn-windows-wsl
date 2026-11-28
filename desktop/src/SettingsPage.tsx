@@ -1,5 +1,5 @@
 import { openUrl } from "@tauri-apps/plugin-opener";
-import { useState } from "react";
+import { useState, type KeyboardEvent } from "react";
 import appLogo from "../src-tauri/icons/128x128@2x.png";
 import { DataFolderSettings } from "./DataFolderSettings";
 import { REFRESH_CHOICES } from "./api";
@@ -83,17 +83,35 @@ export function SettingsPage({
     updates: text.settings.updates,
     about: text.settings.about,
   };
+  // Arrow keys, Home and End move between tabs and open them, as in a tab bar of the system.
+  const step = (event: KeyboardEvent, index: number) => {
+    const last = TABS.length - 1;
+    const target =
+      event.key === "ArrowRight" ? (index === last ? 0 : index + 1)
+      : event.key === "ArrowLeft" ? (index === 0 ? last : index - 1)
+      : event.key === "Home" ? 0
+      : event.key === "End" ? last
+      : null;
+    if (target === null) return;
+    event.preventDefault();
+    open(TABS[target].id);
+    document.getElementById(`set-tab-${TABS[target].id}`)?.focus();
+  };
   return (
     <div className="settings">
       <div className="set-tabs" role="tablist" aria-label={text.app.settings}>
-        {TABS.map(({ id, icon }) => (
+        {TABS.map(({ id, icon }, index) => (
           <button
             key={id}
+            id={`set-tab-${id}`}
             type="button"
             role="tab"
             aria-selected={tab === id}
+            aria-controls="set-panel"
+            tabIndex={tab === id ? 0 : -1}
             className={`set-tab${tab === id ? " on" : ""}`}
             onClick={() => open(id)}
+            onKeyDown={(event) => step(event, index)}
           >
             <Glyph kind={icon} size={20} />
             <span>{names[id]}</span>
@@ -101,267 +119,269 @@ export function SettingsPage({
         ))}
       </div>
 
-      {tab === "general" && (
-        <SettingsCard id="general" title={text.settings.general} icon={<Glyph kind="general" size={16} />}>
-          <SettingRow title={text.settings.language} description={text.settings.languageHint}>
-            <select
-              value={lang}
-              onChange={(event) => updateSettings({ ...settings, language: event.target.value as Lang })}
-            >
-              {(Object.keys(LANG_NAMES) as Lang[]).map((value) => (
-                <option key={value} value={value}>
-                  {LANG_NAMES[value]}
-                </option>
-              ))}
-            </select>
-          </SettingRow>
-          <SettingRow title={text.settings.theme} description={text.settings.themeHints[settings.theme]}>
-            <select
-              aria-label={text.settings.theme}
-              value={settings.theme}
-              onChange={(event) => {
-                const theme = event.target.value;
-                if (theme === "system" || theme === "dark" || theme === "light") {
-                  updateSettings({ ...settings, theme });
-                }
-              }}
-            >
-              <option value="system">{text.settings.themes.system}</option>
-              <option value="dark">{text.settings.themes.dark}</option>
-              <option value="light">{text.settings.themes.light}</option>
-            </select>
-          </SettingRow>
-        </SettingsCard>
-      )}
-
-      {tab === "background" && (
-        <SettingsCard id="background" title={text.settings.background} icon={<Glyph kind="monitor" size={16} />}>
-          <SettingRow title={text.settings.autostart} description={text.settings.autostartHint}>
-            <Switch
-              checked={autostart ?? false}
-              disabled={autostart === null || autostartBusy}
-              tip={autostartBusy ? text.settings.autostartBusy : undefined}
-              label={text.settings.autostart}
-              onChange={toggleAutostart}
-            />
-          </SettingRow>
-          <SettingRow title={text.settings.restartOnCrash} description={text.settings.restartOnCrashHint}>
-            <Switch
-              checked={settings.restartOnCrash}
-              label={text.settings.restartOnCrash}
-              onChange={(next) => updateSettings({ ...settings, restartOnCrash: next })}
-            />
-          </SettingRow>
-          <SettingRow title={text.settings.tray} description={text.settings.trayHint}>
-            <Switch
-              checked={settings.closeToTray}
-              label={text.settings.tray}
-              onChange={(next) => updateSettings({ ...settings, closeToTray: next })}
-            />
-          </SettingRow>
-          <SettingRow
-            title={text.settings.trayIcon}
-            description={quotasOn ? text.settings.trayIconHint : text.settings.trayIconIdle}
-          >
-            <select
-              aria-label={text.settings.trayIcon}
-              value={settings.trayIcon}
-              disabled={!quotasOn}
-              onChange={(event) => updateSettings({ ...settings, trayIcon: event.target.value as Settings["trayIcon"] })}
-            >
-              <option value="logo">{text.settings.trayLogo}</option>
-              {QUOTA_HARNESSES.map((harness) => (
-                <option key={harness} value={harness}>
-                  {agentLabel(harness)}
-                </option>
-              ))}
-            </select>
-          </SettingRow>
-          {settings.trayIcon !== "logo" && (
-            <SettingRow title={text.settings.trayWindow} description={text.settings.trayWindowHints[settings.trayWindow]}>
+      <div id="set-panel" className="set-panel" role="tabpanel" aria-labelledby={`set-tab-${tab}`}>
+        {tab === "general" && (
+          <SettingsCard id="general" title={text.settings.general} icon={<Glyph kind="general" size={16} />}>
+            <SettingRow title={text.settings.language} description={text.settings.languageHint}>
               <select
-                aria-label={text.settings.trayWindow}
-                value={settings.trayWindow}
-                disabled={!quotasOn}
-                onChange={(event) => updateSettings({ ...settings, trayWindow: event.target.value as TrayWindow })}
+                value={lang}
+                onChange={(event) => updateSettings({ ...settings, language: event.target.value as Lang })}
               >
-                {(["tightest", "session", "weekly"] as TrayWindow[]).map((window) => (
-                  <option key={window} value={window}>
-                    {text.settings.trayWindows[window]}
+                {(Object.keys(LANG_NAMES) as Lang[]).map((value) => (
+                  <option key={value} value={value}>
+                    {LANG_NAMES[value]}
                   </option>
                 ))}
               </select>
             </SettingRow>
-          )}
-        </SettingsCard>
-      )}
-
-      {tab === "data" && (
-        <>
-          {/* The refresh comes first: under the offline switch it would look governed by it, as
-              the WSL mode is by its switch, while it keeps going offline. */}
-          <SettingsCard id="data" title={text.settings.data} icon={<Glyph kind="data" size={16} />}>
-            <SettingRow title={text.settings.refresh} description={refreshHint(settings.refreshMinutes)}>
+            <SettingRow title={text.settings.theme} description={text.settings.themeHints[settings.theme]}>
               <select
-                value={settings.refreshMinutes}
-                onChange={(event) => updateSettings({ ...settings, refreshMinutes: Number(event.target.value) })}
+                aria-label={text.settings.theme}
+                value={settings.theme}
+                onChange={(event) => {
+                  const theme = event.target.value;
+                  if (theme === "system" || theme === "dark" || theme === "light") {
+                    updateSettings({ ...settings, theme });
+                  }
+                }}
               >
-                <option value={0}>{text.settings.never}</option>
-                {/* A WSL scan with OpenCode takes about 30 s: every minute would read almost
-                    nonstop. 1 can come back here if scans get faster. */}
-                {REFRESH_CHOICES.map((minutes) => (
-                  <option key={minutes} value={minutes}>
-                    {text.settings.everyMinutes(minutes)}
-                  </option>
-                ))}
+                <option value="system">{text.settings.themes.system}</option>
+                <option value="dark">{text.settings.themes.dark}</option>
+                <option value="light">{text.settings.themes.light}</option>
               </select>
             </SettingRow>
-            <SettingRow title={text.settings.offline} description={offlineHint(settings.offline)}>
+          </SettingsCard>
+        )}
+
+        {tab === "background" && (
+          <SettingsCard id="background" title={text.settings.background} icon={<Glyph kind="monitor" size={16} />}>
+            <SettingRow title={text.settings.autostart} description={text.settings.autostartHint}>
               <Switch
-                checked={settings.offline}
-                label={text.settings.offline}
-                onChange={(next) => updateSettings({ ...settings, offline: next })}
+                checked={autostart ?? false}
+                disabled={autostart === null || autostartBusy}
+                tip={autostartBusy ? text.settings.autostartBusy : undefined}
+                label={text.settings.autostart}
+                onChange={toggleAutostart}
               />
             </SettingRow>
-          </SettingsCard>
-
-          <SettingsCard id="harnesses" title={text.app.harness} icon={<Glyph kind="flame" size={16} />}>
-            <HarnessSettings groups={harnessGroups} onToggle={toggleHarness} />
-            <p className="muted small set-note">{text.settings.harnessNote}</p>
-          </SettingsCard>
-
-          <SettingsCard id="folders" title={text.settings.foldersCard} icon={<Glyph kind="data" size={16} />}>
-            <DataFolderSettings settings={settings} updateSettings={updateSettings} />
-          </SettingsCard>
-        </>
-      )}
-
-      {tab === "accounts" && (
-        <>
-          <SettingsCard id="quotas" title={text.settings.quotasCard} icon={<Glyph kind="subscription" size={16} />}>
-            <SettingRow title={text.settings.quotas} description={quotaHint(settings)}>
+            <SettingRow title={text.settings.restartOnCrash} description={text.settings.restartOnCrashHint}>
               <Switch
-                checked={quotasOn}
-                disabled={settings.offline}
-                label={text.settings.quotas}
-                onChange={(next) => updateSettings({ ...settings, quotas: next })}
+                checked={settings.restartOnCrash}
+                label={text.settings.restartOnCrash}
+                onChange={(next) => updateSettings({ ...settings, restartOnCrash: next })}
               />
             </SettingRow>
-            {/* Renewal only happens on an online quota reading: without one the switch has no effect. */}
+            <SettingRow title={text.settings.tray} description={text.settings.trayHint}>
+              <Switch
+                checked={settings.closeToTray}
+                label={text.settings.tray}
+                onChange={(next) => updateSettings({ ...settings, closeToTray: next })}
+              />
+            </SettingRow>
             <SettingRow
-              title={text.settings.claudeRenew}
-              description={quotasOn ? text.settings.claudeRenewHint : text.settings.claudeRenewIdle}
+              title={text.settings.trayIcon}
+              description={quotasOn ? text.settings.trayIconHint : text.settings.trayIconIdle}
             >
-              <Switch
-                checked={settings.claudeRenew}
+              <select
+                aria-label={text.settings.trayIcon}
+                value={settings.trayIcon}
                 disabled={!quotasOn}
-                label={text.settings.claudeRenew}
-                onChange={(next) => updateSettings({ ...settings, claudeRenew: next })}
-              />
-            </SettingRow>
-          </SettingsCard>
-
-          <SettingsCard id="multi-account" title={text.settings.multiCard} icon={<Glyph kind="subscription" size={16} />}>
-            <MultiAccountSettings settings={settings} updateSettings={updateSettings} detectedPlans={detectedPlans} />
-          </SettingsCard>
-
-          {/* Hidden when there is no WSL to turn off; kept while off so it can be turned back on. */}
-          {showsWslCard(settings, hasDistros) && (
-            <SettingsCard id="wsl" title="WSL" icon={<EnvIcon env="wsl" size={16} />}>
-              <SettingRow
-                title={text.settings.wslRead}
-                description={settings.wslRead ? text.settings.wslReadOn : text.settings.wslReadOff}
+                onChange={(event) => updateSettings({ ...settings, trayIcon: event.target.value as Settings["trayIcon"] })}
               >
-                <Switch
-                  checked={settings.wslRead}
-                  label={text.settings.wslRead}
-                  onChange={(next) => updateSettings({ ...settings, wslRead: next })}
-                />
-              </SettingRow>
-              {/* The mode is kept while reading is off, and greyed out. */}
-              <SettingRow title={text.settings.wslModeTitle} description={text.settings.wslModeHints[settings.wslMode]}>
+                <option value="logo">{text.settings.trayLogo}</option>
+                {QUOTA_HARNESSES.map((harness) => (
+                  <option key={harness} value={harness}>
+                    {agentLabel(harness)}
+                  </option>
+                ))}
+              </select>
+            </SettingRow>
+            {settings.trayIcon !== "logo" && (
+              <SettingRow title={text.settings.trayWindow} description={text.settings.trayWindowHints[settings.trayWindow]}>
                 <select
-                  value={settings.wslMode}
-                  disabled={!settings.wslRead}
-                  onChange={(event) => updateSettings({ ...settings, wslMode: event.target.value as WslMode })}
+                  aria-label={text.settings.trayWindow}
+                  value={settings.trayWindow}
+                  disabled={!quotasOn}
+                  onChange={(event) => updateSettings({ ...settings, trayWindow: event.target.value as TrayWindow })}
                 >
-                  {(["auto", "keep"] as WslMode[]).map((mode) => (
-                    <option key={mode} value={mode}>
-                      {text.settings.wslModes[mode]}
+                  {(["tightest", "session", "weekly"] as TrayWindow[]).map((window) => (
+                    <option key={window} value={window}>
+                      {text.settings.trayWindows[window]}
                     </option>
                   ))}
                 </select>
               </SettingRow>
-            </SettingsCard>
-          )}
-        </>
-      )}
+            )}
+          </SettingsCard>
+        )}
 
-      {tab === "updates" && (
-        <SettingsCard id="updates" title={text.settings.updates} icon={<Glyph kind="updates" size={16} />}>
-          <SettingRow title={text.settings.autoUpdate} description={autoUpdateHint(settings.offline)}>
-            <Switch
-              checked={autoUpdateActive(settings)}
-              disabled={settings.offline}
-              label={text.settings.autoUpdate}
-              onChange={(next) => updateSettings({ ...settings, autoUpdate: next })}
-            />
-          </SettingRow>
-          {/* Checking stays at hand when a version is found: a newer one may follow. */}
-          <SettingRow
-            title={text.settings.installedVersion(appVersion)}
-            description={checkHint(updater.state, updater.checking, updater.checkError, updater.checkedAt, updater.nextAt)}
-          >
-            <button
-              className="btn"
-              disabled={settings.offline || updater.checking || updater.state.status === "installing"}
-              onClick={() => void updater.checkNow()}
-            >
-              {text.settings.checkNow}
-            </button>
-          </SettingRow>
-          {(updater.state.status === "available" || updater.state.status === "installing") && (
+        {tab === "data" && (
+          <>
+            {/* The refresh comes first: under the offline switch it would look governed by it, as
+                the WSL mode is by its switch, while it keeps going offline. */}
+            <SettingsCard id="data" title={text.settings.data} icon={<Glyph kind="data" size={16} />}>
+              <SettingRow title={text.settings.refresh} description={refreshHint(settings.refreshMinutes)}>
+                <select
+                  value={settings.refreshMinutes}
+                  onChange={(event) => updateSettings({ ...settings, refreshMinutes: Number(event.target.value) })}
+                >
+                  <option value={0}>{text.settings.never}</option>
+                  {/* A WSL scan with OpenCode takes about 30 s: every minute would read almost
+                      nonstop. 1 can come back here if scans get faster. */}
+                  {REFRESH_CHOICES.map((minutes) => (
+                    <option key={minutes} value={minutes}>
+                      {text.settings.everyMinutes(minutes)}
+                    </option>
+                  ))}
+                </select>
+              </SettingRow>
+              <SettingRow title={text.settings.offline} description={offlineHint(settings.offline)}>
+                <Switch
+                  checked={settings.offline}
+                  label={text.settings.offline}
+                  onChange={(next) => updateSettings({ ...settings, offline: next })}
+                />
+              </SettingRow>
+            </SettingsCard>
+
+            <SettingsCard id="harnesses" title={text.app.harness} icon={<Glyph kind="flame" size={16} />}>
+              <HarnessSettings groups={harnessGroups} onToggle={toggleHarness} />
+              <p className="muted small set-note">{text.settings.harnessNote}</p>
+            </SettingsCard>
+
+            <SettingsCard id="folders" title={text.settings.foldersCard} icon={<Glyph kind="data" size={16} />}>
+              <DataFolderSettings settings={settings} updateSettings={updateSettings} />
+            </SettingsCard>
+          </>
+        )}
+
+        {tab === "accounts" && (
+          <>
+            <SettingsCard id="quotas" title={text.settings.quotasCard} icon={<Glyph kind="subscription" size={16} />}>
+              <SettingRow title={text.settings.quotas} description={quotaHint(settings)}>
+                <Switch
+                  checked={quotasOn}
+                  disabled={settings.offline}
+                  label={text.settings.quotas}
+                  onChange={(next) => updateSettings({ ...settings, quotas: next })}
+                />
+              </SettingRow>
+              {/* Renewal only happens on an online quota reading: without one the switch has no effect. */}
+              <SettingRow
+                title={text.settings.claudeRenew}
+                description={quotasOn ? text.settings.claudeRenewHint : text.settings.claudeRenewIdle}
+              >
+                <Switch
+                  checked={settings.claudeRenew}
+                  disabled={!quotasOn}
+                  label={text.settings.claudeRenew}
+                  onChange={(next) => updateSettings({ ...settings, claudeRenew: next })}
+                />
+              </SettingRow>
+            </SettingsCard>
+
+            <SettingsCard id="multi-account" title={text.settings.multiCard} icon={<Glyph kind="subscription" size={16} />}>
+              <MultiAccountSettings settings={settings} updateSettings={updateSettings} detectedPlans={detectedPlans} />
+            </SettingsCard>
+
+            {/* Hidden when there is no WSL to turn off; kept while off so it can be turned back on. */}
+            {showsWslCard(settings, hasDistros) && (
+              <SettingsCard id="wsl" title="WSL" icon={<EnvIcon env="wsl" size={16} />}>
+                <SettingRow
+                  title={text.settings.wslRead}
+                  description={settings.wslRead ? text.settings.wslReadOn : text.settings.wslReadOff}
+                >
+                  <Switch
+                    checked={settings.wslRead}
+                    label={text.settings.wslRead}
+                    onChange={(next) => updateSettings({ ...settings, wslRead: next })}
+                  />
+                </SettingRow>
+                {/* The mode is kept while reading is off, and greyed out. */}
+                <SettingRow title={text.settings.wslModeTitle} description={text.settings.wslModeHints[settings.wslMode]}>
+                  <select
+                    value={settings.wslMode}
+                    disabled={!settings.wslRead}
+                    onChange={(event) => updateSettings({ ...settings, wslMode: event.target.value as WslMode })}
+                  >
+                    {(["auto", "keep"] as WslMode[]).map((mode) => (
+                      <option key={mode} value={mode}>
+                        {text.settings.wslModes[mode]}
+                      </option>
+                    ))}
+                  </select>
+                </SettingRow>
+              </SettingsCard>
+            )}
+          </>
+        )}
+
+        {tab === "updates" && (
+          <SettingsCard id="updates" title={text.settings.updates} icon={<Glyph kind="updates" size={16} />}>
+            <SettingRow title={text.settings.autoUpdate} description={autoUpdateHint(settings.offline)}>
+              <Switch
+                checked={autoUpdateActive(settings)}
+                disabled={settings.offline}
+                label={text.settings.autoUpdate}
+                onChange={(next) => updateSettings({ ...settings, autoUpdate: next })}
+              />
+            </SettingRow>
+            {/* Checking stays at hand when a version is found: a newer one may follow. */}
             <SettingRow
-              title={t().update.availableTitle(updater.state.version)}
-              description={foundHint(updater.state, settings.offline)}
+              title={text.settings.installedVersion(appVersion)}
+              description={checkHint(updater.state, updater.checking, updater.checkError, updater.checkedAt, updater.nextAt)}
             >
-              <button className="btn primary" onClick={openUpdate}>
-                {text.settings.seeVersion(updater.state.version)}
+              <button
+                className="btn"
+                disabled={settings.offline || updater.checking || updater.state.status === "installing"}
+                onClick={() => void updater.checkNow()}
+              >
+                {text.settings.checkNow}
               </button>
             </SettingRow>
-          )}
-        </SettingsCard>
+            {(updater.state.status === "available" || updater.state.status === "installing") && (
+              <SettingRow
+                title={t().update.availableTitle(updater.state.version)}
+                description={foundHint(updater.state, settings.offline)}
+              >
+                <button className="btn primary" onClick={openUpdate}>
+                  {text.settings.seeVersion(updater.state.version)}
+                </button>
+              </SettingRow>
+            )}
+          </SettingsCard>
 
-      )}
+        )}
 
-      {tab === "about" && (
-        <section className="set-card about">
-          <img className="about-logo" src={appLogo} alt="" width={96} height={96} />
-          <h3 className="about-name">Agent Burn Windows</h3>
-          {appVersion && <p className="muted about-version">{text.settings.version(appVersion)}</p>}
-          <p className="about-hint">{text.settings.aboutHint}</p>
-          <div className="about-links">
-            <button className="btn" onClick={() => void openUrl(REPO_URL)}>
-              {text.settings.repo}
-            </button>
-            <button className="btn" onClick={() => void openUrl(MELVYNX_URL)}>
-              Agent Burn ↗
-            </button>
-            <button className="btn" onClick={() => void openUrl(DAVID_URL)}>
-              DavidSZD ↗
-            </button>
-          </div>
-          <p className="muted small about-credits">
-            {text.settings.originHint} {text.settings.inspirationHint}
-          </p>
-          <p className="muted small about-credits">
-            {text.settings.logos} · {text.settings.logosHint}{" "}
-            <button className="link" onClick={() => void openUrl(CREDITS_URL)}>
-              {text.settings.credits}
-            </button>
-          </p>
-        </section>
-      )}
+        {tab === "about" && (
+          <section className="set-card about">
+            <img className="about-logo" src={appLogo} alt="" width={96} height={96} />
+            <h3 className="about-name">Agent Burn Windows</h3>
+            {appVersion && <p className="muted about-version">{text.settings.version(appVersion)}</p>}
+            <p className="about-hint">{text.settings.aboutHint}</p>
+            <div className="about-links">
+              <button className="btn" onClick={() => void openUrl(REPO_URL)}>
+                {text.settings.repo}
+              </button>
+              <button className="btn" onClick={() => void openUrl(MELVYNX_URL)}>
+                Agent Burn ↗
+              </button>
+              <button className="btn" onClick={() => void openUrl(DAVID_URL)}>
+                DavidSZD ↗
+              </button>
+            </div>
+            <p className="muted small about-credits">
+              {text.settings.originHint} {text.settings.inspirationHint}
+            </p>
+            <p className="muted small about-credits">
+              {text.settings.logos} · {text.settings.logosHint}{" "}
+              <button className="link" onClick={() => void openUrl(CREDITS_URL)}>
+                {text.settings.credits}
+              </button>
+            </p>
+          </section>
+        )}
+      </div>
     </div>
   );
 }
