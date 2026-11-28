@@ -6,6 +6,26 @@ app shows before installing an update (`scripts/prepare-release.ps1`). Only `###
 Improvements, Fixes, Removed) and an `#### Français` block (Nouveautés, Améliorations,
 Corrections, Retiré); the app shows the block of its language. Older sections are French only.
 
+## 0.8.1
+
+#### English
+
+### New
+- Settings are split into tabs (General, Background, Data, Accounts, Updates, About) instead of one long page. The About tab shows the app's logo, version and links.
+- The quota card says when you are on track: a green banner gives the share expected at the reset and how much you can use per day. When the reading is no longer live, a grey banner replaces it and says why the last read failed.
+
+### Fixes
+- With a single week or month in range, the spend chart no longer draws one bar across the whole width.
+
+#### Français
+
+### Nouveautés
+- Les réglages sont répartis en onglets (Général, Arrière-plan, Données, Comptes, Mises à jour, À propos) au lieu d'une longue page. L'onglet À propos montre le logo, la version et les liens de l'app.
+- La carte quota dit quand vous êtes dans les temps : un bandeau vert donne la part qui restera au reset et combien utiliser par jour. Quand le relevé n'est plus en direct, un bandeau gris le remplace et dit pourquoi la dernière lecture a échoué.
+
+### Corrections
+- Avec une seule semaine ou un seul mois dans la période, le graphique des dépenses ne dessine plus une barre sur toute la largeur.
+
 ## 0.8.0
 
 #### English
