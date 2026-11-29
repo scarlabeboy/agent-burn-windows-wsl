@@ -1,18 +1,24 @@
 # Agent Burn for Windows
 
 An unofficial Windows desktop port of [Agent Burn](https://github.com/Melvynx/agent-burn) by
-[Melvynx](https://github.com/Melvynx). It is a fork: everything outside `desktop/` is his work,
-kept in sync with upstream.
+[Melvynx](https://github.com/Melvynx). It is a fork: the Windows app in `desktop/` is written
+for this fork, and the CLI in `rust/` comes from Agent Burn and is changed here. Upstream
+changes were last merged on 17 November 2026; later ones are not merged automatically.
 
 The app reads Claude Code, Codex, OpenCode and the other supported harnesses on native Windows,
 and inside WSL if you use it, and shows usage, cost and subscription quotas for each
-environment or for the whole computer. It runs Melvynx's CLI from `rust/` as a sidecar and
-renders its JSON; the cost calculation is his, unchanged except for Codex Auto-review. The
-CLI additions are small: the Codex 5-hour window in the quota reading, each model's reference
-rates in the JSON summary and a flag when the current prices could not be downloaded, a
-switch that stops it from renewing the Claude Code sign-in, and
-Codex Auto-review shown under its own name and priced as the model OpenAI announced for it,
-instead of the latest GPT model.
+environment or for the whole computer. It runs the CLI from `rust/` as a sidecar and renders
+its JSON. The cost calculation is Agent Burn's; this fork changes the CLI in these places:
+
+- the Codex 5-hour window in the quota reading;
+- each model's reference rates in the JSON summary, and a flag when the current prices could
+  not be downloaded;
+- Codex Auto-review shown under its own name and priced as the model OpenAI announced for it,
+  instead of the latest GPT model;
+- a switch that stops it from renewing the Claude Code sign-in, and a renewal that keeps a WSL
+  sign-in file private;
+- extra Claude Code and Codex data folders, added in the app's settings;
+- an updated TLS stack.
 
 ![Overview of Windows and WSL together](../desktop/docs/overview.jpg)
 

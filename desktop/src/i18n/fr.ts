@@ -138,7 +138,7 @@ export const fr = {
     about: "À propos",
     version: (version: string) => `Version ${version}`,
     aboutHint:
-      "Portage Windows et WSL non officiel d'Agent Burn, de Melvynx. Licence MIT. Les coûts viennent de son CLI, sans modification.",
+      "Portage Windows et WSL non officiel d'Agent Burn, de Melvynx. Licence MIT. Les coûts viennent de son CLI, adapté par ce fork.",
     repo: "Dépôt GitHub ↗",
     originHint: "Agent Burn : le CLI, l'application macOS et le site de Melvynx.",
     inspirationHint: "Le fork Windows d'Agent Burn de David, qui a inspiré certaines idées.",

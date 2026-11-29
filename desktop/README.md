@@ -4,12 +4,14 @@ Tauri v2 + React/TypeScript desktop app that reads Agent Burn usage for native W
 for WSL (optional), and for both combined (Computer). It runs the Agent Burn CLI from
 `../rust` as a sidecar and renders its JSON; usage and costs always come from it. The only
 logs the app reads itself are Codex's session logs, for the quota history (`backfill.rs`).
-The CLI is Melvynx's
-code with four small additions: the Codex 5-hour window (`sessionWindow`) in the quota
-reading, each model's reference rates (`pricing`) in `summary --json`,
-`AGENT_BURN_NO_RENEW`, which stops it from renewing the Claude sign-in, and Codex Auto-review
-shown under its own name (`codex-auto-review`) instead of the latest GPT model. Cost
-calculation is untouched, except for Auto-review, priced as the model OpenAI announced for it.
+The CLI comes
+from Melvynx's Agent Burn and is changed in this fork: the Codex 5-hour window
+(`sessionWindow`) in the quota reading, each model's reference rates (`pricing`) in
+`summary --json` and `pricingFallback` when the current prices could not be downloaded,
+`AGENT_BURN_NO_RENEW`, which stops it from renewing the Claude sign-in, a WSL sign-in file kept
+private when renewed, extra Claude Code and Codex data folders, an updated TLS stack, and Codex
+Auto-review shown under its own name (`codex-auto-review`) instead of the latest GPT model. Cost
+calculation is Agent Burn's, except for Auto-review, priced as the model OpenAI announced for it.
 
 ![Overview of Windows and WSL together](docs/overview.jpg)
 

@@ -26,7 +26,7 @@ Open an issue first, so we can agree on the change before you spend time on it.
 
 - The Windows app lives in [`desktop/`](../desktop/README.md); its rules for code and tests
   are in [`desktop/AGENTS.md`](../desktop/AGENTS.md).
-- Everything outside `desktop/` is [Melvynx's Agent Burn](https://github.com/Melvynx/agent-burn),
-  kept in sync with upstream. A change to the CLI itself belongs there, in his repository,
-  which has its own [contributing guide](../CONTRIBUTING.md).
+- The CLI in `rust/` comes from [Melvynx's Agent Burn](https://github.com/Melvynx/agent-burn)
+  and is changed in this fork (see the [README](README.md)). Open an issue here before
+  changing it too.
 - Using AI tools is fine, as long as you understand and have tested what you submit.

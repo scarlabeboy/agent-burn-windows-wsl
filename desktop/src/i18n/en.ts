@@ -136,7 +136,7 @@ export const en: Strings = {
     about: "About",
     version: (version: string) => `Version ${version}`,
     aboutHint:
-      "Unofficial Windows and WSL port of Agent Burn, by Melvynx. MIT license. Costs come from his CLI, unchanged.",
+      "Unofficial Windows and WSL port of Agent Burn, by Melvynx. MIT license. Costs come from his CLI, adapted by this fork.",
     repo: "GitHub repository ↗",
     originHint: "Agent Burn: Melvynx's CLI, macOS app and website.",
     inspirationHint: "David's Windows fork of Agent Burn, which inspired some ideas.",
