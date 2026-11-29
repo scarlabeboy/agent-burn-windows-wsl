@@ -43,7 +43,9 @@ updates itself from it.
   (Windows, or each WSL distribution): it stores `~/.claude/.credentials.json`, which the app
   reads. The Claude desktop app alone does not store it, so install Claude Code and run `claude`
   once to sign in. If you then only use the Claude apps, also turn on **Renew the Claude Code
-  sign-in** (see Privacy), or the quota is lost a few hours later.
+  sign-in** (see Privacy), or the quota is lost a few hours later. Even renewed, the sign-in
+  ends about four weeks after `/login`: the app warns three days before, then run `claude` and
+  `/login` again in that environment (Windows or the WSL distribution named).
 - **WSL is optional.** On Windows alone, the app reads your Windows harnesses. If you have WSL
   distributions, it can read them too; that can be turned off in the settings.
 

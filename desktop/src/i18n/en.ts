@@ -45,6 +45,18 @@ export const en: Strings = {
     quotaSignIn: (command: string) =>
       "No readable sign-in, or the service does not answer. " +
       `Sign in with the ${command} command; an API key has no quota.`,
+    signInWindows: "on Windows",
+    signInWsl: (distro: string) => `in WSL · ${distro}`,
+    signInTerminalWindows: "in a Windows terminal",
+    signInTerminalWsl: (distro: string) => `in WSL (${distro})`,
+    signInEndedTitle: (where: string) => `Claude Code sign-in expired ${where}.`,
+    signInEnded: (date: string, terminal: string) =>
+      `It can no longer be renewed since ${date}, so the quota is not read. Run claude, then /login ${terminal}.`,
+    signInSoonTitle: (where: string) => `Claude Code sign-in to renew ${where}.`,
+    signInSoon: (left: string, date: string, terminal: string) =>
+      `It expires in ${left} (${date}). Run claude, then /login ${terminal} to extend it.`,
+    signInOver: (date: string, terminal: string) =>
+      `It can no longer be renewed since ${date}: the quota will stop within a few hours. Run claude, then /login ${terminal}.`,
     limitUsageUnread:
       "Weekly limit per day not read: no Codex sign-in in this environment, or the dashboard cannot be reached.",
     limitUsageLoading: "Reading the weekly limit per day…",
@@ -221,6 +233,7 @@ export const en: Strings = {
     distroStopped: "distribution stopped",
     distroMissing: "distribution not found",
     unexpected: "unexpected error",
+    signInEnded: "Claude Code sign-in expired, run /login again",
   },
   status: {
     updating: "Updating…",

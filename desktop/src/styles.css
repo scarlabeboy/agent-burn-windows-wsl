@@ -384,6 +384,11 @@ th .sort:hover, th .sort.on { color: var(--text); }
 
 .notice { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; color: var(--muted); }
 .notice.error { color: var(--danger); border-color: var(--error-border); }
+.notice.warn { color: var(--pill-mid-text); border-color: color-mix(in srgb, var(--pill-mid-text) 40%, transparent); }
+.nav-flag { display: inline-flex; vertical-align: -1px; margin-left: 6px; }
+.nav-flag.warn { color: var(--pill-mid-text); }
+.nav-flag.bad { color: var(--danger); }
+.nav.on .nav-flag { color: #fff; }
 /* A notice laid out like the quota banners: an icon on the first line of the text. */
 .notice-flag { display: flex; align-items: flex-start; gap: 10px; }
 .notice-flag > svg { flex: none; margin-top: 2px; }

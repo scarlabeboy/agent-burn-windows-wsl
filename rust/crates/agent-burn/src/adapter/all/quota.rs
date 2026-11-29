@@ -42,6 +42,10 @@ pub(super) fn snapshot(agent: &str, offline: bool) -> Option<Value> {
             }) {
                 weekly["sessionWindow"] = session["window"].clone();
             }
+            // The app warns a few days before the sign-in can no longer be renewed.
+            if let Some(ends_at) = claude::sign_in_ends_at() {
+                weekly["signInEndsAt"] = json!(ends_at.as_millis());
+            }
             return Some(weekly);
         }
         "cursor" => {
@@ -51,6 +55,25 @@ pub(super) fn snapshot(agent: &str, offline: bool) -> Option<Value> {
         _ => return None,
     };
     reading(agent, used, minutes, reset, utc_now())
+}
+
+/// Why the Claude quota is missing when Claude Code's sign-in can no longer be
+/// renewed: only `/login` brings it back, which the app says instead of a
+/// generic failure. `None` when the sign-in is still renewable or undated.
+pub(super) fn claude_sign_in_ended(offline: bool) -> Option<Value> {
+    if offline {
+        return None;
+    }
+    sign_in_ended(claude::sign_in_ends_at(), utc_now())
+}
+
+fn sign_in_ended(ends_at: Option<TimestampMs>, now: TimestampMs) -> Option<Value> {
+    let ends_at = ends_at.filter(|ends_at| *ends_at <= now)?;
+    Some(json!({
+        "agent": "claude",
+        "observedAt": now.as_millis(),
+        "signInEndedAt": ends_at.as_millis(),
+    }))
 }
 
 /// Cursor promo credits are optional. A skip payload keeps collection green
@@ -96,6 +119,19 @@ fn reading(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn names_a_sign_in_that_can_no_longer_be_renewed() {
+        let now = TimestampMs::from_unix_seconds(1_800_000_000).unwrap();
+        let before = now.checked_sub_millis(60_000).unwrap();
+        let after = now.checked_add_millis(60_000).unwrap();
+        let ended = sign_in_ended(Some(before), now).unwrap();
+        assert_eq!(ended["agent"], "claude");
+        assert_eq!(ended["signInEndedAt"], before.as_millis());
+        assert!(ended.get("window").is_none());
+        assert!(sign_in_ended(Some(after), now).is_none());
+        assert!(sign_in_ended(None, now).is_none());
+    }
 
     #[test]
     fn rejects_expired_and_invalid_live_windows() {

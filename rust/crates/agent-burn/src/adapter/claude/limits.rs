@@ -57,6 +57,11 @@ pub(crate) fn usage_limits(offline: bool) -> Option<ClaudeUsageLimits> {
         .and_then(|(body, _)| parse_usage_limits(&body))
 }
 
+/// When Claude Code's stored sign-in stops being renewable, when it says so.
+pub(crate) fn sign_in_ends_at() -> Option<TimestampMs> {
+    Credentials::load()?.sign_in_ends_at()
+}
+
 /// Limits for the quota collector, stamped with when Anthropic reported them
 /// so a shared cached reading is never recorded as a newer observation.
 pub(crate) fn live_usage_limits(offline: bool) -> Option<(ClaudeUsageLimits, TimestampMs)> {

@@ -6,6 +6,7 @@ import { LimitUsageChart, ReadingLimitChart } from "./LimitUsageChart";
 import { limitDays } from "./limitDays";
 import type { LimitUsageDay } from "./limitUsage";
 import { isoDate } from "./periods";
+import { signInText, type SignInAlert } from "./signIn";
 import { Glyph } from "./TitleIcons";
 import type { SourceState, TabId } from "./types";
 import { useNow } from "./useNow";
@@ -66,6 +67,29 @@ export function QuotaMissing({ harness, tab, wslRunning, cause }: {
         <strong>{text.quotaUnread(name, wslOff ? undefined : text.quotaWhere[tab])}</strong> {why}
       </span>
     </div>
+  );
+}
+
+/**
+ * The Claude Code sign-ins to renew, at the top of the Claude Code page, whatever the tab: in red
+ * once the quota is lost, in yellow during the three days before. Each says where to run /login.
+ */
+export function SignInNotices({ alerts, nowMs }: { alerts: SignInAlert[]; nowMs: number }) {
+  return (
+    <>
+      {alerts.map((alert) => {
+        const { title, body } = signInText(alert, nowMs);
+        const ended = alert.state === "ended";
+        return (
+          <div key={alert.sourceId} className={`notice notice-flag ${ended ? "error" : "warn"}`}>
+            <Glyph kind={ended ? "alert" : "clock"} size={16} />
+            <span>
+              <strong>{title}</strong> {body}
+            </span>
+          </div>
+        );
+      })}
+    </>
   );
 }
 

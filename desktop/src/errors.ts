@@ -1,4 +1,4 @@
-import { CLI_FAILED, CLI_MISSING } from "./api";
+import { CLI_FAILED, CLI_MISSING, SIGN_IN_ENDED } from "./api";
 import { t } from "./i18n";
 
 /**
@@ -11,6 +11,7 @@ export function errorText(message: string): string {
   if (message.includes(CLI_MISSING)) return t().status.cliMissing;
   if (message.includes("agent-burn timed out")) return text.timedOut;
   if (message.includes(CLI_FAILED)) return text.cliFailed;
+  if (message.startsWith(SIGN_IN_ENDED)) return text.signInEnded;
   if (message.startsWith("could not start agent-burn")) return text.cliStart;
   if (message.includes("output is too large") || message.includes("unsupported report")) return text.badReport;
   if (message.includes("WSL could not be listed") || message.includes("WSL files do not answer")) return text.wslSilent;

@@ -120,6 +120,8 @@ export interface QuotaReading {
   observedAt: number;
   window: QuotaWindow;
   sessionWindow?: QuotaWindow;
+  /** Claude Code only: when its sign-in stops being renewable, when the sign-in file says so. */
+  signInEndsAt?: number;
 }
 
 export type SourceId = "windows" | `wsl:${string}`;

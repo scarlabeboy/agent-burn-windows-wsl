@@ -6,7 +6,8 @@ for WSL (optional), and for both combined (Computer). It runs the Agent Burn CLI
 logs the app reads itself are Codex's session logs, for the quota history (`backfill.rs`).
 The CLI comes
 from Melvynx's Agent Burn and is changed in this fork: the Codex 5-hour window
-(`sessionWindow`) in the quota reading, each model's reference rates (`pricing`) in
+(`sessionWindow`) and the end of the Claude sign-in (`signInEndsAt`, `signInEndedAt`) in the
+quota reading, each model's reference rates (`pricing`) in
 `summary --json` and `pricingFallback` when the current prices could not be downloaded,
 `AGENT_BURN_NO_RENEW`, which stops it from renewing the Claude sign-in, a WSL sign-in file kept
 private when renewed, extra Claude Code and Codex data folders, an updated TLS stack, and Codex
@@ -175,6 +176,13 @@ Keep this list up to date when a change adds or removes one.
   command stores; the Claude desktop app alone does not. Install Claude Code, run `claude` once
   to sign in and, if you then only use the Claude apps, turn on **Renew the Claude Code
   sign-in**.
+- Even renewed, a Claude Code sign-in has an end: the `refreshTokenExpiresAt` that Claude Code
+  stores with it (four weeks or so after `/login`, as seen so far), which renewals do not move.
+  After it, Anthropic refuses every renewal and the quota stops within a few hours; only
+  `claude`, then `/login`, in that environment brings it back. The CLI's quota mode gives that
+  date (`signInEndsAt`, or `signInEndedAt` once past), and the app warns on the Claude Code page
+  and in the sidebar three days before, then says the sign-in expired. A sign-in file without
+  that date gets no warning.
 - A Claude subscription that has ended is not shown as Free: the sign-in file keeps the old plan
   and Anthropic only refuses the quota, so the app says the quota and plan are not read.
 - The daily archive only keeps days an online scan saw: logs deleted before that are lost.

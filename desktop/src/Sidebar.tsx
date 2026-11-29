@@ -3,6 +3,8 @@ import { EnvIcon } from "./EnvIcons";
 import { t } from "./i18n";
 import type { QuotaCard } from "./quota";
 import { QuotaPills } from "./QuotaPills";
+import { signInText, type SignInAlert } from "./signIn";
+import { Glyph } from "./TitleIcons";
 import type { AgentReport, Distro, TabId } from "./types";
 import { BrandIcon, OverviewIcon, agentLabel } from "./views";
 
@@ -25,6 +27,7 @@ export function Sidebar({
   costOf,
   nowMs,
   otherAgents,
+  signIn,
 }: {
   tabs: { id: TabId; label: string }[];
   tab: TabId;
@@ -42,6 +45,8 @@ export function Sidebar({
   costOf: (id: string) => number | undefined;
   nowMs: number;
   otherAgents: AgentReport[];
+  /** A Claude Code sign-in to renew, flagged beside its name; the page says where and how. */
+  signIn?: SignInAlert;
 }) {
   const text = t();
   return (
@@ -100,6 +105,8 @@ export function Sidebar({
         {subscriptionIds.map((id) => {
           const quota = weeklyCard(id);
           const cost = costOf(id);
+          const flag = id === "claude" ? signIn : undefined;
+          const hint = flag ? signInText(flag, nowMs) : undefined;
           // The spend line matches every harness; the weekly quota goes below it, only while read.
           return (
             <button
@@ -109,7 +116,18 @@ export function Sidebar({
             >
               <span className="nav-line">
                 <BrandIcon agent={id} />
-                <span className="nav-label">{agentLabel(id)}</span>
+                <span className="nav-label">
+                  {agentLabel(id)}
+                  {flag && hint && (
+                    <span
+                      className={`nav-flag ${flag.state === "ended" ? "bad" : "warn"}`}
+                      title={`${hint.title} ${hint.body}`}
+                    >
+                      <Glyph kind={flag.state === "ended" ? "alert" : "clock"} size={13} />
+                      <span className="sr-only">{hint.title}</span>
+                    </span>
+                  )}
+                </span>
                 <span className="nav-value">{cost !== undefined ? formatUsd(cost) : ""}</span>
               </span>
               {quota && <QuotaPills quota={quota} nowMs={nowMs} className="nav-line nav-quota" />}

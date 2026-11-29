@@ -487,7 +487,19 @@ pub fn run_quota(harness: &str, distro: Option<&str>, force: bool) -> Result<Val
     }
     let deadline = Instant::now() + TIMEOUT;
     let (command, _snapshot) = prepared(command, distro, deadline)?;
-    run_json(command, distro, harness, deadline)
+    quota_or_sign_in_error(run_json(command, distro, harness, deadline)?)
+}
+
+/// The page recognises this start (`SIGN_IN_ENDED` in api.ts), followed by the date in ms.
+const SIGN_IN_ENDED: &str = "claude-sign-in-ended:";
+
+/// A Claude answer without a window that dates the end of its sign-in: only `/login` brings the
+/// quota back, which the page says instead of a generic failure.
+fn quota_or_sign_in_error(value: Value) -> Result<Value, String> {
+    match value.get("signInEndedAt").and_then(Value::as_i64) {
+        Some(ended_at) if value.get("window").is_none() => Err(format!("{SIGN_IN_ENDED}{ended_at}")),
+        _ => Ok(value),
+    }
 }
 
 fn temp_directory() -> io::Result<PathBuf> {
@@ -677,6 +689,14 @@ mod tests {
     use std::sync::atomic::{AtomicUsize, Ordering};
 
     use super::*;
+
+    #[test]
+    fn an_ended_claude_sign_in_is_an_error_with_its_date() {
+        let ended = serde_json::json!({ "agent": "claude", "observedAt": 2, "signInEndedAt": 1 });
+        assert_eq!(quota_or_sign_in_error(ended), Err("claude-sign-in-ended:1".to_string()));
+        let reading = serde_json::json!({ "agent": "claude", "window": {}, "signInEndsAt": 1 });
+        assert_eq!(quota_or_sign_in_error(reading.clone()), Ok(reading));
+    }
 
     /// A preparation stuck on `\\wsl.localhost` ends the run on time instead of holding it.
     #[test]

@@ -82,6 +82,17 @@ impl Credentials {
         token_from(&self.raw)
     }
 
+    /// When the sign-in stops being renewable: Claude Code stores it as
+    /// `refreshTokenExpiresAt`, and renewals leave it unchanged, so only a new
+    /// `/login` moves it. A date, never a secret.
+    pub(super) fn sign_in_ends_at(&self) -> Option<TimestampMs> {
+        self.raw
+            .get("claudeAiOauth")?
+            .get("refreshTokenExpiresAt")?
+            .as_i64()
+            .map(TimestampMs::from_millis)
+    }
+
     /// Writes the renewed sign-in the way Claude Code does, so every running
     /// `claude` session adopts it instead of refreshing again.
     pub(super) fn save(&self, refreshed: &RefreshedToken) -> bool {
@@ -299,6 +310,17 @@ mod tests {
       },
       "mcpOAuth": {"server": {"accessToken": "keep-me"}}
     }"#;
+
+    #[test]
+    fn reads_when_the_sign_in_stops_being_renewable() {
+        let mut raw = parse(STORED).unwrap();
+        assert_eq!(Credentials::from_value(raw.clone()).sign_in_ends_at(), None);
+        raw["claudeAiOauth"]["refreshTokenExpiresAt"] = json!(1_800_028_800_000_i64);
+        assert_eq!(
+            Credentials::from_value(raw).sign_in_ends_at(),
+            Some(TimestampMs::from_millis(1_800_028_800_000))
+        );
+    }
 
     #[test]
     fn reads_access_and_refresh_tokens_with_scopes() {

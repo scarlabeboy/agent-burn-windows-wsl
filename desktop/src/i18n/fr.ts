@@ -46,6 +46,18 @@ export const fr = {
     quotaSignIn: (command: string) =>
       "Pas de connexion lisible, ou le service ne répond pas. " +
       `Connectez-vous avec la commande ${command} ; une clé API n'a pas de quota.`,
+    signInWindows: "sous Windows",
+    signInWsl: (distro: string) => `dans WSL · ${distro}`,
+    signInTerminalWindows: "dans un terminal Windows",
+    signInTerminalWsl: (distro: string) => `dans WSL (${distro})`,
+    signInEndedTitle: (where: string) => `Connexion Claude Code expirée ${where}.`,
+    signInEnded: (date: string, terminal: string) =>
+      `Elle ne peut plus être prolongée depuis le ${date}, le quota n'est plus lu. Lancez claude puis /login ${terminal}.`,
+    signInSoonTitle: (where: string) => `Connexion Claude Code à renouveler ${where}.`,
+    signInSoon: (left: string, date: string, terminal: string) =>
+      `Elle expire dans ${left} (${date}). Lancez claude puis /login ${terminal} pour la prolonger.`,
+    signInOver: (date: string, terminal: string) =>
+      `Elle ne peut plus être prolongée depuis le ${date} : le quota s'arrêtera d'ici quelques heures. Lancez claude puis /login ${terminal}.`,
     limitUsageUnread:
       "Limite hebdomadaire par jour non lue : connexion Codex introuvable dans cet environnement, ou tableau de bord injoignable.",
     limitUsageLoading: "Lecture de la limite hebdomadaire par jour…",
@@ -225,6 +237,7 @@ export const fr = {
     distroStopped: "distribution arrêtée",
     distroMissing: "distribution introuvable",
     unexpected: "erreur inattendue",
+    signInEnded: "connexion Claude Code expirée, refaites /login",
   },
   status: {
     updating: "Mise à jour…",

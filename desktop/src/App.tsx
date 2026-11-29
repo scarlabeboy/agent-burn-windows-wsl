@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { readPeriod, readSeen, readTab, writePeriod, writeSeen, writeSettings, writeTab } from "./api";
-import { EmptyPeriod, LimitUsageSection, Pending, QuotaMissing, ReadingLimitSection, noUsage } from "./AppNotices";
+import { EmptyPeriod, LimitUsageSection, Pending, QuotaMissing, ReadingLimitSection, SignInNotices, noUsage } from "./AppNotices";
 import { totalBreakdown } from "./aggregate";
 import { archivedDays } from "./archive";
 import { hasUsage } from "./dailyArchive";
@@ -21,6 +21,7 @@ import {
   subscriptionOffReason,
 } from "./settingsHints";
 import { OVERVIEW, Sidebar } from "./Sidebar";
+import { signInAlerts, signInEndedAt, worstSignIn } from "./signIn";
 import { loadedAtOf, reportOf } from "./sourceState";
 import { StatusBar, useAppVersion } from "./StatusBar";
 import { pickClaudeAccount, pickSubscription, withAccountSpend } from "./subscription";
@@ -413,6 +414,11 @@ export default function App({ initialSettings, onThemeChange }: {
   );
   const otherAgents = visibleAgents.filter((agent) => !SUBSCRIPTIONS.includes(agent.agent));
   const weeklyCard = (id: string) => cards.find((card) => card.harness === id);
+  // Claude Code sign-ins to renew in every source read, whatever the tab: the side bar flags them.
+  const signIns = quotasOn ? signInAlerts(readableIds, quotas, quotaErrors, nowMs) : [];
+  const pageQuotaFailure = quotaFailure(
+    activeIds.filter((id) => readableIds.includes(id as SourceId)).map((id) => quotaErrors[`${id}|${page}`]),
+  );
   const selected =
     page === OVERVIEW
       ? null
@@ -481,6 +487,7 @@ export default function App({ initialSettings, onThemeChange }: {
         }
         nowMs={nowMs}
         otherAgents={otherAgents}
+        signIn={worstSignIn(signIns)}
       />
 
       <div className="content">
@@ -583,8 +590,11 @@ export default function App({ initialSettings, onThemeChange }: {
                 </>
               ) : (
                 <>
+                  {page === "claude" && <SignInNotices alerts={signIns} nowMs={nowMs} />}
                   {(page === "claude" || page === "codex") &&
                     pageCards.length === 0 &&
+                    // An ended sign-in is said by its own notice above, with what to do.
+                    signInEndedAt(pageQuotaFailure) === undefined &&
                     (quotaOffReason(settings) ? (
                       <section className="card">
                         <header className="card-head">
@@ -600,11 +610,7 @@ export default function App({ initialSettings, onThemeChange }: {
                         harness={page}
                         tab={tab}
                         wslRunning={activeDistro?.running ?? false}
-                        cause={quotaFailure(
-                          activeIds
-                            .filter((id) => readableIds.includes(id as SourceId))
-                            .map((id) => quotaErrors[`${id}|${page}`]),
-                        )}
+                        cause={pageQuotaFailure}
                       />
                     ))}
                   {pageCards.map((card) => {
