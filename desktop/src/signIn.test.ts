@@ -16,6 +16,8 @@ test("an ended sign-in is read from the quota error, with its date", () => {
   assert.equal(signInEndedAt("claude-sign-in-ended:1764356310000"), 1_764_356_310_000);
   assert.equal(signInEndedAt("agent-burn exited with exit code: 1"), undefined);
   assert.equal(signInEndedAt("claude-sign-in-ended:soon"), undefined);
+  assert.equal(signInEndedAt("claude-sign-in-ended:-1"), undefined);
+  assert.equal(signInEndedAt("claude-sign-in-ended:9000000000000000"), undefined);
   assert.equal(signInEndedAt(undefined), undefined);
 });
 
@@ -25,8 +27,10 @@ test("a sign-in is flagged three days before its end, and once past it", () => {
     "wsl:Ubuntu": { claude: reading(NOW + 2 * 86_400_000) },
     "wsl:Debian": { claude: reading(NOW - 60_000) },
     "wsl:Arch": { claude: reading() },
+    "wsl:Kali": { claude: reading(-9e15) },
   };
-  const alerts = signInAlerts(["windows", "wsl:Ubuntu", "wsl:Debian", "wsl:Arch"], quotas, {}, NOW);
+  const ids = ["windows", "wsl:Ubuntu", "wsl:Debian", "wsl:Arch", "wsl:Kali"] as const;
+  const alerts = signInAlerts([...ids], quotas, {}, NOW);
   assert.deepEqual(
     alerts.map((alert) => `${alert.sourceId} ${alert.state}`),
     ["wsl:Ubuntu soon", "wsl:Debian over"],

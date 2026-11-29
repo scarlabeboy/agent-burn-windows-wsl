@@ -23,8 +23,11 @@ export interface SignInAlert {
 export function signInEndedAt(error: string | undefined): number | undefined {
   if (!error?.startsWith(SIGN_IN_ENDED)) return undefined;
   const ms = Number(error.slice(SIGN_IN_ENDED.length));
-  return Number.isFinite(ms) && ms > 0 ? ms : undefined;
+  return isDate(ms) ? ms : undefined;
 }
+
+/** A date that can be shown: a later one would stop the page from rendering. */
+const isDate = (ms: number) => Number.isFinite(ms) && ms > 0 && ms <= 8.64e15;
 
 /**
  * The Claude Code sign-ins to renew, in every source read: one whose quota read was refused for
@@ -45,7 +48,7 @@ export function signInAlerts(
       continue;
     }
     const endsAt = quotas[sourceId]?.claude?.signInEndsAt;
-    if (endsAt === undefined || endsAt - nowMs > SIGN_IN_WARN_MS) continue;
+    if (endsAt === undefined || !isDate(endsAt) || endsAt - nowMs > SIGN_IN_WARN_MS) continue;
     alerts.push({ sourceId, endsAt, state: endsAt <= nowMs ? "over" : "soon" });
   }
   return alerts;

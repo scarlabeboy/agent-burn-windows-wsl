@@ -44,8 +44,9 @@ updates itself from it.
   reads. The Claude desktop app alone does not store it, so install Claude Code and run `claude`
   once to sign in. If you then only use the Claude apps, also turn on **Renew the Claude Code
   sign-in** (see Privacy), or the quota is lost a few hours later. Even renewed, the sign-in
-  ends about four weeks after `/login`: the app warns three days before, then run `claude` and
-  `/login` again in that environment (Windows or the WSL distribution named).
+  ends about four weeks after `/login`, and then run `claude` and `/login` again in that
+  environment (Windows or the WSL distribution named). The app warns three days before while it
+  reads the quota (not in offline mode), when the sign-in file gives that date.
 - **WSL is optional.** On Windows alone, the app reads your Windows harnesses. If you have WSL
   distributions, it can read them too; that can be turned off in the settings.
 

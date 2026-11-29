@@ -42,6 +42,10 @@ export function useQuotaReadings({
   // One quota read at a time per source and harness: a read can wait minutes on a frozen WSL,
   // and the next ones must not pile up behind it.
   const quotaReads = useRef(new Set<string>());
+  // Moves on when quotas pause or resume: a read started before keeps no failure (see below).
+  const generation = useRef(0);
+  const readableRef = useRef(readableIds);
+  readableRef.current = readableIds;
   // The last failure of each source and harness, kept until a reading succeeds.
   const [quotaErrors, setQuotaErrors] = useState<Record<string, string>>({});
   // The shape of each source and harness's windows (lengths, session or not). A change means the
@@ -69,6 +73,7 @@ export function useQuotaReadings({
           const key = `${id}|${harness}`;
           if (quotaReads.current.has(key)) continue;
           quotaReads.current.add(key);
+          const started = generation.current;
           loadQuota(harness, name, force)
             .then((reading) => {
               // Stored as measured; what is shown has an unconfirmed over-count held back.
@@ -109,8 +114,11 @@ export function useQuotaReadings({
             // the quota comes from Claude Code's own cache, which the CLI takes only while fresh.
             .catch((error) => {
               if (!failingSince.current.has(key)) failingSince.current.set(key, Date.now());
-              // A read still under way when quotas were paused keeps no failure.
-              if (quotasOnRef.current) setQuotaErrors((current) => ({ ...current, [key]: String(error) }));
+              // A read started before quotas were paused, or of a source no longer read, keeps no
+              // failure: it would bring back what was cleared below.
+              if (started === generation.current && readableRef.current.includes(id)) {
+                setQuotaErrors((current) => ({ ...current, [key]: String(error) }));
+              }
               setQuotas((current) => {
                 const previous = current[id]?.[harness];
                 if (previous && Date.now() - previous.observedAt < QUOTA_GRACE_MS) return current;
@@ -128,8 +136,9 @@ export function useQuotaReadings({
   // A failure says nothing once quotas are paused (offline, switched off) or its source is no
   // longer read (a stopped distribution): kept, it would come back on resuming, an ended sign-in
   // after a new /login included, until the next reading.
-  const quotasOnRef = useRef(quotasOn);
-  quotasOnRef.current = quotasOn;
+  useEffect(() => {
+    generation.current += 1;
+  }, [quotasOn]);
   useEffect(() => {
     setQuotaErrors((current) => {
       const kept = Object.entries(current).filter(
