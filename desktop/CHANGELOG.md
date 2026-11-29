@@ -6,6 +6,38 @@ app shows before installing an update (`scripts/prepare-release.ps1`). Only `###
 Improvements, Fixes, Removed) and an `#### Français` block (Nouveautés, Améliorations,
 Corrections, Retiré); the app shows the block of its language. Older sections are French only.
 
+## 0.8.3
+
+#### English
+
+### New
+- The end of the Claude Code sign-in is now shown. About four weeks after `/login`, Anthropic stops renewing it and the Claude quota is lost. The Claude Code page and the sidebar warn three days before, with the date, then say when it has expired. Run `claude`, then `/login`, in a Windows terminal or in the WSL distribution named.
+- On the overview, each subscription in the harness list shows its quota pills, as in the sidebar.
+
+### Improvements
+- In the light theme, the quota pills, the green and red banners and the pace chips have stronger colours.
+- When the quota reading is no longer live, the Subscription card greys its projected spend and advised pace and marks them as the last reading. "Until the reset" now counts from the current time.
+- Grey quota pills are easier to read and say "Last reading" on hover.
+
+### Fixes
+- The quota card turns grey at the same moment as the sidebar, instead of up to 15 seconds later.
+- The grey banner gives the cause of a failed read in the app's language, with the original message on hover.
+
+#### Français
+
+### Nouveautés
+- La fin de la connexion Claude Code est maintenant signalée. Environ quatre semaines après `/login`, Anthropic cesse de la renouveler et le quota Claude est perdu. La page Claude Code et la barre latérale préviennent trois jours avant, avec la date, puis disent quand elle a expiré. Lancez `claude` puis `/login` dans un terminal Windows ou dans la distribution WSL indiquée.
+- Sur la Vue d'ensemble, chaque abonnement de la liste des harness affiche ses pastilles de quota, comme dans la barre latérale.
+
+### Améliorations
+- En thème clair, les pastilles de quota, les bandeaux vert et rouge et les puces de rythme ont des couleurs plus franches.
+- Quand le relevé de quota n'est plus en direct, la carte Abonnement grise la consommation projetée et le rythme conseillé et les marque comme dernier relevé. « D'ici le reset » compte désormais depuis l'heure actuelle.
+- Les pastilles de quota grises sont plus lisibles et indiquent « Dernier relevé » au survol.
+
+### Corrections
+- La carte quota passe au gris en même temps que la barre latérale, au lieu de jusqu'à 15 secondes plus tard.
+- Le bandeau gris donne la cause d'une lecture ratée dans la langue de l'app, avec le message d'origine au survol.
+
 ## 0.8.2
 
 #### English
