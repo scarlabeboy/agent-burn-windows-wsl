@@ -6,6 +6,28 @@ app shows before installing an update (`scripts/prepare-release.ps1`). Only `###
 Improvements, Fixes, Removed) and an `#### Français` block (Nouveautés, Améliorations,
 Corrections, Retiré); the app shows the block of its language. Older sections are French only.
 
+## 0.8.2
+
+#### English
+
+### Improvements
+- Each quota banner starts with an icon and puts its verdict in bold. The notice shown when a quota could not be read is laid out the same way.
+- A day six days away or more shows its date: monthly resets and past windows no longer read as the coming weekday.
+- Settings › About says that costs come from Agent Burn's CLI as adapted by this fork.
+
+### Fixes
+- When the quota reading is no longer live, the chart marks its point as the last reading instead of "Now" and draws no forecast from it.
+
+#### Français
+
+### Améliorations
+- Chaque bandeau de quota commence par une icône et met son verdict en gras. Le message affiché quand un quota n'a pas pu être lu a la même allure.
+- Un jour à six jours ou plus affiche sa date : les resets mensuels et les fenêtres passées ne se lisent plus comme le prochain jour de la semaine.
+- Réglages › À propos indique que les coûts viennent du CLI d'Agent Burn, adapté par ce fork.
+
+### Corrections
+- Quand le relevé de quota n'est plus en direct, le graphique marque son point comme dernier relevé au lieu de « Maintenant » et n'en tire plus de projection.
+
 ## 0.8.1
 
 #### English
