@@ -635,6 +635,7 @@ export default function App({ initialSettings, onThemeChange }: {
                       sources={multiSources.length}
                       card={pageCards[0]}
                       quotaReason={quotaOffReason(settings)}
+                      nowMs={nowMs}
                     />
                   )}
                   {(page === "claude" || page === "codex") && !pageMultiSummary && (
@@ -644,6 +645,7 @@ export default function App({ initialSettings, onThemeChange }: {
                       account={pickClaudeAccount(sourceReports)}
                       card={pageCards[0]}
                       offReason={subscriptionOffReason(settings)}
+                      nowMs={nowMs}
                     />
                   )}
                   {/* On Codex Free the dashboard's daily figures are not shares of the monthly quota

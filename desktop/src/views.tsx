@@ -204,9 +204,22 @@ export function Stats({
   );
 }
 
-function Stat({ title, value, hint, icon }: { title: string; value: string; hint: string; icon?: GlyphKind }) {
+function Stat({
+  title,
+  value,
+  hint,
+  icon,
+  stale = false,
+}: {
+  title: string;
+  value: string;
+  hint: string;
+  icon?: GlyphKind;
+  /** A figure from a reading that is no longer live: greyed, like the quota pills. */
+  stale?: boolean;
+}) {
   return (
-    <div className="stat">
+    <div className={`stat${stale ? " stale" : ""}`}>
       <div className="stat-label">
         {icon && <TitleIcon kind={icon} />}
         {title}
@@ -904,6 +917,7 @@ export function SubscriptionCard({
   account,
   card,
   offReason,
+  nowMs,
 }: {
   harness: string;
   sub?: SubscriptionAgent;
@@ -911,6 +925,8 @@ export function SubscriptionCard({
   card?: QuotaCard;
   /** Set when quotas are not read: the block stays, with this reason instead of figures. */
   offReason?: string;
+  /** The app's clock: the reset delay counts from now, like the gauge above. */
+  nowMs: number;
 }) {
   const estimate = sub?.estimate ?? null;
   const extra = harness === "claude" && account?.extraEnabled ? account : undefined;
@@ -919,6 +935,9 @@ export function SubscriptionCard({
   if (!offReason && card && !sub && !extra) return null;
   const known = sub?.plan && sub.plan !== "";
   const spend = card ? budget(card.weekly) : null;
+  // The projection and pace come from the quota reading: once it is no longer live they are the
+  // last reading's, greyed and said so, like the gauges' banner.
+  const stale = card ? !freshness(card.observedAt, nowMs).fresh : false;
   const text = t().views;
   // The figures come from the last scan, which can outlive the quota by half an hour: without a
   // quota on screen they are hidden too, so every environment shows the same block.
@@ -981,7 +1000,12 @@ export function SubscriptionCard({
           {/* The projection follows the quota on screen: it shows as soon as the quota allows it,
               even when the last scan saw nothing used and worked out no estimate. */}
           {card && projectable(card.weekly.window) ? (
-            <Stat title={text.projected} value={percent(whole(projectedUse(card.weekly.window)))} hint={text.projectedHint} />
+            <Stat
+              title={text.projected}
+              value={percent(whole(projectedUse(card.weekly.window)))}
+              hint={stale ? t().chart.lastReading : text.projectedHint}
+              stale={stale}
+            />
           ) : (
             estimate && <Stat title={text.projected} value={text.tooEarly} hint={text.tooEarlyHint} />
           )}
@@ -995,10 +1019,13 @@ export function SubscriptionCard({
                   : percent(whole(spend.percent))
             }
             hint={
-              spend !== null && card && !spend.perDay
-                ? text.untilReset(formatDuration(card.weekly.minutesToReset))
-                : text.toLast
+              stale
+                ? t().chart.lastReading
+                : spend !== null && card && !spend.perDay
+                  ? text.untilReset(formatDuration(Math.max(0, card.weekly.endMs - nowMs) / 60_000))
+                  : text.toLast
             }
+            stale={stale && spend !== null}
           />
         </div>
       )}
@@ -1026,6 +1053,7 @@ export function MultiSubscriptionCard({
   sources,
   card,
   quotaReason,
+  nowMs,
 }: {
   harness: string;
   summary: MultiSummary;
@@ -1034,12 +1062,15 @@ export function MultiSubscriptionCard({
   card?: QuotaCard;
   /** Set when quotas are not read: the projection and pace give way to it. */
   quotaReason?: string;
+  /** The app's clock, to grey the projection and pace once the reading is no longer live. */
+  nowMs: number;
 }) {
   const text = t().views;
   const reason = quotaReason ?? (card ? undefined : text.multiQuotaWaiting);
   const quota = reason ? undefined : card;
   const spend = quota ? budget(quota.weekly) : null;
-  const connected = quota ? text.multiConnected(quota.sources.join(" · ")) : "";
+  const stale = quota ? !freshness(quota.observedAt, nowMs).fresh : false;
+  const connected = quota ? (stale ? t().chart.lastReading : text.multiConnected(quota.sources.join(" · "))) : "";
   const names = summary.accounts
     .map((account) => {
       const plan = account.label ?? text.multiIncomplete;
@@ -1092,11 +1123,13 @@ export function MultiSubscriptionCard({
                   : text.tooEarly
               }
               hint={connected}
+              stale={stale && projectable(quota.weekly.window)}
             />
             <Stat
               title={text.advisedPace}
               value={spend === null ? "n/a" : spend.perDay ? text.perDay(decimal(spend.percent)) : percent(whole(spend.percent))}
               hint={connected}
+              stale={stale && spend !== null}
             />
           </>
         )}
