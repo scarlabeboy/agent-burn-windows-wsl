@@ -39,15 +39,12 @@ export const en: Strings = {
     emptyPeriod: (period: string, harness?: string) =>
       `No usage${harness ? ` of ${harness}` : ""} in the period “${period}”. Choose another period at the top right.`,
     quotaTitle: (agent: string) => `${agent} quota`,
-    quotaWslOff: (agent: string) => `${agent} quota not read: WSL is stopped and the app does not start it.`,
+    quotaUnread: (agent: string, where?: string) => `${agent} quota not read${where ? ` ${where}` : ""}.`,
+    quotaWslOff: "WSL is stopped and the app does not start it.",
     quotaWhere: { windows: "on Windows", wsl: "in WSL", computer: "on this computer" },
-    quotaMissingClaude: (agent: string, where: string) =>
-      `${agent} quota not read ${where}: no readable sign-in, or the service does not answer. ` +
-      "Sign in with the claude command; an API key has no quota.",
-    quotaReadFailed: (agent: string, where: string, cause: string) => `${agent} quota not read ${where}: ${cause}`,
-    quotaMissingCodex: (agent: string, where: string) =>
-      `${agent} quota not read ${where}: no readable sign-in, or the service does not answer. ` +
-      "Sign in with the codex command; an API key has no quota.",
+    quotaSignIn: (command: string) =>
+      "No readable sign-in, or the service does not answer. " +
+      `Sign in with the ${command} command; an API key has no quota.`,
     limitUsageUnread:
       "Weekly limit per day not read: no Codex sign-in in this environment, or the dashboard cannot be reached.",
     limitUsageLoading: "Reading the weekly limit per day…",

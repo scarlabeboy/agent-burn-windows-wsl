@@ -40,15 +40,12 @@ export const fr = {
     emptyPeriod: (period: string, harness?: string) =>
       `Aucun usage${harness ? ` de ${harness}` : ""} sur la période « ${period} ». Choisissez une autre période en haut à droite.`,
     quotaTitle: (agent: string) => `Quota ${agent}`,
-    quotaWslOff: (agent: string) => `Quota ${agent} non lu : WSL est éteint et l'application ne le démarre pas.`,
+    quotaUnread: (agent: string, where?: string) => `Quota ${agent} non lu${where ? ` ${where}` : ""}.`,
+    quotaWslOff: "WSL est éteint et l'application ne le démarre pas.",
     quotaWhere: { windows: "sous Windows", wsl: "dans WSL", computer: "sur cet ordinateur" },
-    quotaMissingClaude: (agent: string, where: string) =>
-      `Quota ${agent} non lu ${where} : pas de connexion lisible, ou le service ne répond pas. ` +
-      "Connectez-vous avec la commande claude ; une clé API n'a pas de quota.",
-    quotaReadFailed: (agent: string, where: string, cause: string) => `Quota ${agent} non lu ${where} : ${cause}`,
-    quotaMissingCodex: (agent: string, where: string) =>
-      `Quota ${agent} non lu ${where} : pas de connexion lisible, ou le service ne répond pas. ` +
-      "Connectez-vous avec la commande codex ; une clé API n'a pas de quota.",
+    quotaSignIn: (command: string) =>
+      "Pas de connexion lisible, ou le service ne répond pas. " +
+      `Connectez-vous avec la commande ${command} ; une clé API n'a pas de quota.`,
     limitUsageUnread:
       "Limite hebdomadaire par jour non lue : connexion Codex introuvable dans cet environnement, ou tableau de bord injoignable.",
     limitUsageLoading: "Lecture de la limite hebdomadaire par jour…",

@@ -6,6 +6,7 @@ import { LimitUsageChart, ReadingLimitChart } from "./LimitUsageChart";
 import { limitDays } from "./limitDays";
 import type { LimitUsageDay } from "./limitUsage";
 import { isoDate } from "./periods";
+import { Glyph } from "./TitleIcons";
 import type { SourceState, TabId } from "./types";
 import { useNow } from "./useNow";
 import { agentColor, agentLabel } from "./views";
@@ -43,29 +44,34 @@ export function LimitUsageSection({
   return <div className="notice">{attempted ? t().app.limitUsageUnread : t().app.limitUsageLoading}</div>;
 }
 
-/** Why a harness page has no quota, in the words of the open tab; `cause` when the app knows it. */
-function quotaMissing(harness: string, tab: TabId, wslRunning: boolean, cause?: string): string {
-  const name = agentLabel(harness);
-  const text = t().app;
-  if (tab === "wsl" && !wslRunning) return text.quotaWslOff(name);
-  const where = text.quotaWhere[tab];
-  if (cause) return text.quotaReadFailed(name, where, errorText(cause));
-  return harness === "claude" ? text.quotaMissingClaude(name, where) : text.quotaMissingCodex(name, where);
-}
-
-/** `quotaMissing` as a notice, with the CLI's own message on hover when there is one. */
+/**
+ * Why a harness page has no quota, in the words of the open tab, like the quota banners: an icon,
+ * the verdict in bold, then why, with the CLI's own message on hover when there is one.
+ */
 export function QuotaMissing({ harness, tab, wslRunning, cause }: {
   harness: string;
   tab: TabId;
   wslRunning: boolean;
   cause?: string;
 }) {
+  const name = agentLabel(harness);
+  const text = t().app;
+  // WSL stopped is a state the user chose, not a failure.
+  const wslOff = tab === "wsl" && !wslRunning;
+  const why = wslOff ? text.quotaWslOff : cause ? sentence(errorText(cause)) : text.quotaSignIn(harness);
   return (
-    <div className="notice" title={cause}>
-      {quotaMissing(harness, tab, wslRunning, cause)}
+    <div className="notice notice-flag" title={cause}>
+      <Glyph kind={wslOff ? "about" : "alert"} size={16} />
+      <span>
+        <strong>{text.quotaUnread(name, wslOff ? undefined : text.quotaWhere[tab])}</strong> {why}
+      </span>
     </div>
   );
 }
+
+/** An error fragment ("WSL ne répond pas") as a sentence of its own, after the bold verdict. */
+const sentence = (fragment: string) =>
+  fragment.charAt(0).toUpperCase() + fragment.slice(1) + (/[.!?…]$/.test(fragment) ? "" : ".");
 
 export const noUsage = (tokens: number, cost: number) => tokens === 0 && cost === 0;
 
