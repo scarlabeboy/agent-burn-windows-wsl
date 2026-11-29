@@ -283,8 +283,9 @@ fn run_harness_weekly(
     claude_spec: Option<&str>,
 ) -> Result<()> {
     if wants_json(shared) && std::env::var("AGENT_BURN_QUOTA_ONLY").as_deref() == Ok("1") {
-        // A Claude sign-in past its end answers with its date instead of a failure, so the app
-        // can ask for `/login`; it has no window, and the app reads it as an error.
+        // A Claude sign-in past its end, its access token expired too, answers with its date
+        // instead of a failure, so the app can ask for `/login`; it has no window, and the app
+        // reads it as an error.
         let snapshot = super::quota::snapshot(agent, shared.offline)
             .or_else(|| {
                 (agent == "claude")

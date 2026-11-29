@@ -83,14 +83,22 @@ impl Credentials {
     }
 
     /// When the sign-in stops being renewable: Claude Code stores it as
-    /// `refreshTokenExpiresAt`, and renewals leave it unchanged, so only a new
-    /// `/login` moves it. A date, never a secret.
+    /// `refreshTokenExpiresAt`. Renewals seen so far leave it unchanged, so a new
+    /// `/login` moves it; a renewal that returns a new end replaces it. A date, never a secret.
     pub(super) fn sign_in_ends_at(&self) -> Option<TimestampMs> {
         self.raw
             .get("claudeAiOauth")?
             .get("refreshTokenExpiresAt")?
             .as_i64()
             .map(TimestampMs::from_millis)
+    }
+
+    /// The end of a sign-in that can no longer be used: past its end, and with an access token
+    /// that has expired too, so nothing can be sent or renewed. While the access token lasts, a
+    /// failed reading (rate limit, network) is not the sign-in's fault.
+    pub(super) fn sign_in_ended_at(&self, now: TimestampMs) -> Option<TimestampMs> {
+        let ends_at = self.sign_in_ends_at().filter(|ends_at| *ends_at <= now)?;
+        self.token()?.is_expired(now).then_some(ends_at)
     }
 
     /// Writes the renewed sign-in the way Claude Code does, so every running
@@ -320,6 +328,21 @@ mod tests {
             Credentials::from_value(raw).sign_in_ends_at(),
             Some(TimestampMs::from_millis(1_800_028_800_000))
         );
+    }
+
+    #[test]
+    fn a_sign_in_ends_once_its_access_token_has_expired_too() {
+        // STORED's access token expires at 1_800_000_000_000.
+        let mut raw = parse(STORED).unwrap();
+        raw["claudeAiOauth"]["refreshTokenExpiresAt"] = json!(1_799_000_000_000_i64);
+        let credentials = Credentials::from_value(raw);
+        let ended = TimestampMs::from_millis(1_799_000_000_000);
+        let token_valid = TimestampMs::from_millis(1_799_999_999_999);
+        let token_expired = TimestampMs::from_millis(1_800_000_000_000);
+        assert_eq!(credentials.sign_in_ended_at(token_valid), None);
+        assert_eq!(credentials.sign_in_ended_at(token_expired), Some(ended));
+        let before_end = Credentials::from_value(parse(STORED).unwrap());
+        assert_eq!(before_end.sign_in_ended_at(token_expired), None);
     }
 
     #[test]

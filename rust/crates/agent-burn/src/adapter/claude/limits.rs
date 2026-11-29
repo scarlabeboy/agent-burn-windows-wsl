@@ -62,6 +62,11 @@ pub(crate) fn sign_in_ends_at() -> Option<TimestampMs> {
     Credentials::load()?.sign_in_ends_at()
 }
 
+/// The end of Claude Code's stored sign-in once it can no longer be used at all.
+pub(crate) fn sign_in_ended_at(now: TimestampMs) -> Option<TimestampMs> {
+    Credentials::load()?.sign_in_ended_at(now)
+}
+
 /// Limits for the quota collector, stamped with when Anthropic reported them
 /// so a shared cached reading is never recorded as a newer observation.
 pub(crate) fn live_usage_limits(offline: bool) -> Option<(ClaudeUsageLimits, TimestampMs)> {

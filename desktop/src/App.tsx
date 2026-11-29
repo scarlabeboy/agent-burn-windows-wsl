@@ -416,9 +416,14 @@ export default function App({ initialSettings, onThemeChange }: {
   const weeklyCard = (id: string) => cards.find((card) => card.harness === id);
   // Claude Code sign-ins to renew in every source read, whatever the tab: the side bar flags them.
   const signIns = quotasOn ? signInAlerts(readableIds, quotas, quotaErrors, nowMs) : [];
-  const pageQuotaFailure = quotaFailure(
-    activeIds.filter((id) => readableIds.includes(id as SourceId)).map((id) => quotaErrors[`${id}|${page}`]),
-  );
+  const pageErrors = activeIds
+    .filter((id) => readableIds.includes(id as SourceId))
+    .map((id) => quotaErrors[`${id}|${page}`]);
+  const pageQuotaFailure = quotaFailure(pageErrors);
+  // Every source of the tab lost this quota to an ended sign-in: its own notice says what to do.
+  // Any other cause (another source failing, quotas paused or offline) keeps the usual notice.
+  const onlySignInEnded =
+    quotasOn && pageErrors.length > 0 && pageErrors.every((error) => signInEndedAt(error) !== undefined);
   const selected =
     page === OVERVIEW
       ? null
@@ -594,7 +599,7 @@ export default function App({ initialSettings, onThemeChange }: {
                   {(page === "claude" || page === "codex") &&
                     pageCards.length === 0 &&
                     // An ended sign-in is said by its own notice above, with what to do.
-                    signInEndedAt(pageQuotaFailure) === undefined &&
+                    !onlySignInEnded &&
                     (quotaOffReason(settings) ? (
                       <section className="card">
                         <header className="card-head">

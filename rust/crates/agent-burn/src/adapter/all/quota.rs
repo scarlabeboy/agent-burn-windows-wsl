@@ -64,7 +64,8 @@ pub(super) fn claude_sign_in_ended(offline: bool) -> Option<Value> {
     if offline {
         return None;
     }
-    sign_in_ended(claude::sign_in_ends_at(), utc_now())
+    let now = utc_now();
+    sign_in_ended(claude::sign_in_ended_at(now), now)
 }
 
 fn sign_in_ended(ends_at: Option<TimestampMs>, now: TimestampMs) -> Option<Value> {

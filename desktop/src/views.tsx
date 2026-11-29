@@ -37,6 +37,7 @@ import { Glyph, TitleIcon, type GlyphKind } from "./TitleIcons";
 import { ChartLabel, MAX_BAR_SIZE, withoutZeros } from "./ChartLabel";
 import { Tooltip as InfoTooltip } from "./Tooltip";
 import { QuotaPills } from "./QuotaPills";
+import { errorText } from "./errors";
 import type { MultiSummary } from "./multiAccount";
 
 /** "$12.50" in English, "12,50 $" in French. */
@@ -804,8 +805,11 @@ export function QuotaSection({
   const onTrack = ahead && ahead.remainingAtReset >= 0.5 ? ahead : null;
   const text = t().views;
   // No longer live, as the side bar greys its pills: the projection may be out of date, so the
-  // red and green banners give way to a grey one. A failed read says why when the CLI did.
-  const cause = readError === undefined ? undefined : (quotaFailure([readError]) ?? text.staleUnreadable);
+  // red and green banners give way to a grey one. A failed read says why when the CLI did, in
+  // the interface language like the "quota not read" notice, never as the raw message.
+  const failure = readError === undefined ? undefined : quotaFailure([readError]);
+  const cause =
+    readError === undefined ? undefined : failure ? `${errorText(failure)}.` : text.staleUnreadable;
   return (
     <section className="card">
       <header className="card-head">
