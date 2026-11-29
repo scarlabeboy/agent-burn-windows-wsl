@@ -1,17 +1,12 @@
 import { formatUsd } from "./aggregate";
 import { EnvIcon } from "./EnvIcons";
-import { percent, t } from "./i18n";
-import { freshness, isMonthly, type QuotaCard } from "./quota";
+import { t } from "./i18n";
+import type { QuotaCard } from "./quota";
+import { QuotaPills } from "./QuotaPills";
 import type { AgentReport, Distro, TabId } from "./types";
 import { BrandIcon, OverviewIcon, agentLabel } from "./views";
 
 export const OVERVIEW = "overview";
-
-function pillClass(remaining: number): string {
-  if (remaining < 20) return "pill bad";
-  if (remaining < 50) return "pill mid";
-  return "pill ok";
-}
 
 /** The side bar: environments, the overview, subscriptions with their quotas, other harnesses. */
 export function Sidebar({
@@ -104,7 +99,6 @@ export function Sidebar({
         {subscriptionIds.length > 0 && <div className="nav-group">{text.app.subscriptions}</div>}
         {subscriptionIds.map((id) => {
           const quota = weeklyCard(id);
-          const stale = quota !== undefined && !freshness(quota.observedAt, nowMs).fresh;
           const cost = costOf(id);
           // The spend line matches every harness; the weekly quota goes below it, only while read.
           return (
@@ -118,26 +112,7 @@ export function Sidebar({
                 <span className="nav-label">{agentLabel(id)}</span>
                 <span className="nav-value">{cost !== undefined ? formatUsd(cost) : ""}</span>
               </span>
-              {quota && (
-                <span className={`nav-line nav-quota${quota.session ? " both" : ""}`}>
-                  {/* Grey when the reading is not live. */}
-                  {quota.session && (
-                    <span className={`${pillClass(quota.session.remaining)}${stale ? " stale" : ""}`}>
-                      {percent(quota.session.remaining.toFixed(0))}
-                    </span>
-                  )}
-                  <span className="nav-label">
-                    {quota.session
-                      ? text.app.bothQuotas
-                      : isMonthly(quota.weekly.window.windowMinutes)
-                        ? text.app.monthlyQuota
-                        : text.app.weeklyQuota}
-                  </span>
-                  <span className={`${pillClass(quota.weekly.remaining)}${stale ? " stale" : ""}`}>
-                    {percent(quota.weekly.remaining.toFixed(0))}
-                  </span>
-                </span>
-              )}
+              {quota && <QuotaPills quota={quota} nowMs={nowMs} className="nav-line nav-quota" />}
             </button>
           );
         })}

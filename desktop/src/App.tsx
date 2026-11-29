@@ -576,7 +576,7 @@ export default function App({ initialSettings, onThemeChange }: {
                       report={report}
                       defaultGranularity={defaultGranularity(effectivePeriod)}
                     />
-                    <HarnessList report={report} onSelect={setPage} />
+                    <HarnessList report={report} onSelect={setPage} quotaOf={weeklyCard} nowMs={nowMs} />
                   </div>
                   <TokenBreakdownCard breakdown={totalBreakdown(report)} pending={approx} detailError={detailError} />
                   <Models report={report} pricing={pricing} detailError={detailError} />

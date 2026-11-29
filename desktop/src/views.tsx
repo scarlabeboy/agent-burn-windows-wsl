@@ -36,6 +36,7 @@ import { modelDisplayName, pricingTip } from "./pricingFormat";
 import { Glyph, TitleIcon, type GlyphKind } from "./TitleIcons";
 import { ChartLabel, MAX_BAR_SIZE, withoutZeros } from "./ChartLabel";
 import { Tooltip as InfoTooltip } from "./Tooltip";
+import { QuotaPills } from "./QuotaPills";
 import { useNow } from "./useNow";
 import type { MultiSummary } from "./multiAccount";
 
@@ -309,7 +310,18 @@ export function SpendChart({
   );
 }
 
-export function HarnessList({ report, onSelect }: { report: UsageReport; onSelect: (agent: string) => void }) {
+export function HarnessList({
+  report,
+  onSelect,
+  quotaOf,
+  nowMs,
+}: {
+  report: UsageReport;
+  onSelect: (agent: string) => void;
+  /** The quota shown in the side bar for a harness, repeated beside its spend. */
+  quotaOf: (agent: string) => QuotaCard | undefined;
+  nowMs: number;
+}) {
   const max = Math.max(...report.agents.map((agent) => agent.totalCost), 0.0001);
   return (
     <section className="card harness-card">
@@ -334,6 +346,10 @@ export function HarnessList({ report, onSelect }: { report: UsageReport; onSelec
                   <div style={{ width: `${(agent.totalCost / max) * 100}%`, background: agentColor(agent.agent) }} />
                 </div>
                 <div className="muted small">{formatTokens(agent.totalTokens)} tokens</div>
+                {(() => {
+                  const quota = quotaOf(agent.agent);
+                  return quota ? <QuotaPills quota={quota} nowMs={nowMs} className="harness-quota" /> : null;
+                })()}
               </div>
               <span className="chevron">›</span>
             </button>
