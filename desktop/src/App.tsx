@@ -624,6 +624,7 @@ export default function App({ initialSettings, onThemeChange }: {
                         multi={multi}
                         raw={multi && card.harness === "claude"}
                         readError={card.sourceId ? quotaErrors[`${card.sourceId}|${card.harness}`] : undefined}
+                        nowMs={nowMs}
                       />
                     );
                   })}

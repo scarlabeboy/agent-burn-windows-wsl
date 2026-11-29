@@ -37,7 +37,6 @@ import { Glyph, TitleIcon, type GlyphKind } from "./TitleIcons";
 import { ChartLabel, MAX_BAR_SIZE, withoutZeros } from "./ChartLabel";
 import { Tooltip as InfoTooltip } from "./Tooltip";
 import { QuotaPills } from "./QuotaPills";
-import { useNow } from "./useNow";
 import type { MultiSummary } from "./multiAccount";
 
 /** "$12.50" in English, "12,50 $" in French. */
@@ -762,6 +761,7 @@ export function QuotaSection({
   multi = false,
   raw = false,
   readError,
+  nowMs,
 }: {
   card: QuotaCard;
   resetCredits?: number;
@@ -775,12 +775,13 @@ export function QuotaSection({
   raw?: boolean;
   /** The last failed read of the card's source, kept until a reading succeeds. */
   readError?: string;
+  /** The app's clock, shared with the side bar: both turn grey at the same tick. */
+  nowMs: number;
 }) {
   const weekly = card.weekly;
   const monthly = isMonthly(weekly.window.windowMinutes);
   const spend = budget(weekly);
   const emptyAt = weekly.minutesToEmpty !== null ? card.observedAt + weekly.minutesToEmpty * 60_000 : null;
-  const nowMs = useNow(15_000);
   const state = freshness(card.observedAt, nowMs);
   // The red and green banners speak of a live reading of a cycle still running.
   const current = state.fresh && !cycleEnded(weekly, nowMs);
