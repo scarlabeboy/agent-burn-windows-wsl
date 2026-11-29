@@ -28,13 +28,17 @@
   --error-border: rgba(255, 93, 108, 0.4);
   --banner-bg: rgba(255, 93, 108, 0.1);
   --banner-border: rgba(255, 93, 108, 0.35);
+  --banner-text: #ff5d6c;
   --banner-ok-bg: rgba(46, 213, 115, 0.08);
   --banner-ok-border: rgba(46, 213, 115, 0.3);
+  --banner-ok-text: #2ed573;
   --banner-stale-bg: rgba(154, 154, 162, 0.08);
   --banner-stale-border: rgba(154, 154, 162, 0.3);
   --gauge-danger-border: rgba(255, 93, 108, 0.45);
   --pace-ok-bg: rgba(46, 213, 115, 0.12);
   --pace-bad-bg: rgba(255, 93, 108, 0.12);
+  --pace-ok-text: #2ed573;
+  --pace-bad-text: #ff5d6c;
   --quota-ahead-fill: rgba(46, 213, 115, 0.18);
   --quota-behind-fill: rgba(255, 93, 108, 0.18);
   /* Height of the app name and of the top bar: their bottom rules meet in one line. */
@@ -65,25 +69,29 @@
   --modal-shadow: rgba(0, 0, 0, 0.18);
   --modal-backdrop: rgba(0, 0, 0, 0.25);
   --chart-cursor: rgba(0, 0, 0, 0.05);
-  --pill-ok-text: #15703c;
-  --pill-ok-bg: rgba(31, 157, 85, 0.22);
-  --pill-mid-text: #8a5a10;
-  --pill-mid-bg: rgba(183, 121, 31, 0.24);
-  --pill-bad-text: #a8222f;
-  --pill-bad-bg: rgba(214, 52, 71, 0.2);
+  --pill-ok-text: #075a2a;
+  --pill-ok-bg: rgba(31, 157, 85, 0.36);
+  --pill-mid-text: #7a4500;
+  --pill-mid-bg: rgba(235, 150, 20, 0.42);
+  --pill-bad-text: #9e101f;
+  --pill-bad-bg: rgba(225, 45, 65, 0.32);
   --pill-stale-bg: rgba(107, 107, 118, 0.22);
   --pill-stale-text: #55555f;
   --pricing-tone: #e8641c;
   --error-border: rgba(214, 52, 71, 0.4);
-  --banner-bg: rgba(214, 52, 71, 0.1);
-  --banner-border: rgba(214, 52, 71, 0.35);
-  --banner-ok-bg: rgba(31, 157, 85, 0.08);
-  --banner-ok-border: rgba(31, 157, 85, 0.3);
+  --banner-bg: rgba(214, 52, 71, 0.14);
+  --banner-border: rgba(214, 52, 71, 0.45);
+  --banner-text: #a8182b;
+  --banner-ok-bg: rgba(31, 157, 85, 0.16);
+  --banner-ok-border: rgba(31, 157, 85, 0.45);
+  --banner-ok-text: #075a2a;
   --banner-stale-bg: rgba(107, 107, 118, 0.08);
   --banner-stale-border: rgba(107, 107, 118, 0.3);
   --gauge-danger-border: rgba(214, 52, 71, 0.45);
-  --pace-ok-bg: rgba(31, 157, 85, 0.12);
-  --pace-bad-bg: rgba(214, 52, 71, 0.12);
+  --pace-ok-bg: rgba(31, 157, 85, 0.24);
+  --pace-bad-bg: rgba(214, 52, 71, 0.2);
+  --pace-ok-text: #075a2a;
+  --pace-bad-text: #9e101f;
   --quota-ahead-fill: rgba(31, 157, 85, 0.22);
   --quota-behind-fill: rgba(214, 52, 71, 0.3);
 }
@@ -396,13 +404,13 @@ th .sort:hover, th .sort.on { color: var(--text); }
 /* Quotas */
 .banner {
   background: var(--banner-bg); border: 1px solid var(--banner-border);
-  color: var(--danger); border-radius: 10px; padding: 10px 14px; margin-bottom: 14px;
+  color: var(--banner-text); border-radius: 10px; padding: 10px 14px; margin-bottom: 14px;
   display: flex; align-items: flex-start; gap: 10px;
 }
 /* The icon sits on the first line of the text, which can wrap. */
 .banner > svg { flex: none; margin-top: 2px; }
 .banner.stale { background: var(--banner-stale-bg); border-color: var(--banner-stale-border); color: var(--muted); }
-.banner.ok { background: var(--banner-ok-bg); border-color: var(--banner-ok-border); color: var(--ok); }
+.banner.ok { background: var(--banner-ok-bg); border-color: var(--banner-ok-border); color: var(--banner-ok-text); }
 .gauge-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
 .gauge-card { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
 .gauge-card.danger { border-color: var(--gauge-danger-border); }
@@ -430,8 +438,8 @@ th .sort:hover, th .sort.on { color: var(--text); }
 .gauge-main { display: flex; align-items: baseline; gap: 6px; }
 .gauge-value { font-size: 40px; font-weight: 700; line-height: 1; }
 .pace { margin-left: auto; font-size: 12px; padding: 3px 9px; border-radius: 6px; }
-.pace.ok { color: var(--ok); background: var(--pace-ok-bg); }
-.pace.bad { color: var(--danger); background: var(--pace-bad-bg); }
+.pace.ok { color: var(--pace-ok-text); background: var(--pace-ok-bg); }
+.pace.bad { color: var(--pace-bad-text); background: var(--pace-bad-bg); }
 .hint { margin: 12px 0 0; }
 .qchart { width: 100%; height: auto; }
 .qaxis { fill: var(--muted); font-size: 11px; }
