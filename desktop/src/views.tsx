@@ -807,9 +807,17 @@ export function QuotaSection({
   // No longer live, as the side bar greys its pills: the projection may be out of date, so the
   // red and green banners give way to a grey one. A failed read says why when the CLI did, in
   // the interface language like the "quota not read" notice, never as the raw message.
+  // The CLI's own message stays on hover, as on that notice.
   const failure = readError === undefined ? undefined : quotaFailure([readError]);
+  const failed = failure === undefined ? undefined : errorText(failure);
   const cause =
-    readError === undefined ? undefined : failure ? `${errorText(failure)}.` : text.staleUnreadable;
+    readError === undefined
+      ? undefined
+      : failed === undefined
+        ? text.staleUnreadable
+        : /[.!?…]$/.test(failed)
+          ? failed
+          : `${failed}.`;
   return (
     <section className="card">
       <header className="card-head">
@@ -830,7 +838,7 @@ export function QuotaSection({
         </InfoTooltip>
       </header>
       {!state.fresh && (
-        <div className="banner stale">
+        <div className="banner stale" title={failure}>
           <Glyph kind="clock" size={16} />
           <span>
             <strong>{text.staleTitle}</strong> {text.staleRead(state.label)}{" "}

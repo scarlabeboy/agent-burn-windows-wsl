@@ -182,9 +182,10 @@ Keep this list up to date when a change adds or removes one.
   every renewal and the quota stops once the access token expires, within a few hours; only
   `claude`, then `/login`, in that environment brings it back. The CLI's quota mode gives that
   date with each reading (`signInEndsAt`), and answers `signInEndedAt` instead of a failure once
-  the date and the access token have both passed. The app warns on the Claude Code page and in
-  the sidebar during the three days before, then says the sign-in expired. The warning comes
-  with a reading: a sign-in file without that date, or a quota that cannot be read, gets none.
+  the date and the access token have both passed and no recent reading is cached (never in
+  offline mode). The app warns on the Claude Code page and in the sidebar during the three days
+  before, then says the sign-in expired. The warning comes with a reading: a sign-in file
+  without that date, or a quota that cannot be read, gets none.
 - A Claude subscription that has ended is not shown as Free: the sign-in file keeps the old plan
   and Anthropic only refuses the quota, so the app says the quota and plan are not read.
 - The daily archive only keeps days an online scan saw: logs deleted before that are lost.

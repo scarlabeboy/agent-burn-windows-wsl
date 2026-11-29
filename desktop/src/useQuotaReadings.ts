@@ -109,7 +109,8 @@ export function useQuotaReadings({
             // the quota comes from Claude Code's own cache, which the CLI takes only while fresh.
             .catch((error) => {
               if (!failingSince.current.has(key)) failingSince.current.set(key, Date.now());
-              setQuotaErrors((current) => ({ ...current, [key]: String(error) }));
+              // A read still under way when quotas were paused keeps no failure.
+              if (quotasOnRef.current) setQuotaErrors((current) => ({ ...current, [key]: String(error) }));
               setQuotas((current) => {
                 const previous = current[id]?.[harness];
                 if (previous && Date.now() - previous.observedAt < QUOTA_GRACE_MS) return current;
@@ -123,6 +124,20 @@ export function useQuotaReadings({
     },
     [readableIds, disabledKey, archiveReady],
   );
+
+  // A failure says nothing once quotas are paused (offline, switched off) or its source is no
+  // longer read (a stopped distribution): kept, it would come back on resuming, an ended sign-in
+  // after a new /login included, until the next reading.
+  const quotasOnRef = useRef(quotasOn);
+  quotasOnRef.current = quotasOn;
+  useEffect(() => {
+    setQuotaErrors((current) => {
+      const kept = Object.entries(current).filter(
+        ([key]) => quotasOn && readableIds.includes(key.split("|")[0] as SourceId),
+      );
+      return kept.length === Object.keys(current).length ? current : Object.fromEntries(kept);
+    });
+  }, [quotasOn, readableIds]);
 
   // Quotas off, or offline: no read at all; the readings already shown stay with their time.
   // Readings wait for the archive: one recorded before it loads would be replaced by it.

@@ -419,7 +419,9 @@ export default function App({ initialSettings, onThemeChange }: {
   const pageErrors = activeIds
     .filter((id) => readableIds.includes(id as SourceId))
     .map((id) => quotaErrors[`${id}|${page}`]);
-  const pageQuotaFailure = quotaFailure(pageErrors);
+  // An ended sign-in has its own notice: the usual one gives any other cause first (Computer tab).
+  const pageQuotaFailure =
+    quotaFailure(pageErrors.filter((error) => signInEndedAt(error) === undefined)) ?? quotaFailure(pageErrors);
   // Every source of the tab lost this quota to an ended sign-in: its own notice says what to do.
   // Any other cause (another source failing, quotas paused or offline) keeps the usual notice.
   const onlySignInEnded =
