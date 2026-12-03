@@ -78,7 +78,7 @@ test("the French tooltip localizes every long-context rate and the fast multipli
     "Sortie : 15 $US / M tokens",
     "Écriture cache : 3,75 $US / M tokens",
     "Lecture cache : 0,3 $US / M tokens",
-    "Au-delà de 200k tokens :",
+    "Au-delà de 200 000 tokens :",
     "Entrée : 6 $US / M tokens",
     "Sortie : 30 $US / M tokens",
     "Écriture cache : 7,5 $US / M tokens",

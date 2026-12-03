@@ -10,7 +10,8 @@ and inside WSL if you use it, and shows usage, cost and subscription quotas for 
 environment or for the whole computer. It runs the CLI from `rust/` as a sidecar and renders
 its JSON. The cost calculation is Agent Burn's; this fork changes the CLI in these places:
 
-- the Codex 5-hour window in the quota reading;
+- the Codex 5-hour window, and the end of the Claude Code sign-in and of the Codex access, in
+  the quota reading;
 - each model's reference rates in the JSON summary, and a flag when the current prices could
   not be downloaded;
 - Codex Auto-review shown under its own name and priced as the model OpenAI announced for it,
@@ -44,7 +45,7 @@ updates itself from it.
   reads. The Claude desktop app alone does not store it, so install Claude Code and run `claude`
   once to sign in. If you then only use the Claude apps, also turn on **Renew the Claude Code
   sign-in** (see Privacy), or the quota is lost a few hours later. Even renewed, the sign-in
-  ends about four weeks after `/login`, and then run `claude` and `/login` again in that
+  ends about four weeks after `/login`; then run `claude` and `/login` again in that
   environment (Windows or the WSL distribution named). The app warns three days before while it
   reads the quota (not in offline mode), when the sign-in file gives that date.
 - **For the Codex quota**, Codex signed in on that environment (`~/.codex/auth.json`). Its
@@ -83,6 +84,7 @@ renewal replaces the stored token, which can sign out a `claude` command open at
 | Server | Why | What is sent |
 | --- | --- | --- |
 | `api.anthropic.com` | Claude Code quota | Your Claude Code access token |
+| `platform.claude.com` | Claude Code sign-in renewal | Your Claude Code refresh token, only if **Renew the Claude Code sign-in** is on |
 | `chatgpt.com` | Codex quota | Your Codex access token |
 | `api2.cursor.sh` | Cursor usage | Your Cursor access token and the dates of the period read, when a Cursor sign-in is found |
 | `raw.githubusercontent.com`, `models.dev` | Current model prices | Nothing but the download request |
@@ -125,7 +127,7 @@ logos come from [Simple Icons](https://simpleicons.org) (CC0) and remain the mar
 owners. The Debian logo is the [Debian Open Use Logo](https://www.debian.org/logos/) by Raul
 Silva, Copyright (c) 1999 Software in the Public Interest, Inc., released under the LGPL v3 or
 later or [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/); the app draws it in a
-single colour, and that version is shared under the same terms. The Arch Linux logo keeps its ™
+single color, and that version is shared under the same terms. The Arch Linux logo keeps its ™
 sign, as the [Arch Linux trademark policy](https://terms.archlinux.org/docs/trademark-policy/)
 asks. Kali Linux™ is a trademark of OffSec Services Limited. Tux was drawn by Larry Ewing with
 The GIMP.

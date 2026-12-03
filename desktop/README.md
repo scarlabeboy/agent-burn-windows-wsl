@@ -4,15 +4,16 @@ Tauri v2 + React/TypeScript desktop app that reads Agent Burn usage for native W
 for WSL (optional), and for both combined (Computer). It runs the Agent Burn CLI from
 `../rust` as a sidecar and renders its JSON; usage and costs always come from it. The only
 logs the app reads itself are Codex's session logs, for the quota history (`backfill.rs`).
-The CLI comes
-from Melvynx's Agent Burn and is changed in this fork: the Codex 5-hour window
+
+The CLI comes from Melvynx's Agent Burn and is changed in this fork: the Codex 5-hour window
 (`sessionWindow`) and the end of the Claude sign-in and of the Codex access token
-(`signInEndsAt`, `signInEndedAt`) in the quota reading, each model's reference rates (`pricing`) in
-`summary --json` and `pricingFallback` when the current prices could not be downloaded,
-`AGENT_BURN_NO_RENEW`, which stops it from renewing the Claude sign-in, a WSL sign-in file kept
-private when renewed, extra Claude Code and Codex data folders, an updated TLS stack, and Codex
-Auto-review shown under its own name (`codex-auto-review`) instead of the latest GPT model. Cost
-calculation is Agent Burn's, except for Auto-review, priced as the model OpenAI announced for it.
+(`signInEndsAt`, `signInEndedAt`) in the quota reading, each model's reference rates
+(`pricing`) in `summary --json` and `pricingFallback` when the current prices could not be
+downloaded, `AGENT_BURN_NO_RENEW`, which stops it from renewing the Claude sign-in, a WSL
+sign-in file kept private when renewed, extra Claude Code and Codex data folders, an updated
+TLS stack, and Codex Auto-review shown under its own name (`codex-auto-review`) instead of the
+latest GPT model. Cost calculation is Agent Burn's, except for Auto-review, priced as the model
+OpenAI announced for it.
 
 ![Overview of Windows and WSL together](docs/overview.jpg)
 
@@ -32,13 +33,14 @@ What the app does on your PC, in short:
   Edge WebView2, built into Windows 11 and current Windows 10; the installer downloads it when
   it is missing. WSL is optional.
 - **Reads** the usage logs of the coding tools it finds (Claude Code, Codex, OpenCode…) in your
-  Windows profile and in WSL distributions that are already running, and the plan fields of the
-  Claude Code sign-in file. It never shows or logs a sign-in token.
+  Windows profile and in WSL distributions that are already running, the plan fields of the
+  Claude Code sign-in file, and the expiry date of the Codex sign-in. It never shows or logs a
+  sign-in token.
 - **Contacts**, with the sign-ins already on the PC: Anthropic and OpenAI for the quotas (every
-  minute while **Quotas** is on), Cursor's server for Cursor's usage (each scan, when signed in),
-  GitHub for the model prices at each scan (LiteLLM's list; models.dev only for a model missing
-  from it), and GitHub for updates (at startup and every 6 hours).
-  **Offline mode** stops all of it.
+  minute while **Quota reading** is on), Cursor's server for Cursor's usage (each scan, when
+  signed in), GitHub for the model prices at each scan (LiteLLM's list; models.dev only for a
+  model missing from it), and GitHub for updates (at startup and every 6 hours).
+  **Offline mode** stops all of it (a request already under way finishes).
 - **Writes** its history in `%LOCALAPPDATA%\dev.scarlabeboy.agent-burn-windows`, and the CLI keeps
   its quota cache in `~/.cache/agent-burn/claude-usage.json`, in the Windows profile and in each
   WSL distribution it reads. That cache is shared with the Agent Burn CLI, so it stays after
@@ -54,7 +56,8 @@ What the app does on your PC, in short:
 - **Installer**: not code-signed, so SmartScreen or an antivirus may warn about it. Updates are
   only installed when you click Install, and only if signed with the release key. Some antivirus
   programs (seen with Surfshark, not with Windows Defender) may also flag the app or its updates;
-  restore the file from quarantine and exclude the install folder.
+  restore the quarantine entry, which brings back every file removed with it. A folder exclusion
+  does not cover the temporary installer of each update.
 
 ## Build the installer
 
@@ -97,8 +100,8 @@ app is not 1.0 yet.
 ## Notes
 
 - WSL is optional. The settings only show a WSL card when a distribution exists. Its
-  **WSL reading** switch turned off means Windows only: WSL is never queried and the side
-  bar has no environment choice.
+  **WSL reading** switch turned off means Windows only: WSL is never queried and the sidebar
+  has no environment choice.
   While it is on, the **Reading mode** is **Automatic** (default: a distribution is read when
   it is already running and never woken up) or **Kept running** (the app runs
   `wsl.exe -d <distro> --exec sleep infinity` for each installed distribution while it runs,
@@ -137,7 +140,7 @@ app is not 1.0 yet.
 - Harnesses can be switched off in the settings: they are no longer scanned (`--agents`) and
   disappear from the totals, quotas and tray tooltip, cached reports included.
 - Other settings: **Offline mode** (no network call: quotas and updates paused, costs from the
-  CLI's built-in prices), **Quotas** (read online every minute, or not at all), **Language**
+  CLI's built-in prices), **Quota reading** (online every minute, or not at all), **Language**
   (French or English; Windows' language until one is chosen) and **Restart after an
   unexpected stop** (Windows reopens the app in the notification area, with `--background`,
   after a crash, an update or an installer that closed it).
@@ -160,7 +163,7 @@ Keep this list up to date when a change adds or removes one.
 - The same harness used with a subscription and with an API key cannot be told apart: the
   subscription value then also counts the sessions paid through the API.
 - Several accounts of one harness cannot be told apart: the CLI reports no account. They can be
-  declared by hand (Settings · Multiple accounts); the Subscription block then compares the
+  declared by hand (Settings › Accounts); the Subscription card then compares the
   month's API-equivalent spend of every source with the current total of their plans (no
   proration), and the gauges stay those of the account signed in when read. Claude Code accounts
   reset at the same time, so their readings share a series: with several declared, its gauges
@@ -189,11 +192,11 @@ Keep this list up to date when a change adds or removes one.
 - The Codex access token lasts about ten days from its last renewal, and only Codex renews it:
   when it starts, once that renewal is eight days old. The CLI never renews it. An environment
   where Codex is not started in time (often a WSL distribution) loses its quota until `codex`
-  is started there again, or `codex login` if that is refused. The CLI reads the token's own expiry, locally,
-  without sending or showing it: `signInEndsAt` with each reading, `signInEndedAt` once it has
-  passed and the quota is refused (never in offline mode). The app warns on the Codex page and
-  in the sidebar during the two days before (earlier, starting Codex would not renew it yet),
-  then says the sign-in expired.
+  is started there again, or `codex login` if that is refused. The CLI reads the token's own
+  expiry, locally, without sending or showing it: `signInEndsAt` with each reading,
+  `signInEndedAt` once it has passed and the quota is refused (never in offline mode). The app
+  warns on the Codex page and in the sidebar during the two days before (earlier, starting
+  Codex would not renew it yet), then says the sign-in expired.
 - A Claude subscription that has ended is not shown as Free: the sign-in file keeps the old plan
   and Anthropic only refuses the quota, so the app says the quota and plan are not read.
 - The daily archive only keeps days an online scan saw: logs deleted before that are lost.

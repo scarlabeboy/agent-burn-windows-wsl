@@ -31,11 +31,11 @@ export const fr = {
     reading: (label: string) => `Lecture de ${label} en cours…`,
     scanError: (label: string, message: string) => `${label} : lecture impossible (${message})`,
     wslOffNoData: (names: string) =>
-      `WSL éteint (${names}) : l'application ne le démarre pas et n'a pas encore de données de lui. Elles apparaîtront dès qu'il tourne.`,
+      `WSL éteint (${names}) : l'application ne le démarre pas et n'a encore aucune donnée de WSL. Elles apparaîtront dès qu'il tournera.`,
     wslOffStale: (names: string) =>
-      `WSL éteint (${names}) : l'application ne le démarre pas, ses chiffres datent de sa dernière lecture.`,
+      `WSL éteint (${names}) : l'application ne le démarre pas ; ses chiffres datent de sa dernière lecture.`,
     partial: "Une source n'a pas pu être lue : le total de l'ordinateur est partiel.",
-    emptyWhere: { windows: "sur ce Windows", wsl: "dans WSL", computer: "sur Windows ni dans WSL" },
+    emptyWhere: { windows: "sous Windows", wsl: "dans WSL", computer: "ni sous Windows ni dans WSL" },
     noUsageData: (agent: string) => `Aucune donnée d'usage pour ${agent} dans cet environnement.`,
     emptyPeriod: (period: string, harness?: string) =>
       `Aucun usage${harness ? ` de ${harness}` : ""} sur la période « ${period} ». Choisissez une autre période en haut à droite.`,
@@ -53,7 +53,7 @@ export const fr = {
     signInEndedTitle: (where: string) => `Connexion Claude Code expirée ${where}.`,
     signInEnded: (date: string, terminal: string) =>
       `Elle ne peut plus être prolongée depuis le ${date}, le quota n'est plus lu. Lancez claude puis /login ${terminal}.`,
-    signInSoonTitle: (where: string) => `Connexion Claude Code à renouveler ${where}.`,
+    signInSoonTitle: (where: string) => `La connexion Claude Code expire bientôt ${where}.`,
     signInSoon: (left: string, date: string, terminal: string) =>
       `Elle expire dans ${left} (${date}). Lancez claude puis /login ${terminal} pour la prolonger.`,
     signInOver: (date: string, terminal: string) =>
@@ -61,13 +61,13 @@ export const fr = {
     codexSignInEndedTitle: (where: string) => `Connexion Codex expirée ${where}.`,
     codexSignInEnded: (date: string, terminal: string) =>
       `Elle a expiré le ${date}, le quota n'est plus lu. Lancez codex ${terminal} pour la renouveler, sinon codex login.`,
-    codexSignInSoonTitle: (where: string) => `Connexion Codex à renouveler ${where}.`,
+    codexSignInSoonTitle: (where: string) => `La connexion Codex expire bientôt ${where}.`,
     codexSignInSoon: (left: string, date: string, terminal: string) =>
       `Elle expire dans ${left} (${date}) si Codex n'est pas lancé d'ici là. Lancez codex ${terminal} pour la renouveler.`,
-    limitUsageSignInEnded: "Limite hebdomadaire par jour non lue : connexion Codex expirée.",
+    limitUsageSignInEnded: "Utilisation quotidienne du quota hebdomadaire non lue : connexion Codex expirée.",
     limitUsageUnread:
-      "Limite hebdomadaire par jour non lue : connexion Codex introuvable dans cet environnement, ou tableau de bord injoignable.",
-    limitUsageLoading: "Lecture de la limite hebdomadaire par jour…",
+      "Utilisation quotidienne du quota hebdomadaire non lue : connexion Codex introuvable dans cet environnement, ou tableau de bord injoignable.",
+    limitUsageLoading: "Lecture de l'utilisation quotidienne du quota hebdomadaire…",
     /** One line of the notification-area tooltip. */
     tooltipLine: (agent: string, session: string | undefined, long: string, monthly: boolean) =>
       `${agent} : ${session ? `5 h ${session} % · ` : ""}${monthly ? "30 j" : "sem."} ${long} %`,
@@ -82,7 +82,7 @@ export const fr = {
     multiTitle: (agent: string) => `Multicompte ${agent}`,
     multiHint: (agent: string) => `Déclarer plusieurs comptes ${agent} et leurs forfaits`,
     multiNote:
-      "Le CLI ne distingue pas les comptes : dépenses et historique de tous les comptes sont additionnés. Le bloc Abonnement compare la dépense du mois au total actuel des forfaits, sans prorata en cas de changement en cours de mois. Les jauges restent celles du compte connecté au moment du relevé. Les cycles de quota précédents (‹ ›) alternent entre les comptes, et la limite Claude utilisée par jour mélange leurs relevés.",
+      "Le CLI ne distingue pas les comptes : dépenses et historique de tous les comptes sont additionnés. La carte Abonnement compare la dépense du mois au total actuel des forfaits, sans prorata en cas de changement en cours de mois. Les jauges restent celles du compte connecté au moment du relevé. Les cycles de quota précédents (‹ ›) alternent entre les comptes, et l'utilisation quotidienne du quota Claude mélange leurs relevés.",
     multiAccount: (agent: string, index: number) => `Compte ${agent} ${index}`,
     multiName: "Nom (facultatif)",
     multiPlan: "Forfait",
@@ -110,7 +110,7 @@ export const fr = {
     autostartHint: "L'application s'ouvre réduite dans la zone de notification.",
     autostartBusy: "Enregistrement dans Windows…",
     tray: "Rester dans la zone de notification",
-    trayHint: "Fermer la fenêtre garde l'application active en arrière-plan ; « Quitter » de l'icône l'arrête.",
+    trayHint: "Fermer la fenêtre garde l'application active en arrière-plan ; « Quitter » dans le menu de l'icône l'arrête.",
     restartOnCrash: "Relancer après un arrêt imprévu",
     restartOnCrashHint:
       "Windows rouvre l'application dans la zone de notification après un plantage, une mise à jour Windows ou un installeur qui l'a fermée. « Quitter » reste un vrai arrêt.",
@@ -124,7 +124,7 @@ export const fr = {
     trayWindowHints: {
       session: "Une session pas encore commencée a tout son quota : l'icône montre alors le logo.",
       weekly: "Le quota de la semaine, ou du mois pour Codex en gratuit, quelle que soit la session.",
-      tightest: "Le plus bas des deux, session 5 h ou semaine : l'icône passe de l'un à l'autre toute seule.",
+      tightest: "Le plus bas des deux, session 5 h ou semaine (ou mois) : l'icône passe de l'un à l'autre toute seule.",
     },
     data: "Données",
     offline: "Mode hors ligne",
@@ -133,17 +133,17 @@ export const fr = {
     claudeRenewHint:
       "Garde le quota Claude lisible si vous n'utilisez que les apps Claude, sans la commande claude. Peut déconnecter cette commande si elle est ouverte en même temps.",
     claudeRenewIdle: "Sans effet tant que les quotas ne sont pas lus en ligne.",
-    refresh: "Rafraîchir l'usage automatiquement",
+    refresh: "Actualiser l'usage automatiquement",
     never: "Jamais",
     everyMinutes: (minutes: number) => `Toutes les ${minutes} minutes`,
     wslRead: "Lecture de WSL",
     wslReadOn: "Les distributions WSL sont lues et ont leur onglet.",
-    wslReadOff: "Windows uniquement : WSL n'est jamais interrogé, et le choix d'environnement disparaît du menu.",
+    wslReadOff: "Windows uniquement : WSL n'est jamais interrogé, et le choix d'environnement disparaît de la barre latérale.",
     wslModeTitle: "Mode de lecture",
     wslModes: { auto: "Automatique", keep: "Maintenu allumé" },
     wslModeHints: {
       auto: "WSL est lu quand il tourne déjà ; l'application ne le réveille jamais.",
-      keep: "L'application démarre toutes les distributions installées et les garde allumées tant qu'elle tourne (« Quitter » de l'icône l'arrête). Fermer la fenêtre ne change rien.",
+      keep: "L'application démarre toutes les distributions installées et les garde allumées tant qu'elle tourne (« Quitter » dans le menu de l'icône l'arrête). Fermer la fenêtre ne change rien.",
     },
     updates: "Mises à jour",
     autoUpdate: "Rechercher les mises à jour automatiquement",
@@ -176,7 +176,7 @@ export const fr = {
     checkFailed: (message: string) => `Recherche impossible : ${message}`,
     notChecked: "Pas encore vérifié",
     errorNoRelease: "aucune version publiée n'a été trouvée sur GitHub.",
-    errorSignature: "la signature de la mise à jour ne correspond pas : elle est refusée.",
+    errorSignature: "la signature de la mise à jour ne correspond pas : la mise à jour est refusée.",
     errorNetwork: "GitHub est injoignable (connexion réseau ?).",
     errorOther: (message: string) => `erreur inattendue (${message}).`,
     dialogTitle: "Mise à jour disponible",
@@ -212,9 +212,9 @@ export const fr = {
     subscriptionOffOffline:
       "Valeur et rythme indisponibles en mode hors ligne : ils demandent les tarifs et le quota en direct.",
     subscriptionOffSwitch: "Valeur et rythme indisponibles : la lecture des quotas est désactivée (Réglages › Quotas).",
-    limitUsageOffOffline: "Limite hebdomadaire par jour indisponible en mode hors ligne : elle vient du réseau.",
+    limitUsageOffOffline: "Utilisation quotidienne du quota hebdomadaire indisponible en mode hors ligne : elle vient du réseau.",
     limitUsageOffSwitch:
-      "Limite hebdomadaire par jour non lue : la lecture des quotas est désactivée (Réglages › Quotas).",
+      "Utilisation quotidienne du quota hebdomadaire non lue : la lecture des quotas est désactivée (Réglages › Quotas).",
   },
   periods: {
     all: "Toute la période",
@@ -233,7 +233,7 @@ export const fr = {
     hours: (count: number) => `${count} h`,
     days: (count: number) => `${count} j`,
     ago: (clock: string, age: string) => `${clock} · il y a ${age}`,
-    durationDays: (days: number, hours: number) => `${days}j ${hours}h`,
+    durationDays: (days: number, hours: number) => `${days} j ${hours} h`,
   },
   errors: {
     timedOut: "la lecture a dépassé 3 minutes",
@@ -285,7 +285,7 @@ export const fr = {
     chartTotal: (value: string) => `Total : ${value}`,
     pricingLabel: "Tarifs du modèle",
     pricingRate: (label: string, rate: string) => `${label} : ${rate} $US / M tokens`,
-    pricingAbove200k: "Au-delà de 200k tokens :",
+    pricingAbove200k: "Au-delà de 200 000 tokens :",
     pricingFast: (multiplier: string) => `Mode rapide : ×${multiplier}`,
     pricingReference: "Tarif de référence :",
     pricingNote: "(pas forcément celui du coût affiché)",
@@ -333,23 +333,23 @@ export const fr = {
     staleRead: (when: string) => `Relevé de ${when}.`,
     staleFailed: (cause: string) => `Dernière lecture ratée : ${cause}`,
     staleUnreadable: "pas de connexion lisible, ou le service ne répond pas.",
-    staleWaiting: "Les chiffres et la projection reviendront à jour avec la prochaine lecture.",
-    codexHistory: "Historique reconstitué depuis vos logs Codex, puis complété par les relevés de l'application.",
+    staleWaiting: "Les chiffres et la projection seront remis à jour à la prochaine lecture.",
+    codexHistory: "Historique reconstitué à partir de vos journaux Codex, puis complété par les relevés de l'application.",
     claudeHistory: "Les relevés sont enregistrés tant que l'application est ouverte ; la courbe commence au premier relevé.",
     subscription: "Abonnement",
-    planNotRead: "plan non lu",
+    planNotRead: "forfait non lu",
     quotaWaiting: "Chiffres masqués tant que le quota n'est pas lu.",
-    planUnknown: "plan inconnu",
+    planUnknown: "forfait inconnu",
     perMonth: "/mois",
     free: "Gratuit",
     unknownPrice: "prix inconnu",
     noEstimate: "Valeur calculée dès que le quota commence à être utilisé.",
     estimateUnavailable: "Valeur indisponible pour l'instant : elle revient au prochain scan.",
     tooEarly: "trop tôt",
-    tooEarlyHint: "Projetée dès 10 % de la fenêtre écoulés ou du quota utilisés",
+    tooEarlyHint: "Projetée quand 10 % de la fenêtre est écoulée ou 10 % du quota utilisé",
     scopedAge: (age: string) => `relevé il y a ${age}`,
     claudePlanUnknown:
-      "Le plan n'a pas pu être détecté : il est lu dans la connexion de Claude Code (commande claude) de cet environnement.",
+      "Le forfait n'a pas pu être détecté : il est lu dans la connexion de Claude Code (commande claude) de cet environnement.",
     value: "Valeur / prix du forfait",
     valueHint: "Usage mensuel estimé ÷ prix",
     monthlyValue: "Valeur mensuelle estimée",
@@ -365,12 +365,12 @@ export const fr = {
     extraCredits: (used: string, limit?: string) =>
       `Crédits d'usage supplémentaire : ${used}${limit ? ` sur ${limit}` : ""}`,
     multiPlanLabel: "Multicompte",
-    monthCost: "Équivalent API ce mois",
+    monthCost: "Équivalent API ce mois-ci",
     monthCostHint: (sources: number) => `Depuis le 1er · ${sources > 1 ? `${sources} environnements` : "1 environnement"}`,
     multiRatio: "Rapport aux forfaits",
     multiRatioHint: "Dépense du mois ÷ forfaits",
     multiIncomplete: "configuration incomplète",
-    multiIncompleteHint: "Un compte n'a pas de forfait choisi (Réglages · Multicompte)",
+    multiIncompleteHint: "Un compte n'a pas de forfait choisi (Réglages › Comptes)",
     multiAccounts: (count: number) => `${count} comptes déclarés`,
     multiConnected: (source: string) => `Compte connecté · ${source}`,
     multiQuotaWaiting: "Projection et rythme attendent la lecture du quota.",
@@ -387,21 +387,21 @@ export const fr = {
     lastReading: "Dernier relevé",
   },
   limit: {
-    title: "Limite hebdomadaire utilisée par jour",
+    title: "Utilisation quotidienne du quota hebdomadaire",
     groupBy: "Regrouper par",
     surface: "Surface",
     model: "Modèle",
-    none: (days: number) => `Aucune consommation de la limite sur les ${days} derniers jours.`,
+    none: (days: number) => `Aucune consommation du quota sur les ${days} derniers jours.`,
     share: (percent: number) => `${percent} % du total`,
     hint: (where: string) =>
-      `Chaque barre est la part d'une limite hebdomadaire consommée ce jour-là, tous les appareils confondus, d'après le tableau de bord ChatGPT · lu ${where}. Le dernier jour est souvent incomplet : le tableau de bord compte avec du retard.`,
+      `Chaque barre est la part du quota hebdomadaire consommée ce jour-là, tous les appareils confondus, d'après le tableau de bord ChatGPT · lu ${where}. Le dernier jour est souvent incomplet : le tableau de bord se met à jour avec du retard.`,
     other: "Autres",
     measured: "Relevé dans la journée",
     approx: "Approximatif (application fermée)",
     unread: "aucun relevé",
     noneRead: "Pas encore assez de relevés pour compter l'usage d'une journée.",
     readingHint:
-      "Calculé depuis les relevés de l'application, pour tout le compte Claude, sans répartition. Quand elle est fermée, l'usage compte au jour du relevé suivant.",
+      "Calculé depuis les relevés de l'application, pour tout le compte Claude, sans répartition. Quand elle est fermée, l'usage est compté le jour du relevé suivant.",
     surfaces: {
       desktop_app: "Application de bureau",
       work_desktop: "Application de bureau (Work)",
@@ -416,7 +416,7 @@ export const fr = {
       `Agent Burn Windows lit les journaux de vos agents de code et affiche leur usage dès qu'ils existent. Rien n'a été trouvé ${where}.`,
     supported: (list: string) => `Harness pris en charge : ${list}.`,
     howTo:
-      "Utilisez l'un d'eux au moins une fois, puis cliquez sur ⟳ en haut à droite (ou attendez le prochain rafraîchissement automatique) : il apparaîtra tout seul dans la barre latérale.",
+      "Utilisez l'un d'eux au moins une fois, puis cliquez sur ⟳ en haut à droite (ou attendez le prochaine actualisation automatique) : il apparaîtra tout seul dans la barre latérale.",
     disabled: (count: number) =>
       count === 1
         ? "1 harness est désactivé dans les réglages et n'est pas lu."

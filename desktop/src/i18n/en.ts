@@ -30,14 +30,14 @@ export const en: Strings = {
     reading: (label: string) => `Reading ${label}…`,
     scanError: (label: string, message: string) => `${label}: could not be read (${message})`,
     wslOffNoData: (names: string) =>
-      `WSL is stopped (${names}): the app does not start it and has no data from it yet. It will appear as soon as WSL runs.`,
+      `WSL is stopped (${names}): the app does not start it and has no data from it yet. Its data will appear as soon as WSL runs.`,
     wslOffStale: (names: string) =>
-      `WSL is stopped (${names}): the app does not start it, its figures are from its last reading.`,
+      `WSL is stopped (${names}): the app does not start it; its figures are from its last reading.`,
     partial: "A source could not be read: the computer total is partial.",
-    emptyWhere: { windows: "on this Windows", wsl: "in WSL", computer: "on Windows or in WSL" },
+    emptyWhere: { windows: "on Windows", wsl: "in WSL", computer: "on Windows or in WSL" },
     noUsageData: (agent: string) => `No usage data for ${agent} in this environment.`,
     emptyPeriod: (period: string, harness?: string) =>
-      `No usage${harness ? ` of ${harness}` : ""} in the period “${period}”. Choose another period at the top right.`,
+      `No ${harness ? `${harness} ` : ""}usage in the period “${period}”. Choose another period at the top right.`,
     quotaTitle: (agent: string) => `${agent} quota`,
     quotaUnread: (agent: string, where?: string) => `${agent} quota not read${where ? ` ${where}` : ""}.`,
     quotaWslOff: "WSL is stopped and the app does not start it.",
@@ -51,22 +51,22 @@ export const en: Strings = {
     signInTerminalWsl: (distro: string) => `in WSL (${distro})`,
     signInEndedTitle: (where: string) => `Claude Code sign-in expired ${where}.`,
     signInEnded: (date: string, terminal: string) =>
-      `It can no longer be renewed since ${date}, so the quota is not read. Run claude, then /login ${terminal}.`,
-    signInSoonTitle: (where: string) => `Claude Code sign-in to renew ${where}.`,
+      `It stopped being renewable on ${date}, so the quota is not read. Run claude, then /login ${terminal}.`,
+    signInSoonTitle: (where: string) => `Claude Code sign-in expiring soon ${where}.`,
     signInSoon: (left: string, date: string, terminal: string) =>
       `It expires in ${left} (${date}). Run claude, then /login ${terminal} to extend it.`,
     signInOver: (date: string, terminal: string) =>
-      `It can no longer be renewed since ${date}: the quota will stop within a few hours. Run claude, then /login ${terminal}.`,
+      `It stopped being renewable on ${date}: the quota will stop within a few hours. Run claude, then /login ${terminal}.`,
     codexSignInEndedTitle: (where: string) => `Codex sign-in expired ${where}.`,
     codexSignInEnded: (date: string, terminal: string) =>
       `It expired on ${date}, so the quota is not read. Run codex ${terminal} to renew it, or codex login if that is not enough.`,
-    codexSignInSoonTitle: (where: string) => `Codex sign-in to renew ${where}.`,
+    codexSignInSoonTitle: (where: string) => `Codex sign-in expiring soon ${where}.`,
     codexSignInSoon: (left: string, date: string, terminal: string) =>
       `It expires in ${left} (${date}) unless Codex is started by then. Run codex ${terminal} to renew it.`,
-    limitUsageSignInEnded: "Weekly limit per day not read: Codex sign-in expired.",
+    limitUsageSignInEnded: "Daily use of the weekly quota not read: Codex sign-in expired.",
     limitUsageUnread:
-      "Weekly limit per day not read: no Codex sign-in in this environment, or the dashboard cannot be reached.",
-    limitUsageLoading: "Reading the weekly limit per day…",
+      "Daily use of the weekly quota not read: no Codex sign-in in this environment, or the dashboard cannot be reached.",
+    limitUsageLoading: "Reading the daily use of the weekly quota…",
     tooltipLine: (agent: string, session: string | undefined, long: string, monthly: boolean) =>
       `${agent}: ${session ? `5h ${session}% · ` : ""}${monthly ? "30d" : "wk"} ${long}%`,
     tooltipAge: (age: string) => `${age} ago`,
@@ -80,7 +80,7 @@ export const en: Strings = {
     multiTitle: (agent: string) => `Multiple ${agent} accounts`,
     multiHint: (agent: string) => `Declare several ${agent} accounts and their plans`,
     multiNote:
-      "The CLI does not tell accounts apart: the spend and history of every account are added together. The Subscription block compares the month's spend with the current total of the plans, without proration when a plan changes during the month. The gauges stay those of the account signed in when read. Past quota cycles (‹ ›) alternate between the accounts, and the Claude limit used per day mixes their readings.",
+      "The CLI does not tell accounts apart: the spend and history of every account are added together. The Subscription card compares the month's spend with the current total of the plans, without proration when a plan changes during the month. The gauges stay those of the account signed in when read. Past quota cycles (‹ ›) alternate between the accounts, and the daily use of the Claude quota mixes their readings.",
     multiAccount: (agent: string, index: number) => `${agent} account ${index}`,
     multiName: "Name (optional)",
     multiPlan: "Plan",
@@ -108,13 +108,13 @@ export const en: Strings = {
     autostartHint: "The app opens minimized in the notification area.",
     autostartBusy: "Saving in Windows…",
     tray: "Stay in the notification area",
-    trayHint: "Closing the window keeps the app running in the background; “Quit” from the icon stops it.",
+    trayHint: "Closing the window keeps the app running in the background; “Quit” in the icon's menu stops it.",
     restartOnCrash: "Restart after an unexpected stop",
     restartOnCrashHint:
       "Windows reopens the app in the notification area after a crash, a Windows update or an installer that closed it. “Quit” still stops it for good.",
     trayIcon: "Notification area icon",
     trayIconHint:
-      "Shows what is left of a harness quota, in green, orange then red. The logo comes back when all of it is left, and the figure turns grey when the reading is old.",
+      "Shows what is left of a harness quota, in green, orange then red. The logo comes back when all of it is left, and the figure turns gray when the reading is old.",
     trayIconIdle: "Shows the logo while quotas are not read.",
     trayLogo: "Logo",
     trayWindow: "Quota shown",
@@ -122,11 +122,11 @@ export const en: Strings = {
     trayWindowHints: {
       session: "A session not started yet has all of its quota: the icon then shows the logo.",
       weekly: "The quota of the week, or of the month for Codex Free, whatever the session.",
-      tightest: "The lower of the two, 5-hour session or week: the icon switches between them by itself.",
+      tightest: "The lower of the two, 5-hour session or week (or month): the icon switches between them by itself.",
     },
     data: "Data",
     offline: "Offline mode",
-    quotas: "Read quotas",
+    quotas: "Quota reading",
     claudeRenew: "Renew the Claude Code sign-in",
     claudeRenewHint:
       "Keeps the Claude quota readable if you only use the Claude apps, not the claude command. It can sign out that command if it is open at the same time.",
@@ -136,12 +136,12 @@ export const en: Strings = {
     everyMinutes: (minutes: number) => `Every ${minutes} minutes`,
     wslRead: "WSL reading",
     wslReadOn: "WSL distributions are read and have their own tab.",
-    wslReadOff: "Windows only: WSL is never queried, and the environment choice leaves the side bar.",
+    wslReadOff: "Windows only: WSL is never queried, and the environment choice is removed from the sidebar.",
     wslModeTitle: "Reading mode",
     wslModes: { auto: "Automatic", keep: "Kept running" },
     wslModeHints: {
       auto: "WSL is read when it is already running; the app never wakes it.",
-      keep: "The app starts every installed distribution and keeps them running while it runs (“Quit” from the icon stops it). Closing the window changes nothing.",
+      keep: "The app starts every installed distribution and keeps them running while it runs (“Quit” in the icon's menu stops it). Closing the window changes nothing.",
     },
     updates: "Updates",
     autoUpdate: "Check for updates automatically",
@@ -157,9 +157,9 @@ export const en: Strings = {
     originHint: "Agent Burn: Melvynx's CLI, macOS app and website.",
     inspirationHint: "David's Windows fork of Agent Burn, which inspired some ideas.",
     logos: "Distribution logos",
-    credits: "Credits and licences ↗",
+    credits: "Credits and licenses ↗",
     logosHint:
-      "From Simple Icons (CC0); each logo remains the mark of its owner. Debian: the Debian Open Use Logo by Raul Silva, Copyright (c) 1999 Software in the Public Interest, Inc., under the LGPL v3 or later or CC BY-SA 3.0, here in a single colour and shared under the same terms. Tux: Larry Ewing, drawn with The GIMP.",
+      "From Simple Icons (CC0); each logo remains the mark of its owner. Debian: the Debian Open Use Logo by Raul Silva, Copyright (c) 1999 Software in the Public Interest, Inc., under the LGPL v3 or later or CC BY-SA 3.0, here in a single color and shared under the same terms. Tux: Larry Ewing, drawn with The GIMP.",
   },
   update: {
     foundOffline: (version: string) => `Version ${version} was found: go back online to install it.`,
@@ -174,7 +174,7 @@ export const en: Strings = {
     checkFailed: (message: string) => `Check failed: ${message}`,
     notChecked: "Not checked yet",
     errorNoRelease: "no published release was found on GitHub.",
-    errorSignature: "the update's signature does not match: it is refused.",
+    errorSignature: "the update's signature does not match: the update is refused.",
     errorNetwork: "GitHub cannot be reached (network connection?).",
     errorOther: (message: string) => `unexpected error (${message}).`,
     dialogTitle: "Update available",
@@ -209,8 +209,8 @@ export const en: Strings = {
     quotaOffSwitch: "Quota not read: quota reading is off (Settings › Quotas).",
     subscriptionOffOffline: "Value and pace unavailable in offline mode: they need live prices and the live quota.",
     subscriptionOffSwitch: "Value and pace unavailable: quota reading is off (Settings › Quotas).",
-    limitUsageOffOffline: "Weekly limit per day unavailable in offline mode: it comes from the network.",
-    limitUsageOffSwitch: "Weekly limit per day not read: quota reading is off (Settings › Quotas).",
+    limitUsageOffOffline: "Daily use of the weekly quota unavailable in offline mode: it comes from the network.",
+    limitUsageOffSwitch: "Daily use of the weekly quota not read: quota reading is off (Settings › Quotas).",
   },
   periods: {
     all: "All time",
@@ -253,7 +253,7 @@ export const en: Strings = {
     offlineTitle: "No network call: quotas and updates paused (Settings › Data)",
     builtInPrices: "Built-in prices",
     builtInPricesTitle:
-      "The current prices could not be downloaded: costs use the prices built into this version (recent models may show $0). Tried again at the next read.",
+      "The current prices could not be downloaded: costs use the prices built into this version (recent models may show $0). The app tries again at the next read.",
     archiveUnsaved: "History not saved",
     archiveTitle: "The history kept by the app could not be saved: it stays in memory until the app closes",
     updateAvailable: (version: string) => `Version ${version} available · See`,
@@ -264,7 +264,7 @@ export const en: Strings = {
   views: {
     wholePeriod: "Over the whole period",
     totalSpend: "Total spend",
-    apiValue: "API equivalent value",
+    apiValue: "API-equivalent value",
     tokens: "Tokens",
     tokensHint: "Input, output and cache",
     tokensPerDollar: "Average tokens / $",
@@ -328,7 +328,7 @@ export const en: Strings = {
     staleRead: (when: string) => `Read at ${when}.`,
     staleFailed: (cause: string) => `Last read failed: ${cause}`,
     staleUnreadable: "no readable sign-in, or the service does not answer.",
-    staleWaiting: "The figures and the projection will be up to date again with the next read.",
+    staleWaiting: "The figures and the projection will update with the next read.",
     codexHistory: "History rebuilt from your Codex logs, then completed by the app's readings.",
     claudeHistory: "Readings are recorded while the app is open; the curve starts at the first reading.",
     subscription: "Subscription",
@@ -341,7 +341,7 @@ export const en: Strings = {
     noEstimate: "Value is worked out once the quota starts being used.",
     estimateUnavailable: "Value is unavailable for now: it comes back with the next scan.",
     tooEarly: "too early",
-    tooEarlyHint: "Projected once 10% of the window has passed or of the quota is used",
+    tooEarlyHint: "Projected once 10% of the window has passed or 10% of the quota is used",
     scopedAge: (age: string) => `read ${age} ago`,
     claudePlanUnknown:
       "The plan could not be detected: it is read from the Claude Code sign-in (claude command) of this environment.",
@@ -364,7 +364,7 @@ export const en: Strings = {
     multiRatio: "Ratio to the plans",
     multiRatioHint: "Month's spend ÷ plans",
     multiIncomplete: "incomplete setup",
-    multiIncompleteHint: "An account has no plan chosen (Settings · Multiple accounts)",
+    multiIncompleteHint: "An account has no plan chosen (Settings › Accounts)",
     multiAccounts: (count: number) => `${count} accounts declared`,
     multiConnected: (source: string) => `Signed-in account · ${source}`,
     multiQuotaWaiting: "Projection and pace wait for the quota to be read.",
@@ -381,21 +381,21 @@ export const en: Strings = {
     lastReading: "Last reading",
   },
   limit: {
-    title: "Weekly limit used per day",
+    title: "Daily use of the weekly quota",
     groupBy: "Group by",
     surface: "Surface",
     model: "Model",
-    none: (days: number) => `No use of the limit over the last ${days} days.`,
+    none: (days: number) => `No use of the quota over the last ${days} days.`,
     share: (percent: number) => `${percent}% of total`,
     hint: (where: string) =>
-      `Each bar is the share of one weekly limit used that day, all devices included, from the ChatGPT dashboard · read from ${where}. The last day is often incomplete: the dashboard counts with a delay.`,
+      `Each bar is the share of the weekly quota used that day, all devices included, from the ChatGPT dashboard · read from ${where}. The last day is often incomplete: the dashboard updates with a delay.`,
     other: "Other",
     measured: "Read during the day",
     approx: "Approximate (app closed)",
     unread: "no reading",
     noneRead: "Not enough readings yet to count a day's use.",
     readingHint:
-      "Worked out from the app's readings, for the whole Claude account, without a split. While the app is closed, usage counts on the day of the next reading.",
+      "Worked out from the app's readings, for the whole Claude account, without a split. While the app is closed, usage is counted on the day of the next reading.",
     surfaces: {
       desktop_app: "Desktop app",
       work_desktop: "Desktop app (Work)",
