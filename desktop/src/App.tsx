@@ -21,7 +21,7 @@ import {
   subscriptionOffReason,
 } from "./settingsHints";
 import { OVERVIEW, Sidebar } from "./Sidebar";
-import { signInAlerts, signInEndedAt, worstSignIn } from "./signIn";
+import { signInAlerts, signInEndedAt } from "./signIn";
 import { loadedAtOf, reportOf } from "./sourceState";
 import { StatusBar, useAppVersion } from "./StatusBar";
 import { pickClaudeAccount, pickSubscription, withAccountSpend } from "./subscription";
@@ -414,7 +414,8 @@ export default function App({ initialSettings, onThemeChange }: {
   );
   const otherAgents = visibleAgents.filter((agent) => !SUBSCRIPTIONS.includes(agent.agent));
   const weeklyCard = (id: string) => cards.find((card) => card.harness === id);
-  // Claude Code sign-ins to renew in every source read, whatever the tab: the side bar flags them.
+  // Claude Code and Codex sign-ins to renew in every source read, whatever the tab: the side bar
+  // flags them.
   const signIns = quotasOn ? signInAlerts(readableIds, quotas, quotaErrors, nowMs) : [];
   const pageErrors = activeIds
     .filter((id) => readableIds.includes(id as SourceId))
@@ -494,7 +495,7 @@ export default function App({ initialSettings, onThemeChange }: {
         }
         nowMs={nowMs}
         otherAgents={otherAgents}
-        signIn={worstSignIn(signIns)}
+        signIns={signIns}
       />
 
       <div className="content">
@@ -597,7 +598,9 @@ export default function App({ initialSettings, onThemeChange }: {
                 </>
               ) : (
                 <>
-                  {page === "claude" && <SignInNotices alerts={signIns} nowMs={nowMs} />}
+                  {(page === "claude" || page === "codex") && (
+                    <SignInNotices alerts={signIns.filter((alert) => alert.harness === page)} nowMs={nowMs} />
+                  )}
                   {(page === "claude" || page === "codex") &&
                     pageCards.length === 0 &&
                     // An ended sign-in is said by its own notice above, with what to do.

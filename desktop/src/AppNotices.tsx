@@ -71,8 +71,9 @@ export function QuotaMissing({ harness, tab, wslRunning, cause }: {
 }
 
 /**
- * The Claude Code sign-ins to renew, at the top of the Claude Code page, whatever the tab: in red
- * once the quota is lost, in yellow during the three days before. Each says where to run /login.
+ * The sign-ins to renew, at the top of their harness page, whatever the tab: in red once the quota
+ * is lost, in yellow before (three days for Claude Code, two for Codex). Each says what to run
+ * where.
  */
 export function SignInNotices({ alerts, nowMs }: { alerts: SignInAlert[]; nowMs: number }) {
   return (

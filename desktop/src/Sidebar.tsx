@@ -3,7 +3,7 @@ import { EnvIcon } from "./EnvIcons";
 import { t } from "./i18n";
 import type { QuotaCard } from "./quota";
 import { QuotaPills } from "./QuotaPills";
-import { signInText, type SignInAlert } from "./signIn";
+import { signInText, worstSignIn, type SignInAlert } from "./signIn";
 import { Glyph } from "./TitleIcons";
 import type { AgentReport, Distro, TabId } from "./types";
 import { BrandIcon, OverviewIcon, agentLabel } from "./views";
@@ -27,7 +27,7 @@ export function Sidebar({
   costOf,
   nowMs,
   otherAgents,
-  signIn,
+  signIns,
 }: {
   tabs: { id: TabId; label: string }[];
   tab: TabId;
@@ -45,8 +45,8 @@ export function Sidebar({
   costOf: (id: string) => number | undefined;
   nowMs: number;
   otherAgents: AgentReport[];
-  /** A Claude Code sign-in to renew, flagged beside its name; the page says where and how. */
-  signIn?: SignInAlert;
+  /** Claude Code and Codex sign-ins to renew, flagged beside their name; the page says where and how. */
+  signIns: SignInAlert[];
 }) {
   const text = t();
   return (
@@ -105,7 +105,7 @@ export function Sidebar({
         {subscriptionIds.map((id) => {
           const quota = weeklyCard(id);
           const cost = costOf(id);
-          const flag = id === "claude" ? signIn : undefined;
+          const flag = id === "claude" || id === "codex" ? worstSignIn(signIns, id) : undefined;
           const hint = flag ? signInText(flag, nowMs) : undefined;
           // The spend line matches every harness; the weekly quota goes below it, only while read.
           return (

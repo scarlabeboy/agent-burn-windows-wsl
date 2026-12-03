@@ -120,7 +120,10 @@ export interface QuotaReading {
   observedAt: number;
   window: QuotaWindow;
   sessionWindow?: QuotaWindow;
-  /** Claude Code only: when its sign-in stops being renewable, when the sign-in file says so. */
+  /**
+   * Claude Code: when its sign-in stops being renewable, when the sign-in file says so. Codex: when
+   * its access token expires, unless Codex is started before and renews it.
+   */
   signInEndsAt?: number;
 }
 

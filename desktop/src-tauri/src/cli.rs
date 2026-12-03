@@ -490,14 +490,21 @@ pub fn run_quota(harness: &str, distro: Option<&str>, force: bool) -> Result<Val
     quota_or_sign_in_error(run_json(command, distro, harness, deadline)?)
 }
 
-/// The page recognises this start (`SIGN_IN_ENDED` in api.ts), followed by the date in ms.
-const SIGN_IN_ENDED: &str = "claude-sign-in-ended:";
+/// The page recognises `<harness>` followed by this (`signInEndedHarness` in api.ts), then the
+/// date in ms.
+const SIGN_IN_ENDED: &str = "-sign-in-ended:";
 
-/// A Claude answer without a window that dates the end of its sign-in: only `/login` brings the
-/// quota back, which the page says instead of a generic failure.
+/// An answer without a window that dates the end of its sign-in: only `/login` (Claude Code) or
+/// starting Codex brings the quota back, which the page says instead of a generic failure.
 fn quota_or_sign_in_error(value: Value) -> Result<Value, String> {
+    let harness = match value.get("agent").and_then(Value::as_str) {
+        Some("codex") => "codex",
+        _ => "claude",
+    };
     match value.get("signInEndedAt").and_then(Value::as_i64) {
-        Some(ended_at) if value.get("window").is_none() => Err(format!("{SIGN_IN_ENDED}{ended_at}")),
+        Some(ended_at) if value.get("window").is_none() => {
+            Err(format!("{harness}{SIGN_IN_ENDED}{ended_at}"))
+        }
         _ => Ok(value),
     }
 }
@@ -691,9 +698,11 @@ mod tests {
     use super::*;
 
     #[test]
-    fn an_ended_claude_sign_in_is_an_error_with_its_date() {
+    fn an_ended_sign_in_is_an_error_with_its_harness_and_date() {
         let ended = serde_json::json!({ "agent": "claude", "observedAt": 2, "signInEndedAt": 1 });
         assert_eq!(quota_or_sign_in_error(ended), Err("claude-sign-in-ended:1".to_string()));
+        let codex = serde_json::json!({ "agent": "codex", "observedAt": 2, "signInEndedAt": 3 });
+        assert_eq!(quota_or_sign_in_error(codex), Err("codex-sign-in-ended:3".to_string()));
         let reading = serde_json::json!({ "agent": "claude", "window": {}, "signInEndsAt": 1 });
         assert_eq!(quota_or_sign_in_error(reading.clone()), Ok(reading));
     }

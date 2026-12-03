@@ -15,8 +15,8 @@ export const CLI_MISSING = "cli-missing";
  * only means the quota was unavailable: no sign-in, or no answer from the service.
  */
 export const CLI_FAILED = "agent-burn exited with";
-/** A Claude quota read refused because the sign-in ended, then its date in ms (cli.rs). */
-export const SIGN_IN_ENDED = "claude-sign-in-ended:";
+/** A quota read refused because the sign-in ended: the harness, this, then its date in ms (cli.rs). */
+export const SIGN_IN_ENDED = /^(claude|codex)-sign-in-ended:/;
 
 export const detectSources =() => invoke<Detected>("detect_sources");
 

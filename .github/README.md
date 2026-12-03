@@ -47,6 +47,11 @@ updates itself from it.
   ends about four weeks after `/login`, and then run `claude` and `/login` again in that
   environment (Windows or the WSL distribution named). The app warns three days before while it
   reads the quota (not in offline mode), when the sign-in file gives that date.
+- **For the Codex quota**, Codex signed in on that environment (`~/.codex/auth.json`). Its
+  access lasts about ten days from its last renewal, and only Codex renews it, when it starts
+  once that renewal is eight days old. If Codex is not started in an environment by then, the
+  quota stops there until you start `codex` again (or `codex login`). The app warns two days
+  before, and says when it has expired.
 - **WSL is optional.** On Windows alone, the app reads your Windows harnesses. If you have WSL
   distributions, it can read them too; that can be turned off in the settings.
 

@@ -6,8 +6,8 @@ for WSL (optional), and for both combined (Computer). It runs the Agent Burn CLI
 logs the app reads itself are Codex's session logs, for the quota history (`backfill.rs`).
 The CLI comes
 from Melvynx's Agent Burn and is changed in this fork: the Codex 5-hour window
-(`sessionWindow`) and the end of the Claude sign-in (`signInEndsAt`, `signInEndedAt`) in the
-quota reading, each model's reference rates (`pricing`) in
+(`sessionWindow`) and the end of the Claude sign-in and of the Codex access token
+(`signInEndsAt`, `signInEndedAt`) in the quota reading, each model's reference rates (`pricing`) in
 `summary --json` and `pricingFallback` when the current prices could not be downloaded,
 `AGENT_BURN_NO_RENEW`, which stops it from renewing the Claude sign-in, a WSL sign-in file kept
 private when renewed, extra Claude Code and Codex data folders, an updated TLS stack, and Codex
@@ -186,6 +186,14 @@ Keep this list up to date when a change adds or removes one.
   offline mode). The app warns on the Claude Code page and in the sidebar during the three days
   before, then says the sign-in expired. The warning comes with a reading: a sign-in file
   without that date, or a quota that cannot be read, gets none.
+- The Codex access token lasts about ten days from its last renewal, and only Codex renews it:
+  when it starts, once that renewal is eight days old. The CLI never renews it. An environment
+  where Codex is not started in time (often a WSL distribution) loses its quota until `codex`
+  is started there again, or `codex login` if that is refused. The CLI reads the token's own expiry, locally,
+  without sending or showing it: `signInEndsAt` with each reading, `signInEndedAt` once it has
+  passed and the quota is refused (never in offline mode). The app warns on the Codex page and
+  in the sidebar during the two days before (earlier, starting Codex would not renew it yet),
+  then says the sign-in expired.
 - A Claude subscription that has ended is not shown as Free: the sign-in file keeps the old plan
   and Anthropic only refuses the quota, so the app says the quota and plan are not read.
 - The daily archive only keeps days an online scan saw: logs deleted before that are lost.

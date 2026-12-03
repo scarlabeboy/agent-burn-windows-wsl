@@ -58,6 +58,12 @@ export const fr = {
       `Elle expire dans ${left} (${date}). Lancez claude puis /login ${terminal} pour la prolonger.`,
     signInOver: (date: string, terminal: string) =>
       `Elle ne peut plus être prolongée depuis le ${date} : le quota s'arrêtera d'ici quelques heures. Lancez claude puis /login ${terminal}.`,
+    codexSignInEndedTitle: (where: string) => `Connexion Codex expirée ${where}.`,
+    codexSignInEnded: (date: string, terminal: string) =>
+      `Elle a expiré le ${date}, le quota n'est plus lu. Lancez codex ${terminal} pour la renouveler, sinon codex login.`,
+    codexSignInSoonTitle: (where: string) => `Connexion Codex à renouveler ${where}.`,
+    codexSignInSoon: (left: string, date: string, terminal: string) =>
+      `Elle expire dans ${left} (${date}) si Codex n'est pas lancé d'ici là. Lancez codex ${terminal} pour la renouveler.`,
     limitUsageUnread:
       "Limite hebdomadaire par jour non lue : connexion Codex introuvable dans cet environnement, ou tableau de bord injoignable.",
     limitUsageLoading: "Lecture de la limite hebdomadaire par jour…",
@@ -238,6 +244,7 @@ export const fr = {
     distroMissing: "distribution introuvable",
     unexpected: "erreur inattendue",
     signInEnded: "connexion Claude Code expirée, refaites /login",
+    codexSignInEnded: "connexion Codex expirée, lancez codex",
   },
   status: {
     updating: "Mise à jour…",

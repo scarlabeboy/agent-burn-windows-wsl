@@ -147,6 +147,48 @@ pub(super) fn access_token() -> Option<String> {
     None
 }
 
+/// When the Codex access token stops working: the `exp` of the token, read here and never sent
+/// or shown. Codex renews it only when it starts, so the app can warn before a long pause ends it.
+pub(crate) fn access_token_expires_at() -> Option<TimestampMs> {
+    token_expiry(&access_token()?)
+}
+
+/// The `exp` claim of a JWT (three parts). Its signature is not checked: the date only feeds a
+/// notice.
+fn token_expiry(token: &str) -> Option<TimestampMs> {
+    let mut parts = token.split('.');
+    let (_, payload, _) = (parts.next()?, parts.next()?, parts.next()?);
+    if parts.next().is_some() {
+        return None;
+    }
+    let claims = serde_json::from_slice::<Value>(&base64url_decode(payload)?).ok()?;
+    let seconds = claims.get("exp")?.as_i64().filter(|seconds| *seconds > 0)?;
+    TimestampMs::from_unix_seconds(seconds)
+}
+
+fn base64url_decode(input: &str) -> Option<Vec<u8>> {
+    let mut out = Vec::with_capacity(input.len() * 3 / 4);
+    let (mut buffer, mut bits) = (0u32, 0u32);
+    for byte in input.trim_end_matches('=').bytes() {
+        let value = match byte {
+            b'A'..=b'Z' => byte - b'A',
+            b'a'..=b'z' => byte - b'a' + 26,
+            b'0'..=b'9' => byte - b'0' + 52,
+            b'-' | b'+' => 62,
+            b'_' | b'/' => 63,
+            _ => return None,
+        };
+        buffer = (buffer << 6) | u32::from(value);
+        bits += 6;
+        if bits >= 8 {
+            bits -= 8;
+            out.push((buffer >> bits) as u8);
+            buffer &= (1 << bits) - 1;
+        }
+    }
+    Some(out)
+}
+
 fn access_token_from_auth(json: &str) -> Option<String> {
     let value = serde_json::from_str::<Value>(json.trim()).ok()?;
     value
@@ -372,6 +414,25 @@ mod tests {
     fn reads_access_token_from_auth_json() {
         let json = r#"{"tokens":{"access_token":"tok-live","refresh_token":"r"}}"#;
         assert_eq!(access_token_from_auth(json).as_deref(), Some("tok-live"));
+    }
+
+    #[test]
+    fn reads_the_expiry_of_the_access_token() {
+        // {"alg":"none"} . {"exp":1765310340,"sub":"x"} . (no signature); padding and junk are tolerated or refused.
+        let token = "eyJhbGciOiJub25lIn0.eyJleHAiOjE3NjUzMTAzNDAsInN1YiI6IngifQ.";
+        assert_eq!(
+            token_expiry(token),
+            TimestampMs::from_unix_seconds(1_765_310_340)
+        );
+        assert_eq!(base64url_decode("aGk=").as_deref(), Some(&b"hi"[..]));
+        assert_eq!(token_expiry("not-a-jwt"), None);
+        assert_eq!(token_expiry("a.b$d.c"), None);
+        assert_eq!(token_expiry("a.e30.c"), None); // {} has no exp
+        assert_eq!(token_expiry("a.eyJleHAiOjB9.c"), None); // {"exp":0}
+        assert_eq!(
+            token_expiry("eyJhbGciOiJub25lIn0.eyJleHAiOjE3NjUzMTAzNDAsInN1YiI6IngifQ"),
+            None
+        ); // two parts only
     }
 
     #[test]

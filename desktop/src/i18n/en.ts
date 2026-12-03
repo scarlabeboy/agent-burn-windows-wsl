@@ -57,6 +57,12 @@ export const en: Strings = {
       `It expires in ${left} (${date}). Run claude, then /login ${terminal} to extend it.`,
     signInOver: (date: string, terminal: string) =>
       `It can no longer be renewed since ${date}: the quota will stop within a few hours. Run claude, then /login ${terminal}.`,
+    codexSignInEndedTitle: (where: string) => `Codex sign-in expired ${where}.`,
+    codexSignInEnded: (date: string, terminal: string) =>
+      `It expired on ${date}, so the quota is not read. Run codex ${terminal} to renew it, or codex login if that is not enough.`,
+    codexSignInSoonTitle: (where: string) => `Codex sign-in to renew ${where}.`,
+    codexSignInSoon: (left: string, date: string, terminal: string) =>
+      `It expires in ${left} (${date}) unless Codex is started by then. Run codex ${terminal} to renew it.`,
     limitUsageUnread:
       "Weekly limit per day not read: no Codex sign-in in this environment, or the dashboard cannot be reached.",
     limitUsageLoading: "Reading the weekly limit per day…",
@@ -234,6 +240,7 @@ export const en: Strings = {
     distroMissing: "distribution not found",
     unexpected: "unexpected error",
     signInEnded: "Claude Code sign-in expired, run /login again",
+    codexSignInEnded: "Codex sign-in expired, run codex",
   },
   status: {
     updating: "Updating…",

@@ -283,15 +283,11 @@ fn run_harness_weekly(
     claude_spec: Option<&str>,
 ) -> Result<()> {
     if wants_json(shared) && std::env::var("AGENT_BURN_QUOTA_ONLY").as_deref() == Ok("1") {
-        // A Claude sign-in past its end, its access token expired too, answers with its date
-        // instead of a failure, so the app can ask for `/login`; it has no window, and the app
-        // reads it as an error.
+        // A Claude sign-in past its end (its access token expired too), or an expired Codex
+        // access token, answers with its date instead of a failure, so the app can say what to
+        // do; it has no window, and the app reads it as an error.
         let snapshot = super::quota::snapshot(agent, shared.offline)
-            .or_else(|| {
-                (agent == "claude")
-                    .then(|| super::quota::claude_sign_in_ended(shared.offline))
-                    .flatten()
-            })
+            .or_else(|| super::quota::sign_in_ended_reading(agent, shared.offline))
             .ok_or_else(|| {
                 crate::CliError(
                     "Live quota unavailable; previous readings should be retained".into(),

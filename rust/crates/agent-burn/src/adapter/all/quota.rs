@@ -31,6 +31,10 @@ pub(super) fn snapshot(agent: &str, offline: bool) -> Option<Value> {
             }) {
                 weekly["sessionWindow"] = session["window"].clone();
             }
+            // The app warns two days before the access token ends, if Codex is not started by then.
+            if let Some(ends_at) = codex::access_token_expires_at() {
+                weekly["signInEndsAt"] = json!(ends_at.as_millis());
+            }
             return Some(weekly);
         }
         "claude" => {
@@ -57,21 +61,27 @@ pub(super) fn snapshot(agent: &str, offline: bool) -> Option<Value> {
     reading(agent, used, minutes, reset, utc_now())
 }
 
-/// Why the Claude quota is missing when Claude Code's sign-in can no longer be
-/// renewed: only `/login` brings it back, which the app says instead of a
-/// generic failure. `None` when the sign-in is still renewable or undated.
-pub(super) fn claude_sign_in_ended(offline: bool) -> Option<Value> {
+/// Why the quota is missing when the sign-in has ended, so the app says what brings it back
+/// instead of a generic failure: `/login` for Claude Code (its sign-in can no longer be renewed),
+/// starting Codex for Codex (its access token expired; Codex renews it when it starts). `None`
+/// when the sign-in has not ended or is undated.
+pub(super) fn sign_in_ended_reading(agent: &str, offline: bool) -> Option<Value> {
     if offline {
         return None;
     }
     let now = utc_now();
-    sign_in_ended(claude::sign_in_ended_at(now), now)
+    let ends_at = match agent {
+        "claude" => claude::sign_in_ended_at(now),
+        "codex" => codex::access_token_expires_at(),
+        _ => None,
+    };
+    sign_in_ended(agent, ends_at, now)
 }
 
-fn sign_in_ended(ends_at: Option<TimestampMs>, now: TimestampMs) -> Option<Value> {
+fn sign_in_ended(agent: &str, ends_at: Option<TimestampMs>, now: TimestampMs) -> Option<Value> {
     let ends_at = ends_at.filter(|ends_at| *ends_at <= now)?;
     Some(json!({
-        "agent": "claude",
+        "agent": agent,
         "observedAt": now.as_millis(),
         "signInEndedAt": ends_at.as_millis(),
     }))
@@ -126,12 +136,13 @@ mod tests {
         let now = TimestampMs::from_unix_seconds(1_800_000_000).unwrap();
         let before = now.checked_sub_millis(60_000).unwrap();
         let after = now.checked_add_millis(60_000).unwrap();
-        let ended = sign_in_ended(Some(before), now).unwrap();
+        let ended = sign_in_ended("claude", Some(before), now).unwrap();
         assert_eq!(ended["agent"], "claude");
         assert_eq!(ended["signInEndedAt"], before.as_millis());
         assert!(ended.get("window").is_none());
-        assert!(sign_in_ended(Some(after), now).is_none());
-        assert!(sign_in_ended(None, now).is_none());
+        assert_eq!(sign_in_ended("codex", Some(before), now).unwrap()["agent"], "codex");
+        assert!(sign_in_ended("claude", Some(after), now).is_none());
+        assert!(sign_in_ended("claude", None, now).is_none());
     }
 
     #[test]
