@@ -1,7 +1,7 @@
 /// <reference types="node" />
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CODEX_WARN_MS, SIGN_IN_WARN_MS, signInAlerts, signInEndedAt, worstSignIn } from "./signIn";
+import { CODEX_WARN_MS, SIGN_IN_WARN_MS, allSignInEnded, signInAlerts, signInEndedAt, worstSignIn } from "./signIn";
 import type { QuotaReading } from "./types";
 
 const NOW = 1_800_000_000_000;
@@ -72,4 +72,14 @@ test("a Codex token is flagged two days before it expires, and red once its read
   );
   assert.equal(worstSignIn(alerts, "codex")?.sourceId, "wsl:Arch");
   assert.equal(worstSignIn(alerts, "claude")?.sourceId, "windows");
+});
+
+test("an expired sign-in is the cause only when every source was refused for it", () => {
+  const ended = "codex-sign-in-ended:1700000000000";
+  assert.equal(allSignInEnded([ended]), true);
+  assert.equal(allSignInEnded([ended, ended]), true);
+  // Another failure, a source not answered yet, or no source at all: the cause is not certain.
+  assert.equal(allSignInEnded([ended, "agent-burn exited with exit code: 1"]), false);
+  assert.equal(allSignInEnded([ended, undefined]), false);
+  assert.equal(allSignInEnded([]), false);
 });

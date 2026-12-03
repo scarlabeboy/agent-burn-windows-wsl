@@ -28,21 +28,28 @@ export function ReadingLimitSection({ offReason }: { offReason?: string }) {
   return <ReadingLimitChart days={days} color={agentColor("claude")} />;
 }
 
-/** The weekly Codex limit per day, or the reason there is none to show. */
+/**
+ * The weekly Codex limit per day, or the reason there is none to show: the expired sign-in only
+ * when every source of the tab was refused for it, the usual words otherwise.
+ */
 export function LimitUsageSection({
   offReason,
   best,
   attempted,
+  signInEnded,
   label,
 }: {
   offReason?: string;
   best?: { id: string; days: LimitUsageDay[] };
   attempted: boolean;
+  signInEnded: boolean;
   label: (id: string) => string;
 }) {
+  const text = t().app;
   if (offReason) return <div className="notice">{offReason}</div>;
   if (best) return <LimitUsageChart days={best.days} where={label(best.id)} />;
-  return <div className="notice">{attempted ? t().app.limitUsageUnread : t().app.limitUsageLoading}</div>;
+  if (signInEnded) return <div className="notice">{text.limitUsageSignInEnded}</div>;
+  return <div className="notice">{attempted ? text.limitUsageUnread : text.limitUsageLoading}</div>;
 }
 
 /**

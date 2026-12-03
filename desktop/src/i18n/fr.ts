@@ -64,6 +64,7 @@ export const fr = {
     codexSignInSoonTitle: (where: string) => `Connexion Codex à renouveler ${where}.`,
     codexSignInSoon: (left: string, date: string, terminal: string) =>
       `Elle expire dans ${left} (${date}) si Codex n'est pas lancé d'ici là. Lancez codex ${terminal} pour la renouveler.`,
+    limitUsageSignInEnded: "Limite hebdomadaire par jour non lue : connexion Codex expirée.",
     limitUsageUnread:
       "Limite hebdomadaire par jour non lue : connexion Codex introuvable dans cet environnement, ou tableau de bord injoignable.",
     limitUsageLoading: "Lecture de la limite hebdomadaire par jour…",

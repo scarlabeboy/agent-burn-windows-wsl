@@ -63,6 +63,7 @@ export const en: Strings = {
     codexSignInSoonTitle: (where: string) => `Codex sign-in to renew ${where}.`,
     codexSignInSoon: (left: string, date: string, terminal: string) =>
       `It expires in ${left} (${date}) unless Codex is started by then. Run codex ${terminal} to renew it.`,
+    limitUsageSignInEnded: "Weekly limit per day not read: Codex sign-in expired.",
     limitUsageUnread:
       "Weekly limit per day not read: no Codex sign-in in this environment, or the dashboard cannot be reached.",
     limitUsageLoading: "Reading the weekly limit per day…",

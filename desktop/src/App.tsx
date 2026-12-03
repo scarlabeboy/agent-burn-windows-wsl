@@ -21,7 +21,7 @@ import {
   subscriptionOffReason,
 } from "./settingsHints";
 import { OVERVIEW, Sidebar } from "./Sidebar";
-import { signInAlerts, signInEndedAt } from "./signIn";
+import { allSignInEnded, signInAlerts, signInEndedAt } from "./signIn";
 import { loadedAtOf, reportOf } from "./sourceState";
 import { StatusBar, useAppVersion } from "./StatusBar";
 import { pickClaudeAccount, pickSubscription, withAccountSpend } from "./subscription";
@@ -425,8 +425,7 @@ export default function App({ initialSettings, onThemeChange }: {
   const pageQuotaFailure = quotaFailure(pageErrors.filter((error) => signInEndedAt(error) === undefined));
   // Every source of the tab lost this quota to an ended sign-in: its own notice says what to do.
   // Any other cause (another source failing, quotas paused or offline) keeps the usual notice.
-  const onlySignInEnded =
-    quotasOn && pageErrors.length > 0 && pageErrors.every((error) => signInEndedAt(error) !== undefined);
+  const onlySignInEnded = quotasOn && allSignInEnded(pageErrors);
   const selected =
     page === OVERVIEW
       ? null
@@ -674,6 +673,9 @@ export default function App({ initialSettings, onThemeChange }: {
                       offReason={limitUsageOffReason(settings)}
                       best={limitBest}
                       attempted={limitAttempted}
+                      // Said only when sure: every source of the tab was refused for an expired
+                      // sign-in. Any other failure keeps the usual words.
+                      signInEnded={onlySignInEnded}
                       label={label}
                     />
                   )}

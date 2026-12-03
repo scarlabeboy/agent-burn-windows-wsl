@@ -40,6 +40,13 @@ export function signInEndedAt(error: string | undefined): number | undefined {
   return isDate(ms) ? ms : undefined;
 }
 
+/**
+ * Every source read for a harness was refused for an ended sign-in: the cause is certain. Any
+ * other failure, or a source not answered yet, leaves it unknown.
+ */
+export const allSignInEnded = (errors: (string | undefined)[]): boolean =>
+  errors.length > 0 && errors.every((error) => signInEndedAt(error) !== undefined);
+
 /** A date that can be shown: a later one would stop the page from rendering. */
 const isDate = (ms: number) => Number.isFinite(ms) && ms > 0 && ms <= 8.64e15;
 
