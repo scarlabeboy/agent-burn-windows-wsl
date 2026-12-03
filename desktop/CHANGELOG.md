@@ -6,6 +6,24 @@ app shows before installing an update (`scripts/prepare-release.ps1`). Only `###
 Improvements, Fixes, Removed) and an `#### Français` block (Nouveautés, Améliorations,
 Corrections, Retiré); the app shows the block of its language. Older sections are French only.
 
+## 0.8.4
+
+#### English
+
+### New
+- The end of the Codex sign-in is now shown. Its access lasts about ten days from its last renewal, and only Codex renews it, when it starts. The Codex page and the sidebar warn two days before, with the date, if Codex is not started by then, then say when it has expired. Run `codex` in a Windows terminal or in the WSL distribution named, or `codex login` if that is not enough.
+
+### Fixes
+- The "Weekly limit per day" card says the Codex sign-in expired when that is the cause, instead of "no Codex sign-in in this environment".
+
+#### Français
+
+### Nouveautés
+- La fin de la connexion Codex est maintenant signalée. Elle dure environ dix jours depuis son dernier renouvellement, et seul Codex la renouvelle, à son lancement. La page Codex et la barre latérale préviennent deux jours avant, avec la date, si Codex n'est pas lancé d'ici là, puis disent quand elle a expiré. Lancez `codex` dans un terminal Windows ou dans la distribution WSL indiquée, sinon `codex login`.
+
+### Corrections
+- La carte « Limite hebdomadaire par jour » dit que la connexion Codex a expiré quand c'est la cause, au lieu de « connexion Codex introuvable dans cet environnement ».
+
 ## 0.8.3
 
 #### English
