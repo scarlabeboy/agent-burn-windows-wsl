@@ -151,20 +151,21 @@ export function SettingsPage({
               </select>
             </SettingRow>
             <SettingRow title={text.settings.palette} description={text.settings.paletteHint}>
-              <select
-                aria-label={text.settings.palette}
-                value={settings.palette}
-                onChange={(event) => {
-                  const palette = PALETTES.find((value) => value === event.target.value);
-                  if (palette) updateSettings({ ...settings, palette });
-                }}
-              >
+              {/* Each theme shows its logo, so its colour is seen before it is chosen. */}
+              <div className="palette-picker" role="group" aria-label={text.settings.palette}>
                 {PALETTES.map((value) => (
-                  <option key={value} value={value}>
+                  <button
+                    key={value}
+                    type="button"
+                    className={value === settings.palette ? "palette-choice on" : "palette-choice"}
+                    aria-pressed={value === settings.palette}
+                    onClick={() => updateSettings({ ...settings, palette: value })}
+                  >
+                    <img src={appLogo(value, "small")} alt="" width={32} height={32} />
                     {text.settings.palettes[value]}
-                  </option>
+                  </button>
                 ))}
-              </select>
+              </div>
             </SettingRow>
           </SettingsCard>
         )}

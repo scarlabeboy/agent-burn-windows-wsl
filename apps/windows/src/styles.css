@@ -428,6 +428,12 @@ main { flex: 1; overflow-y: auto; padding: 20px; container-type: inline-size; }
 .set-title { font-weight: 500; }
 .set-desc { color: var(--muted); font-size: 12px; margin-top: 2px; }
 .set-control { flex: none; display: flex; align-items: center; }
+/* The colour themes, each shown by its logo; the chosen one is ringed with its accent. */
+.palette-picker { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; max-width: 480px; }
+.palette-choice { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 76px; padding: 6px 2px; border: 2px solid transparent; border-radius: 10px; background: none; color: var(--muted); font-size: 11px; cursor: pointer; }
+.palette-choice:hover { color: var(--text); background: var(--panel-2); }
+.palette-choice.on { border-color: var(--accent); color: var(--text); }
+.palette-choice:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* Switch: the accent colour when on, a neutral grey when off (no red or green, which already
    mean "ahead" and "behind" on the quota charts). */
