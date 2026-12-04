@@ -20,7 +20,7 @@ is the way to get them.
 
 ## Scope
 
-- The Windows app in `desktop/`, its installer and its updates: report here.
+- The Windows app in `apps/windows/`, its installer and its updates: report here.
 - The Agent Burn CLI in `rust/` comes from
   [Melvynx/agent-burn](https://github.com/Melvynx/agent-burn). A problem in it can be reported
   here too: it will be fixed in this fork when it affects the app, and passed on upstream.

@@ -1,9 +1,9 @@
 # AGENTS.md - Agent Burn Windows
 
 Read `README.md` first for the build, release and runtime notes. This file adds agent rules
-for changes under `desktop/`, the Windows desktop app of this fork. Everything outside
-`desktop/` (and `.github/workflows/windows-release.yaml`) is Melvynx's upstream project: its
-`AGENTS.md` files describe it, not this app.
+for changes under `apps/windows/`, the Windows desktop app of this fork. The CLI in `rust/`
+comes from Melvynx's Agent Burn and is changed here; `apps/macos/` is Melvynx's macOS app,
+kept for now and not built.
 
 ## Layout
 
@@ -19,7 +19,7 @@ for changes under `desktop/`, the Windows desktop app of this fork. Everything o
   distributions, `archive.rs` stores history, `backfill.rs` rebuilds Codex quota history from
   its session logs, `background.rs` the tray and autostart, `keepalive.rs` the "Kept running"
   WSL mode, `job.rs` the Windows job that ends every process the app starts with it.
-- The CLI is Melvynx's, built from `../rust` by `scripts/prepare-cli.ps1` and bundled as a
+- The CLI is Melvynx's, built from `../../rust` by `scripts/prepare-cli.ps1` and bundled as a
   sidecar. The app renders its JSON; usage and costs always come from it. The only logs the
   app parses itself are Codex's session logs, in `backfill.rs`, for the quota history.
 
@@ -36,11 +36,9 @@ for changes under `desktop/`, the Windows desktop app of this fork. Everything o
   source rewritten in place to keep its 600 rights (`write_in_place` in
   `claude/credentials.rs`), `pricingFallback` in `summary --json` when the current prices could
   not be downloaded (`refresh_failed` in `pricing.rs`), plus security updates in
-  `rust/Cargo.lock`. Outside the CLI, three upstream files changed too:
-  the root `LICENSE` (a real MIT file with our copyright line instead of a link) and
-  `.github/ISSUE_TEMPLATE/bug.yml` and `contribution.yml` (without upstream's automatic
-  closing). Keep upstream files untouched otherwise, so upstream merges stay clean, and merge
-  these ones by hand (disable upstream workflows through GitHub, never by editing them).
+  `rust/Cargo.lock`. Upstream changes are no longer merged: take an upstream CLI fix by hand
+  when it is needed. The root `LICENSE` is a real MIT file with our copyright line and keeps
+  the upstream ones.
 - WSL is never woken up, except by the "Kept running" mode the user chooses (`keepalive.rs`):
   list distributions with `wsl -l -q` / `--list --running`, read only running ones, and call
   `%SystemRoot%\System32\wsl.exe`. Never run `wsl --shutdown`.

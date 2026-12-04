@@ -2,7 +2,7 @@
 
 Tauri v2 + React/TypeScript desktop app that reads Agent Burn usage for native Windows,
 for WSL (optional), and for both combined (Computer). It runs the Agent Burn CLI from
-`../rust` as a sidecar and renders its JSON; usage and costs always come from it. The only
+`../../rust` as a sidecar and renders its JSON; usage and costs always come from it. The only
 logs the app reads itself are Codex's session logs, for the quota history (`backfill.rs`).
 
 The CLI comes from Melvynx's Agent Burn and is changed in this fork: the Codex 5-hour window

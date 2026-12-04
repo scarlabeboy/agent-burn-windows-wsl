@@ -1,14 +1,10 @@
-# dependencies (bun install)
+# dependencies
 node_modules
 
-# output
+# build output
 out
 dist
 target/
-result
-result-*
-*.tgz
-packages/agent-burn-*/bin/
 
 # code coverage
 coverage
@@ -16,38 +12,17 @@ coverage
 
 # logs
 logs
-_.log
-report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
+*.log
 
-# dotenv environment variable files
+# environment files
 .env
-.env.development.local
-.env.test.local
-.env.production.local
-.env.local
+.env.*
 .npmrc
 
 # caches
-.eslintcache
 .cache
 *.tsbuildinfo
 
-# IntelliJ based IDEs
+# editors and systems
 .idea
-
-# Finder (MacOS) folder config
 .DS_Store
-
-.eslintcache
-
-# nix
-.direnv
-!.envrc
-.pre-commit-config.yaml
-.npmrc
-
-# generated local agent skills
-.claude/skills
-
-# Vercel CLI / Nitro output at the repo root
-.vercel

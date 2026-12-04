@@ -34,7 +34,7 @@ jobs:
         with:
           node-version: lts/*
           cache: npm
-          cache-dependency-path: desktop/package-lock.json
+          cache-dependency-path: apps/windows/package-lock.json
 
       # The same toolchain as rust-toolchain.toml at the repository root.
       - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
@@ -45,7 +45,7 @@ jobs:
         with:
           workspaces: |
             rust -> target
-            desktop/src-tauri -> target
+            apps/windows/src-tauri -> target
 
       # The CLI embeds LiteLLM's prices for offline mode when it is built. By default build.rs
       # takes the version locked in flake.lock, months old; this gives it today's instead. On any
@@ -64,14 +64,14 @@ jobs:
           }
 
       - name: Build the Agent Burn CLI (sidecar)
-        run: ./desktop/scripts/prepare-cli.ps1
+        run: ./apps/windows/scripts/prepare-cli.ps1
 
       - name: Install the app dependencies
-        working-directory: desktop
+        working-directory: apps/windows
         run: npm ci
 
       - name: Tests
-        working-directory: desktop
+        working-directory: apps/windows
         run: |
           npm test
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -80,7 +80,7 @@ jobs:
       - name: Release notes from CHANGELOG.md
         id: notes
         run: |
-          $notes = (./desktop/scripts/release-notes.ps1) -join "`n"
+          $notes = (./apps/windows/scripts/release-notes.ps1) -join "`n"
           "body<<CHANGELOG_NOTES" >> $env:GITHUB_OUTPUT
           $notes >> $env:GITHUB_OUTPUT
           "CHANGELOG_NOTES" >> $env:GITHUB_OUTPUT
@@ -91,7 +91,7 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
-          projectPath: desktop
+          projectPath: apps/windows
           tagName: v__VERSION__
           releaseName: Agent Burn Windows __VERSION__
           releaseBody: ${{ steps.notes.outputs.body }}
