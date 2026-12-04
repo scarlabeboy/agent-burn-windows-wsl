@@ -22,12 +22,13 @@ pub const STARTUP_ENTRY: &str = "Agent Burn Windows";
 /// How long the page gets to save its data and confirm (`quit_app`) before the process ends anyway.
 const QUIT_GRACE: Duration = Duration::from_secs(5);
 static QUITTING: AtomicBool = AtomicBool::new(false);
-/// The logos of the colour themes that have their own. The others, Aquamarine first, show the
-/// exe's blue icon.
-const THEME_LOGOS: [(&str, Image<'static>); 3] = [
+/// The logos of the colour themes. Aquamarine, the default, shows the exe's own blue icon.
+const THEME_LOGOS: [(&str, Image<'static>); 5] = [
     ("amber", include_image!("../src/assets/logo/amber-128.png")),
     ("emerald", include_image!("../src/assets/logo/emerald-128.png")),
     ("amethyst", include_image!("../src/assets/logo/amethyst-128.png")),
+    ("ruby", include_image!("../src/assets/logo/ruby-128.png")),
+    ("graphite", include_image!("../src/assets/logo/graphite-128.png")),
 ];
 /// The current theme's place in `THEME_LOGOS`, or past its end for the blue icon.
 static THEME_LOGO: AtomicUsize = AtomicUsize::new(usize::MAX);
