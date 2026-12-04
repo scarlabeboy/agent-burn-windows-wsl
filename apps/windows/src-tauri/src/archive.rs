@@ -2,7 +2,10 @@ use std::{
     env, fs,
     io::{self, Write},
     path::{Path, PathBuf},
-    sync::atomic::{AtomicU64, Ordering},
+    sync::{
+        atomic::{AtomicU64, Ordering},
+        OnceLock,
+    },
     time::{SystemTime, UNIX_EPOCH},
 };
 
@@ -14,18 +17,28 @@ const NAMES: [&str; 4] = ["quota-history", "report-cache", "daily-metrics", "wsl
 const MAX_BYTES: usize = 64 * 1024 * 1024;
 static NEXT_WRITE: AtomicU64 = AtomicU64::new(0);
 
-fn local_data() -> PathBuf {
+pub fn local_data() -> PathBuf {
     env::var_os("LOCALAPPDATA")
         .map(PathBuf::from)
         .unwrap_or_else(env::temp_dir)
 }
 
-/// Kept apart from the install directory (`%LOCALAPPDATA%\Agent Burn Windows`), in the
-/// folder named after the app identifier, so uninstalling the program never mixes with it.
+/// The app identifier, set from the configuration at launch; tests use the default.
+static IDENTIFIER: OnceLock<String> = OnceLock::new();
+
+pub fn set_identifier(identifier: &str) {
+    let _ = IDENTIFIER.set(identifier.to_owned());
+}
+
+/// The data folder, `%LOCALAPPDATA%\<identifier>`, which also holds the web view's data.
+pub fn data_directory() -> PathBuf {
+    local_data().join(IDENTIFIER.get().map_or("dev.scarlabeboy.aiusageradar", String::as_str))
+}
+
+/// Kept apart from the install directory, in the folder named after the app identifier, so
+/// uninstalling the program never mixes with it.
 fn directory() -> PathBuf {
-    local_data()
-        .join("dev.scarlabeboy.agent-burn-windows")
-        .join("archive")
+    data_directory().join("archive")
 }
 
 /// Empty file written right before an update is installed from the window. Written and synced

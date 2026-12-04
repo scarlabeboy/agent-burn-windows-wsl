@@ -11,14 +11,15 @@ kept for now and not built.
   lives in `use*.ts` hooks (`useUsageReports` scans, `useQuotaReadings` quotas,
   `usePeriodReports` periods and per-model detail, `useCodexHistory`, `useTrayIntegration`,
   `useSourceDiscovery`, `useDesktopPreferences`). `views.tsx` holds the cards; `Sidebar.tsx`,
-  `SettingsPage.tsx`, `MultiAccountSettings.tsx`, `QuotaChart.tsx`, `UpdateDialog.tsx`, `StatusBar.tsx` their own
-  parts. Pure logic lives
+  `SettingsPage.tsx`, `MultiAccountSettings.tsx`, `QuotaChart.tsx`, `UpdateDialog.tsx`, `StatusBar.tsx`,
+  `OldAppNotice.tsx` (the notice while Agent Burn Windows is still installed) their own parts. Pure logic lives
   in small modules (`quota.ts`, `plans.ts`, `multiAccount.ts`, `aggregate.ts`, `periods.ts`, `dailyArchive.ts`,
   `releaseNotes.ts`…) with `*.test.ts` next to them. `i18n/` holds the French and English texts.
 - `src-tauri/`: Tauri v2 shell in Rust. `cli.rs` runs the bundled CLI, `sources.rs` lists WSL
   distributions, `archive.rs` stores history, `backfill.rs` rebuilds Codex quota history from
   its session logs, `background.rs` the tray and autostart, `keepalive.rs` the "Kept running"
-  WSL mode, `job.rs` the Windows job that ends every process the app starts with it.
+  WSL mode, `job.rs` the Windows job that ends every process the app starts with it,
+  `migration.rs` the move from Agent Burn Windows (data copy, startup entry, old uninstaller).
 - The CLI is Melvynx's, built from `../../rust` by `scripts/prepare-cli.ps1` and bundled as a
   sidecar. The app renders its JSON; usage and costs always come from it. The only logs the
   app parses itself are Codex's session logs, in `backfill.rs`, for the quota history.
@@ -55,8 +56,10 @@ kept for now and not built.
   (its own identifier, so it also runs next to the installed app) and also set
   `WEBVIEW2_USER_DATA_FOLDER` to the scratch folder. Leave the startup switch alone in that
   build: the startup entry name is shared with the installed app.
-- The identifier `dev.scarlabeboy.agent-burn-windows` must not change: it locates the archive
-  and the Windows startup entry.
+- The identifier `dev.scarlabeboy.aiusageradar` and `STARTUP_ENTRY` in `background.rs` must not
+  change: they locate the data folder and the Windows startup entry. The earlier ones, from
+  Agent Burn Windows, are only read by `migration.rs`. Never click "Uninstall the old app" in the
+  test build: it opens the uninstaller of the app really installed.
 
 ## Validation
 

@@ -13,6 +13,8 @@ const DOWNLOAD_TIMEOUT_MS = 10 * 60_000;
 export const REPO_URL = "https://github.com/scarlabeboy/agent-burn-windows-wsl";
 
 /** The notes of every version, to read back through them, skipped updates included. */
+/** How the move from Agent Burn Windows goes, in the README. */
+export const MOVING_URL = `${REPO_URL}#moving-from-agent-burn-windows`;
 export const CHANGELOG_URL = `${REPO_URL}/blob/main/apps/windows/CHANGELOG.md`;
 
 export interface AvailableUpdate {

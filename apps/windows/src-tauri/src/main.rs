@@ -7,6 +7,7 @@ mod cli;
 #[cfg(windows)]
 mod job;
 mod keepalive;
+mod migration;
 mod sources;
 
 use serde_json::Value;
@@ -155,6 +156,15 @@ fn main() {
         show_error(if windows_in_french() { WEBVIEW2_HELP_FR } else { WEBVIEW2_HELP });
         std::process::exit(1);
     }
+    let context = tauri::generate_context!();
+    let identifier = context.config().identifier.clone();
+    archive::set_identifier(&identifier);
+    // Before the web view opens the data folder: the first launch after Agent Burn Windows
+    // copies its data (settings and history). A failed copy leaves a fresh start.
+    let copied = migration::copy_old_data(&archive::local_data(), &identifier).unwrap_or(false);
+    // Starting with Windows carries over with the data, once. Never from the test build: the
+    // startup entry name is shared with the real app.
+    let carry_autostart = copied && !identifier.ends_with(".test") && migration::old_started_with_windows();
     tauri::Builder::default()
         // A second launch only brings the existing window forward, unless it is a background one.
         .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
@@ -176,12 +186,15 @@ fn main() {
         .plugin(tauri_plugin_dialog::init())
         .manage(background::CloseToTray::default())
         .on_window_event(|window, event| background::on_window_event(window, event))
-        .setup(|app| {
+        .setup(move |app| {
             // Leftovers of a run that was stopped mid-scan; off the startup path.
             std::thread::spawn(cli::clean_stale_temp);
             // An entry written without quotes by an earlier version; off the startup path too.
             std::thread::spawn(background::quote_startup_entry);
             background::build_tray(app.handle())?;
+            if carry_autostart {
+                background::carry_over_autostart(app.handle());
+            }
             // The window starts hidden; a startup launch keeps it in the notification area,
             // unless the launch follows an update installed from the window.
             let after_update = archive::take_update_marker();
@@ -210,9 +223,11 @@ fn main() {
             background::set_app_logo,
             background::set_tray_labels,
             background::mark_update,
-            background::quit_app
+            background::quit_app,
+            migration::old_app,
+            migration::uninstall_old_app
         ])
-        .run(tauri::generate_context!())
+        .run(context)
         .unwrap_or_else(|error| {
             // The page and its language setting are not there yet: both languages.
             show_error(&format!(

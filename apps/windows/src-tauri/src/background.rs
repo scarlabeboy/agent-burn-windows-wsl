@@ -18,7 +18,7 @@ const TRAY_ID: &str = "main";
 /// Passed by the Windows startup entry so the app opens in the notification area only.
 pub const BACKGROUND_FLAG: &str = "--background";
 /// The startup entry's name; the uninstaller removes it by this name (windows/hooks.nsh).
-pub const STARTUP_ENTRY: &str = "Agent Burn Windows";
+pub const STARTUP_ENTRY: &str = "AI Usage Radar";
 /// How long the page gets to save its data and confirm (`quit_app`) before the process ends anyway.
 const QUIT_GRACE: Duration = Duration::from_secs(5);
 static QUITTING: AtomicBool = AtomicBool::new(false);
@@ -194,6 +194,14 @@ pub async fn get_autostart(app: AppHandle) -> Result<bool, String> {
     app.autolaunch()
         .is_enabled()
         .map_err(|error| error.to_string())
+}
+
+/// Turns starting with Windows on, as Agent Burn Windows did, on the launch that copied its data.
+pub fn carry_over_autostart(app: &AppHandle) {
+    let _guard = startup_entry_lock();
+    if app.autolaunch().enable().is_ok() {
+        quote_entry_locked();
+    }
 }
 
 #[tauri::command]

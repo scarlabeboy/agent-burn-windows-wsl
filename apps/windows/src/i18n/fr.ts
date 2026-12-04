@@ -257,6 +257,14 @@ export const fr = {
     signInEnded: "connexion Claude Code expirée, refaites /login",
     codexSignInEnded: "connexion Codex expirée, lancez codex",
   },
+  oldApp: {
+    body: "L'ancienne application Agent Burn Windows est encore installée. AI Usage Radar la remplace : vous pouvez la désinstaller.",
+    dataCopied:
+      "Vos réglages et votre historique ont été copiés ici : dans son désinstalleur, vous pouvez cocher « Supprimer les données de l'application ».",
+    uninstall: "Désinstaller l'ancienne application",
+    guide: "En savoir plus",
+    uninstallFailed: "Le désinstalleur ne s'est pas ouvert. Désinstallez-la depuis Paramètres > Applications.",
+  },
   status: {
     updating: "Mise à jour…",
     updatedAt: (time: string, age: string) => `Mis à jour à ${time} · il y a ${age}`,

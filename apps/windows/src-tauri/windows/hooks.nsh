@@ -1,5 +1,15 @@
+; Runs at the end of the installer. An update installs without shortcuts, and the move from
+; Agent Burn Windows arrives as an update of the old app: the new name gets its Start menu
+; shortcut here. Only when missing, so a normal update changes nothing.
+!macro NSIS_HOOK_POSTINSTALL
+  ${IfNot} ${FileExists} "$SMPROGRAMS\${PRODUCTNAME}.lnk"
+    CreateShortcut "$SMPROGRAMS\${PRODUCTNAME}.lnk" "$INSTDIR\${MAINBINARYNAME}.exe"
+    !insertmacro SetLnkAppUserModelId "$SMPROGRAMS\${PRODUCTNAME}.lnk"
+  ${EndIf}
+!macroend
+
 ; Runs at the end of the uninstaller. Tauri's template already removes the Windows startup entry
-; ("Agent Burn Windows", the name set in main.rs) on a real uninstall and keeps it on an update;
+; (the product name, STARTUP_ENTRY in background.rs) on a real uninstall and keeps it on an update;
 ; this hook must not undo that, so everything here is skipped during an update ($UpdateMode).
 !macro NSIS_HOOK_POSTUNINSTALL
   ${If} $UpdateMode <> 1

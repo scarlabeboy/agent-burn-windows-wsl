@@ -253,6 +253,14 @@ export const en: Strings = {
     signInEnded: "Claude Code sign-in expired, run /login again",
     codexSignInEnded: "Codex sign-in expired, run codex",
   },
+  oldApp: {
+    body: "The old Agent Burn Windows app is still installed. AI Usage Radar replaces it: you can uninstall it.",
+    dataCopied:
+      "Your settings and history were copied here: in its uninstaller, you can tick “Delete the application data”.",
+    uninstall: "Uninstall the old app",
+    guide: "Learn more",
+    uninstallFailed: "The uninstaller did not open. Uninstall it from Settings > Apps.",
+  },
   status: {
     updating: "Updating…",
     updatedAt: (time: string, age: string) => `Updated at ${time} · ${age} ago`,

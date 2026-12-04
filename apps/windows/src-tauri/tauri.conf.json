@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Agent Burn Windows",
+  "productName": "AI Usage Radar",
   "version": "0.8.5",
-  "identifier": "dev.scarlabeboy.agent-burn-windows",
+  "identifier": "dev.scarlabeboy.aiusageradar",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:1420",

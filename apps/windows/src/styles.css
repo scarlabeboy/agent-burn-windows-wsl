@@ -526,6 +526,10 @@ th .sort:hover, th .sort.on { color: var(--text); }
 .nav.on .nav-flag { color: #fff; }
 /* A notice laid out like the quota banners: an icon on the first line of the text. */
 .notice-flag { display: flex; align-items: flex-start; gap: 10px; }
+/* Agent Burn Windows still installed: above every page until it is uninstalled. */
+.notice.old-app { color: var(--text); margin-bottom: 14px; display: flex; flex-direction: column; gap: 10px; }
+.old-app-actions { display: flex; align-items: center; gap: 14px; }
+.old-app-failed { color: var(--danger); }
 .notice-flag > svg { flex: none; margin-top: 2px; }
 
 /* Quotas */

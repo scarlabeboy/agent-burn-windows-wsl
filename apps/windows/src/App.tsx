@@ -28,6 +28,7 @@ import { pickClaudeAccount, pickSubscription, withAccountSpend } from "./subscri
 import { showPalette } from "./theme";
 import { Tooltip } from "./Tooltip";
 import { QUOTA_HARNESSES, type ModelPricing, type QuotaHarness, type QuotaReading, type Settings, type SourceId, type TabId, type UpdateSettings, type UsageReport } from "./types";
+import { OldAppNotice } from "./OldAppNotice";
 import { UpdateDialog } from "./UpdateDialog";
 import { useUpdater } from "./updater";
 import { useCodexBackfill, useCodexLimitUsage } from "./useCodexHistory";
@@ -545,6 +546,7 @@ export default function App({ initialSettings, onThemeChange }: {
         </header>
 
         <main>
+          <OldAppNotice />
           {showSettings ? (
             <SettingsPage
               settings={settings}

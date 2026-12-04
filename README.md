@@ -111,6 +111,21 @@ release.
 Nothing else is changed in your WSL distributions; "Kept running" only keeps WSL awake while
 the app is open. The uninstaller does not remove the CLI's cache files.
 
+## Moving from Agent Burn Windows
+
+AI Usage Radar is the new name of Agent Burn Windows. The update installs it as a new app,
+next to the old one, which you then uninstall with one click:
+
+- On its first launch, AI Usage Radar copies your settings and history from Agent Burn
+  Windows. If the old app started with Windows, the new one does too.
+- While Agent Burn Windows is still installed, AI Usage Radar shows a notice with an
+  "Uninstall the old app" button. It opens the old app's own uninstaller.
+- Your data is already copied, so you can tick "Delete the application data" in that
+  uninstaller. Left unticked, the old data folder
+  (`%LOCALAPPDATA%\dev.scarlabeboy.agent-burn-windows`) stays as a backup.
+- If Agent Burn Windows was pinned to the taskbar, pin AI Usage Radar again: Windows does not
+  let an app pin itself.
+
 ## Uninstalling
 
 Uninstall "Agent Burn Windows" from Windows Settings > Apps. The uninstaller removes the

@@ -254,6 +254,11 @@ export const setTrayTooltip = (text: string) => invoke<void>("set_tray_tooltip",
 /** A square RGBA picture for the notification-area icon; null puts the logo back. */
 export const setTrayIcon = (rgba: number[] | null, size: number) =>
   invoke<void>("set_tray_icon", { rgba, size });
+/** Agent Burn Windows, this app's earlier name: still installed, and whether its data was copied here. */
+export type OldApp = { installed: boolean; dataCopied: boolean };
+export const oldApp = () => invoke<OldApp>("old_app");
+/** Opens its own uninstaller, where the user confirms. */
+export const uninstallOldApp = () => invoke<void>("uninstall_old_app");
 /** The title bar and tray logo follow the colour theme. */
 export const setAppLogo = (palette: Palette) => invoke<void>("set_app_logo", { palette });
 export const setTrayLabels = (labels: { open: string; refresh: string; quit: string }) =>

@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "identifier": "dev.scarlabeboy.agent-burn-windows.test",
+  "identifier": "dev.scarlabeboy.aiusageradar.test",
   "app": {
     "windows": [
       {
