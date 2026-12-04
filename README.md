@@ -152,3 +152,7 @@ single color, and that version is shared under the same terms. The Arch Linux lo
 sign, as the [Arch Linux trademark policy](https://terms.archlinux.org/docs/trademark-policy/)
 asks. Kali Linux™ is a trademark of OffSec Services Limited. Tux was drawn by Larry Ewing with
 The GIMP.
+
+The agent logos (Claude Code, Codex, Gemini CLI, Cursor and the others) remain the marks of
+their owners; they only identify the agents the app reads and imply no endorsement. AI Usage
+Radar is not affiliated with any of their publishers.
