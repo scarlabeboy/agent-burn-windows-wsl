@@ -8,7 +8,7 @@ use std::{
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::mpsc::RecvTimeoutError;
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
 
 use serde_json::Value;
 
@@ -509,8 +509,16 @@ fn quota_or_sign_in_error(value: Value) -> Result<Value, String> {
     }
 }
 
+/// The app's own temp folder, `%TEMP%\ai-usage-radar`: scan files, OpenCode copies and the
+/// installers of updates (`updates.rs`), so one folder covers all an antivirus may exclude.
+/// Fixed at its first use, early at launch: an update points the temp folder elsewhere.
+pub fn temp_root() -> &'static Path {
+    static ROOT: OnceLock<PathBuf> = OnceLock::new();
+    ROOT.get_or_init(|| env::temp_dir().join("ai-usage-radar"))
+}
+
 fn temp_directory() -> io::Result<PathBuf> {
-    let dir = env::temp_dir().join("agent-burn-windows");
+    let dir = temp_root().to_path_buf();
     match fs::create_dir(&dir) {
         Ok(()) => {}
         Err(error) if error.kind() == io::ErrorKind::AlreadyExists && dir.is_dir() => {}
@@ -585,11 +593,17 @@ fn copy_new(source: &Path, target: &Path) -> io::Result<u64> {
 /// Removes old scan files in the app's own folder. Once per launch, also removes legacy
 /// files at the temp root, but only when their complete name matches a generated scan name.
 pub fn clean_stale_temp() {
-    let root = env::temp_dir();
     let min_age = Duration::from_secs(3600);
-    clean_stale_in(&root.join("agent-burn-windows"), min_age);
+    clean_stale_in(temp_root(), min_age);
     static LEGACY_CLEANUP: std::sync::Once = std::sync::Once::new();
-    LEGACY_CLEANUP.call_once(|| clean_stale_in(&root, min_age));
+    LEGACY_CLEANUP.call_once(|| {
+        let Some(root) = temp_root().parent() else { return };
+        clean_stale_in(root, min_age);
+        // The folder of Agent Burn Windows, this app's earlier name, removed once empty.
+        let old = root.join("agent-burn-windows");
+        clean_stale_in(&old, min_age);
+        let _ = fs::remove_dir(&old);
+    });
 }
 
 fn is_temp_name(name: &str, directory: bool) -> bool {
@@ -859,7 +873,7 @@ mod tests {
     #[test]
     fn cleans_only_old_files_of_the_app() {
         let root = env::temp_dir().join(format!("abf-clean-test-{}", std::process::id()));
-        let dir = root.join("agent-burn-windows");
+        let dir = root.join("ai-usage-radar");
         fs::create_dir_all(&dir).unwrap();
         let old_scan = dir.join("abf-1-summary-windows-0.json");
         let new_scan = dir.join("abf-2-summary-windows-0.json");
@@ -979,7 +993,7 @@ mod tests {
         fs::write(source.join("opencode.db"), b"x").unwrap();
         let (dir, copy) = snapshot_opencode("Test", source.to_str().unwrap());
         let copied = copy.0.clone().expect("a copy is made");
-        assert_eq!(copied.parent(), Some(env::temp_dir().join("agent-burn-windows").as_path()));
+        assert_eq!(copied.parent(), Some(temp_root()));
         assert!(copied.join("opencode.db").is_file());
         assert_eq!(Path::new(&dir), copied);
         drop(copy);

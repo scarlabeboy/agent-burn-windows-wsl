@@ -1,4 +1,4 @@
-# AGENTS.md - Agent Burn Windows
+# AGENTS.md - AI Usage Radar
 
 Read `README.md` first for the build, release and runtime notes. This file adds agent rules
 for changes under `apps/windows/`, the Windows desktop app of this fork. The CLI in `rust/`
@@ -17,9 +17,11 @@ kept for now and not built.
   `releaseNotes.ts`…) with `*.test.ts` next to them. `i18n/` holds the French and English texts.
 - `src-tauri/`: Tauri v2 shell in Rust. `cli.rs` runs the bundled CLI, `sources.rs` lists WSL
   distributions, `archive.rs` stores history, `backfill.rs` rebuilds Codex quota history from
-  its session logs, `background.rs` the tray and autostart, `keepalive.rs` the "Kept running"
+  its session logs, `background.rs` the tray and the startup entry, `registry.rs` the few
+  `HKEY_CURRENT_USER` values the app reads and writes, `keepalive.rs` the "Kept running"
   WSL mode, `job.rs` the Windows job that ends every process the app starts with it,
-  `migration.rs` the move from Agent Burn Windows (data copy, startup entry, old uninstaller).
+  `migration.rs` the move from Agent Burn Windows (data copy, startup entry, old uninstaller),
+  `updates.rs` the fixed folder of the update installers (`%TEMP%\ai-usage-radar\updates`).
 - The CLI is Melvynx's, built from `../../rust` by `scripts/prepare-cli.ps1` and bundled as a
   sidecar. The app renders its JSON; usage and costs always come from it. The only logs the
   app parses itself are Codex's session logs, in `backfill.rs`, for the quota history.
@@ -60,6 +62,9 @@ kept for now and not built.
   change: they locate the data folder and the Windows startup entry. The earlier ones, from
   Agent Burn Windows, are only read by `migration.rs`. Never click "Uninstall the old app" in the
   test build: it opens the uninstaller of the app really installed.
+- The startup entry is written in `HKEY_CURRENT_USER` only (`registry.rs`), never through the
+  autostart plugin: it tries the whole machine first and gets it when the app runs as an
+  administrator, where the uninstaller and the switch no longer see it.
 
 ## Validation
 

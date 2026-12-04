@@ -373,7 +373,7 @@ export function SettingsPage({
         {tab === "about" && (
           <section className="set-card about">
             <img className="about-logo" src={appLogo(settings.palette, "large")} alt="" width={96} height={96} />
-            <h3 className="about-name">Agent Burn Windows</h3>
+            <h3 className="about-name">AI Usage Radar</h3>
             {appVersion && <p className="muted about-version">{text.settings.version(appVersion)}</p>}
             <p className="about-hint">{text.settings.aboutHint}</p>
             <div className="about-links">

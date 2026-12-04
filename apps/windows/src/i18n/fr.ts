@@ -8,7 +8,7 @@ export const fr = {
     crashBody: "Rechargez la fenêtre. Si l'erreur revient, signalez-la avec le détail ci-dessous.",
     reload: "Recharger",
     settings: "Réglages",
-    settingsSub: "Choisissez le fonctionnement d'Agent Burn, onglet par onglet",
+    settingsSub: "Choisissez le fonctionnement d'AI Usage Radar, onglet par onglet",
     closeSettings: "Fermer les réglages",
     overview: "Vue d'ensemble",
     computer: "Ordinateur",
@@ -431,7 +431,7 @@ export const fr = {
   empty: {
     title: "Aucune activité trouvée pour l'instant",
     intro: (where: string) =>
-      `Agent Burn Windows lit les journaux de vos agents de code et affiche leur usage dès qu'ils existent. Rien n'a été trouvé ${where}.`,
+      `AI Usage Radar lit les journaux de vos agents de code et affiche leur usage dès qu'ils existent. Rien n'a été trouvé ${where}.`,
     supported: (list: string) => `Harness pris en charge : ${list}.`,
     howTo:
       "Utilisez l'un d'eux au moins une fois, puis cliquez sur ⟳ en haut à droite (ou attendez le prochaine actualisation automatique) : il apparaîtra tout seul dans la barre latérale.",
@@ -449,7 +449,7 @@ export const fr = {
     keepOne: "Au moins un harness doit rester actif",
   },
   tray: {
-    open: "Ouvrir Agent Burn Windows",
+    open: "Ouvrir AI Usage Radar",
     refresh: "Actualiser les quotas",
     refreshUsage: "Actualiser l'usage",
     quit: "Quitter",

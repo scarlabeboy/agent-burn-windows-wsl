@@ -1,6 +1,6 @@
-# Agent Burn for Windows
+# AI Usage Radar
 
-An unofficial Windows desktop port of [Agent Burn](https://github.com/Melvynx/agent-burn) by
+Formerly Agent Burn Windows. An unofficial Windows desktop port of [Agent Burn](https://github.com/Melvynx/agent-burn) by
 [Melvynx](https://github.com/Melvynx). It is a fork: the Windows app in `apps/windows/` is
 written for this fork, and the CLI in `rust/` comes from Agent Burn and is changed here.
 Upstream changes were last merged on 17 November 2026; later ones are not merged
@@ -100,13 +100,15 @@ release.
 
 **What it writes**:
 
-- its settings and history in `%LOCALAPPDATA%\dev.scarlabeboy.agent-burn-windows`;
-- short-lived scan files in `%TEMP%\agent-burn-windows`;
+- its settings and history in `%LOCALAPPDATA%\dev.scarlabeboy.aiusageradar`;
+- short-lived scan files in `%TEMP%\ai-usage-radar`, and the installer of each update in
+  `%TEMP%\ai-usage-radar\updates`, emptied at the next launch;
 - the CLI's cache of the last Claude quota reading, `~/.cache/agent-burn/claude-usage.json`,
   in your Windows user folder and in the home folder of each WSL distribution it reads;
 - only if you turn on "Renew the Claude Code sign-in", the renewed sign-in in
   `~/.claude/.credentials.json`, on Windows and in each WSL distribution it reads;
-- only if you turn on "Start with Windows", an entry in your user's startup programs.
+- only if you turn on "Start with Windows", an entry in your user's startup programs (never
+  the whole computer's, even when the app runs as an administrator).
 
 Nothing else is changed in your WSL distributions; "Kept running" only keeps WSL awake while
 the app is open. The uninstaller does not remove the CLI's cache files.
@@ -128,7 +130,7 @@ next to the old one, which you then uninstall with one click:
 
 ## Uninstalling
 
-Uninstall "Agent Burn Windows" from Windows Settings > Apps. The uninstaller removes the
+Uninstall "AI Usage Radar" from Windows Settings > Apps. The uninstaller removes the
 startup entry, and offers to delete the app data (settings and history) too. Your harnesses
 and their sign-ins are left as they were.
 

@@ -21,7 +21,7 @@ if ($signature.LastWriteTime -lt $built.LastWriteTime) { throw "The signature is
 
 $out = "$root/release/v$version"
 New-Item -ItemType Directory -Force $out | Out-Null
-$name = "Agent-Burn-Windows_${version}_x64-setup.exe"
+$name = "AI-Usage-Radar_${version}_x64-setup.exe"
 Copy-Item $built.FullName "$out/$name" -Force
 Copy-Item $signature.FullName "$out/$name.sig" -Force
 

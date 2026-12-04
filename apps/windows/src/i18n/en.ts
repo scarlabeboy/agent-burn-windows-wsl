@@ -7,7 +7,7 @@ export const en: Strings = {
     crashBody: "Reload the window. If the error comes back, report it with the detail below.",
     reload: "Reload",
     settings: "Settings",
-    settingsSub: "Choose how Agent Burn works, tab by tab",
+    settingsSub: "Choose how AI Usage Radar works, tab by tab",
     closeSettings: "Close settings",
     overview: "Overview",
     computer: "Computer",
@@ -425,7 +425,7 @@ export const en: Strings = {
   empty: {
     title: "No activity found yet",
     intro: (where: string) =>
-      `Agent Burn Windows reads the logs of your coding agents and shows their usage as soon as they exist. Nothing was found ${where}.`,
+      `AI Usage Radar reads the logs of your coding agents and shows their usage as soon as they exist. Nothing was found ${where}.`,
     supported: (list: string) => `Supported harnesses: ${list}.`,
     howTo:
       "Use one of them at least once, then click ⟳ at the top right (or wait for the next automatic refresh): it will appear by itself in the sidebar.",
@@ -443,7 +443,7 @@ export const en: Strings = {
     keepOne: "At least one harness must stay active",
   },
   tray: {
-    open: "Open Agent Burn Windows",
+    open: "Open AI Usage Radar",
     refresh: "Refresh quotas",
     refreshUsage: "Refresh usage",
     quit: "Quit",

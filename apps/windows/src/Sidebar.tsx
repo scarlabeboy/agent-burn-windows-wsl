@@ -57,7 +57,7 @@ export function Sidebar({
     <aside className="sidebar">
       <div className="brand-row">
         <img className="brand-icon" src={appLogo(palette, "small")} alt="" width={24} height={24} />
-        <strong>Agent Burn Windows</strong>
+        <strong>AI Usage Radar</strong>
       </div>
 
       <nav className="sidebar-nav">

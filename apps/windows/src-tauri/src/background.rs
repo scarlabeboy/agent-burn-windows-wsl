@@ -12,7 +12,8 @@ use tauri::{
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
     include_image, AppHandle, Emitter, Manager, WebviewWindow, WindowEvent,
 };
-use tauri_plugin_autostart::ManagerExt;
+
+use crate::registry;
 
 const TRAY_ID: &str = "main";
 /// Passed by the Windows startup entry so the app opens in the notification area only.
@@ -64,10 +65,10 @@ fn tray_menu(app: &AppHandle, open: &str, refresh: &str, quit: &str) -> tauri::R
 
 /// Notification-area icon: click to open, menu to refresh quotas or quit.
 pub fn build_tray(app: &AppHandle) -> tauri::Result<()> {
-    let menu = tray_menu(app, "Open Agent Burn Windows", "Refresh quotas", "Quit")?;
+    let menu = tray_menu(app, "Open AI Usage Radar", "Refresh quotas", "Quit")?;
 
     let mut tray = TrayIconBuilder::with_id(TRAY_ID)
-        .tooltip("Agent Burn Windows")
+        .tooltip("AI Usage Radar")
         .menu(&menu)
         .show_menu_on_left_click(false)
         .on_menu_event(|app, event| match event.id.as_ref() {
@@ -190,106 +191,48 @@ pub fn set_restart_on_crash(enabled: bool) {
 // Async so the registry access never runs on the thread that draws the window: a slow
 // write (an antivirus checking the startup entry) would otherwise freeze the interface.
 #[tauri::command]
-pub async fn get_autostart(app: AppHandle) -> Result<bool, String> {
-    app.autolaunch()
-        .is_enabled()
-        .map_err(|error| error.to_string())
-}
-
-/// Turns starting with Windows on, as Agent Burn Windows did, on the launch that copied its data.
-pub fn carry_over_autostart(app: &AppHandle) {
-    let _guard = startup_entry_lock();
-    if app.autolaunch().enable().is_ok() {
-        quote_entry_locked();
-    }
+pub async fn get_autostart() -> Result<bool, String> {
+    Ok(registry::starts_with_windows(STARTUP_ENTRY))
 }
 
 #[tauri::command]
-pub async fn set_autostart(app: AppHandle, enabled: bool) -> Result<(), String> {
+pub async fn set_autostart(enabled: bool) -> Result<(), String> {
     let _guard = startup_entry_lock();
-    let manager = app.autolaunch();
-    let result = if enabled {
-        manager.enable().map(|()| quote_entry_locked())
-    } else {
-        manager.disable()
-    };
+    let result = if enabled { enable_autostart() } else { disable_autostart() };
     result.map_err(|error| error.to_string())
 }
 
-/// The startup command with its path in quotes, when `current` is this exe's path without them
-/// (the autostart plugin writes `path args` as is). Without quotes Windows tries
-/// `…\Local\Agent.exe` first, and Task Manager shows "Agent" when the exe is missing. An entry
-/// already quoted, or pointing to another copy of the app, is left as it is.
-fn quoted_command(current: &str, exe: &str) -> Option<String> {
-    if current.starts_with('"') {
-        return None;
-    }
-    let head = current.get(..exe.len())?;
-    let rest = &current[exe.len()..];
-    (head.eq_ignore_ascii_case(exe) && (rest.is_empty() || rest.starts_with(' ')))
-        .then(|| format!("\"{exe}\"{rest}"))
-}
-
-/// Puts the current user's startup entry in quotes: right after turning it on, and at launch for
-/// an entry written by an earlier version. Any failure leaves the entry as it was.
-pub fn quote_startup_entry() {
+/// Turns starting with Windows on, as Agent Burn Windows did, on the launch that copied its data.
+pub fn carry_over_autostart() {
     let _guard = startup_entry_lock();
-    quote_entry_locked();
+    let _ = enable_autostart();
 }
 
-/// Held while the startup entry is changed: the repair at launch runs on its own thread and,
-/// without it, could write the entry back right after the user turned starting with Windows off.
+/// Held while the startup entry changes, so two changes never interleave.
 static STARTUP_ENTRY_LOCK: Mutex<()> = Mutex::new(());
 
 fn startup_entry_lock() -> MutexGuard<'static, ()> {
     STARTUP_ENTRY_LOCK.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
 }
 
-/// `quote_startup_entry` for a caller already holding `startup_entry_lock`.
-fn quote_entry_locked() {
-    #[cfg(windows)]
-    {
-        use windows_sys::Win32::{
-            Foundation::ERROR_SUCCESS,
-            System::Registry::{RegGetValueW, RegSetKeyValueW, HKEY_CURRENT_USER, REG_SZ, RRF_RT_REG_SZ},
-        };
-        let Ok(exe) = std::env::current_exe() else { return };
-        let wide = |text: &str| -> Vec<u16> { text.encode_utf16().chain(Some(0)).collect() };
-        let key = wide(r"Software\Microsoft\Windows\CurrentVersion\Run");
-        let name = wide(STARTUP_ENTRY);
-        let mut buffer = vec![0u16; 2048];
-        let mut size = (buffer.len() * 2) as u32;
-        // SAFETY: NUL-terminated names; the buffer and its size in bytes match.
-        let read = unsafe {
-            RegGetValueW(
-                HKEY_CURRENT_USER,
-                key.as_ptr(),
-                name.as_ptr(),
-                RRF_RT_REG_SZ,
-                std::ptr::null_mut(),
-                buffer.as_mut_ptr().cast(),
-                &mut size,
-            )
-        };
-        if read != ERROR_SUCCESS {
-            return;
-        }
-        let length = buffer.iter().position(|&unit| unit == 0).unwrap_or(buffer.len());
-        let current = String::from_utf16_lossy(&buffer[..length]);
-        let Some(command) = quoted_command(&current, &exe.display().to_string()) else { return };
-        let data = wide(&command);
-        // SAFETY: the data is NUL-terminated and its size given in bytes.
-        unsafe {
-            RegSetKeyValueW(
-                HKEY_CURRENT_USER,
-                key.as_ptr(),
-                name.as_ptr(),
-                REG_SZ,
-                data.as_ptr().cast(),
-                (data.len() * 2) as u32,
-            );
-        }
-    }
+/// The current user's startup entry, written here rather than by a plugin: the plugin tried the
+/// whole machine first and got it when the app ran as an administrator, where the uninstaller
+/// and this switch no longer saw it.
+fn enable_autostart() -> std::io::Result<()> {
+    let exe = std::env::current_exe()?;
+    registry::set_text(registry::RUN_KEY, STARTUP_ENTRY, &startup_command(&exe.display().to_string()))?;
+    // An entry once turned off in the Task Manager would stay off.
+    registry::delete(registry::STARTUP_APPROVED_KEY, STARTUP_ENTRY)
+}
+
+fn disable_autostart() -> std::io::Result<()> {
+    registry::delete(registry::RUN_KEY, STARTUP_ENTRY)?;
+    registry::delete(registry::STARTUP_APPROVED_KEY, STARTUP_ENTRY)
+}
+
+/// The exe in quotes: without them Windows tries `…\AI.exe` first, at the space in the path.
+fn startup_command(exe: &str) -> String {
+    format!("\"{exe}\" {BACKGROUND_FLAG}")
 }
 
 /// Quota summary shown when hovering the notification-area icon.
@@ -368,22 +311,16 @@ mod tests {
 
     #[test]
     fn only_a_background_launch_stays_hidden() {
-        assert!(in_background(args(&[r"C:\app\agent-burn-windows.exe", "--background"])));
-        assert!(!in_background(args(&[r"C:\app\agent-burn-windows.exe"])));
-        assert!(!in_background(args(&[r"C:\app\agent-burn-windows.exe", "--backgroundx"])));
+        assert!(in_background(args(&[r"C:\app\ai-usage-radar.exe", "--background"])));
+        assert!(!in_background(args(&[r"C:\app\ai-usage-radar.exe"])));
+        assert!(!in_background(args(&[r"C:\app\ai-usage-radar.exe", "--backgroundx"])));
     }
 
     #[test]
-    fn the_startup_entry_gets_quotes_around_this_exe_only() {
-        let exe = r"C:\Users\me\AppData\Local\Agent Burn Windows\agent-burn-windows.exe";
+    fn the_startup_entry_runs_this_exe_in_quotes_in_the_background() {
         assert_eq!(
-            quoted_command(&format!("{exe} --background"), exe).as_deref(),
-            Some(r#""C:\Users\me\AppData\Local\Agent Burn Windows\agent-burn-windows.exe" --background"#)
+            startup_command(r"C:\Users\me\AppData\Local\AI Usage Radar\ai-usage-radar.exe"),
+            r#""C:\Users\me\AppData\Local\AI Usage Radar\ai-usage-radar.exe" --background"#
         );
-        assert!(quoted_command(&format!("{} --background", exe.to_uppercase()), exe).is_some());
-        assert_eq!(quoted_command(&format!("\"{exe}\" --background"), exe), None);
-        assert_eq!(quoted_command(r"E:\Agent Burn Windows\agent-burn-windows.exe --background", exe), None);
-        assert_eq!(quoted_command(&format!("{exe}x --background"), exe), None);
-        assert_eq!(quoted_command("", exe), None);
     }
 }

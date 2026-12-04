@@ -1,4 +1,4 @@
-# Contributing to Agent Burn for Windows
+# Contributing to AI Usage Radar
 
 Thanks for helping. This fork is maintained by one person, so short and concrete reports are
 the most useful.

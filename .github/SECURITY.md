@@ -1,6 +1,6 @@
 # Security policy
 
-Agent Burn for Windows reads local usage logs and the sign-ins your coding agents already
+AI Usage Radar reads local usage logs and the sign-ins your coding agents already
 stored, so a security problem in it matters. Thanks for reporting one privately.
 
 ## Reporting a vulnerability

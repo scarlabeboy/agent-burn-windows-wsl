@@ -1,12 +1,12 @@
 name: Bug Report
-description: Report something that is broken in Agent Burn for Windows
+description: Report something that is broken in AI Usage Radar
 labels:
   - bug
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for testing Agent Burn for Windows. Every report is read.
+        Thanks for testing AI Usage Radar. Every report is read.
 
         **Never paste tokens or credential files** (`.credentials.json`, `auth.json`): the app never needs them to debug a report.
 

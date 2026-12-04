@@ -1,6 +1,6 @@
-# Agent Burn for Windows
+# AI Usage Radar
 
-Tauri v2 + React/TypeScript desktop app that reads Agent Burn usage for native Windows,
+Formerly Agent Burn Windows. Tauri v2 + React/TypeScript desktop app that reads Agent Burn usage for native Windows,
 for WSL (optional), and for both combined (Computer). It runs the Agent Burn CLI from
 `../../rust` as a sidecar and renders its JSON; usage and costs always come from it. The only
 logs the app reads itself are Codex's session logs, for the quota history (`backfill.rs`).
@@ -41,14 +41,15 @@ What the app does on your PC, in short:
   signed in), GitHub for the model prices at each scan (LiteLLM's list; models.dev only for a
   model missing from it), and GitHub for updates (at startup and every 6 hours).
   **Offline mode** stops all of it (a request already under way finishes).
-- **Writes** its history in `%LOCALAPPDATA%\dev.scarlabeboy.agent-burn-windows`, and the CLI keeps
+- **Writes** its history in `%LOCALAPPDATA%\dev.scarlabeboy.aiusageradar`, and the CLI keeps
   its quota cache in `~/.cache/agent-burn/claude-usage.json`, in the Windows profile and in each
   WSL distribution it reads. That cache is shared with the Agent Burn CLI, so it stays after
   uninstalling; the history goes only if the uninstaller's option to delete the app data is
-  ticked. Each CLI run writes its output to `%TEMP%\agent-burn-windows` and removes it
+  ticked. Each CLI run writes its output to `%TEMP%\ai-usage-radar` and removes it
   afterwards; a scan that reads OpenCode in a WSL distribution also copies its database there
-  for the run. **Start with Windows**, when turned on, adds a startup
-  entry. **Renew the Claude Code sign-in** (off by default) lets the CLI rewrite
+  for the run. The installer of each update is downloaded to `%TEMP%\ai-usage-radar\updates`,
+  emptied at the next launch. **Start with Windows**, when turned on, adds a startup entry for
+  your user only. **Renew the Claude Code sign-in** (off by default) lets the CLI rewrite
   `~/.claude/.credentials.json` when it renews the sign-in.
 - **Starts**: WSL is never woken up in the default **Automatic** mode. **Restart after an
   unexpected stop** is on by default: Windows reopens the app in the notification area after a
@@ -56,8 +57,9 @@ What the app does on your PC, in short:
 - **Installer**: not code-signed, so SmartScreen or an antivirus may warn about it. Updates are
   only installed when you click Install, and only if signed with the release key. Some antivirus
   programs (seen with Surfshark, not with Windows Defender) may also flag the app or its updates;
-  restore the quarantine entry, which brings back every file removed with it. A folder exclusion
-  does not cover the temporary installer of each update.
+  restore the quarantine entry, which brings back every file removed with it. To exclude the app,
+  exclude its install folder and `%TEMP%\ai-usage-radar`, which holds the installer of each
+  update since AI Usage Radar (Agent Burn Windows used a new temporary folder each time).
 
 ## Build the installer
 
@@ -116,7 +118,7 @@ app is not 1.0 yet.
   5 s limit. OpenCode's SQLite database is copied to a temporary folder for each scan that
   reads OpenCode (WAL databases cannot be opened on that share), and removed afterwards.
 - The archive (quota history, report cache, daily totals, WSL user names) lives in
-  `%LOCALAPPDATA%\dev.scarlabeboy.agent-burn-windows\archive`, apart from the install
+  `%LOCALAPPDATA%\dev.scarlabeboy.aiusageradar\archive`, apart from the install
   directory. The daily totals keep each day an online scan reported, so days whose logs a
   harness has since deleted still count. A file that cannot be read is left as it is and
   never written over; one that is not valid JSON is set aside as `<name>.broken-<time>`. A

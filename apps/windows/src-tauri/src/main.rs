@@ -8,7 +8,9 @@ mod cli;
 mod job;
 mod keepalive;
 mod migration;
+mod registry;
 mod sources;
+mod updates;
 
 use serde_json::Value;
 
@@ -110,7 +112,7 @@ fn show_error(message: &str) {
     }
     const MB_OK_ICONERROR: u32 = 0x10;
     let wide = |text: &str| -> Vec<u16> { text.encode_utf16().chain(Some(0)).collect() };
-    let (text, caption) = (wide(message), wide("Agent Burn Windows"));
+    let (text, caption) = (wide(message), wide("AI Usage Radar"));
     // SAFETY: both buffers are NUL-terminated and outlive the call.
     unsafe {
         MessageBoxW(std::ptr::null_mut(), text.as_ptr(), caption.as_ptr(), MB_OK_ICONERROR);
@@ -122,13 +124,13 @@ fn show_error(message: &str) {
     eprintln!("{message}");
 }
 
-const WEBVIEW2_HELP: &str = "Agent Burn Windows cannot start: the Microsoft Edge WebView2 component \
+const WEBVIEW2_HELP: &str = "AI Usage Radar cannot start: the Microsoft Edge WebView2 component \
 is missing or damaged.\n\nRepair it in Settings > Apps > Microsoft Edge WebView2 Runtime > Modify, \
 or install it from:\nhttps://developer.microsoft.com/microsoft-edge/webview2/\n\n\
 If an antivirus quarantined WebView2 files by mistake, restore them from its quarantine, \
 then repair.";
 
-const WEBVIEW2_HELP_FR: &str = "Agent Burn Windows ne peut pas démarrer : le composant Microsoft Edge \
+const WEBVIEW2_HELP_FR: &str = "AI Usage Radar ne peut pas démarrer : le composant Microsoft Edge \
 WebView2 est absent ou endommagé.\n\nRéparez-le dans Paramètres > Applications > Microsoft Edge \
 WebView2 Runtime > Modifier, ou installez-le depuis :\nhttps://developer.microsoft.com/microsoft-edge/webview2/\n\n\
 Si un antivirus a mis par erreur des fichiers de WebView2 en quarantaine, restaurez-les depuis \
@@ -152,6 +154,7 @@ fn windows_in_french() -> bool {
 }
 
 fn main() {
+    updates::restore_temp_after_update();
     if tauri::webview_version().is_err() {
         show_error(if windows_in_french() { WEBVIEW2_HELP_FR } else { WEBVIEW2_HELP });
         std::process::exit(1);
@@ -170,13 +173,6 @@ fn main() {
         .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
             background::on_second_launch(app, args);
         }))
-        // The entry name is fixed so the uninstaller can remove it (see windows/hooks.nsh).
-        .plugin(
-            tauri_plugin_autostart::Builder::new()
-                .app_name(background::STARTUP_ENTRY)
-                .args([background::BACKGROUND_FLAG])
-                .build(),
-        )
         // Updates come signed from the GitHub releases; the page checks and installs them.
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
@@ -189,11 +185,11 @@ fn main() {
         .setup(move |app| {
             // Leftovers of a run that was stopped mid-scan; off the startup path.
             std::thread::spawn(cli::clean_stale_temp);
-            // An entry written without quotes by an earlier version; off the startup path too.
-            std::thread::spawn(background::quote_startup_entry);
+            // The installers of earlier updates (see updates.rs).
+            updates::clean_later();
             background::build_tray(app.handle())?;
             if carry_autostart {
-                background::carry_over_autostart(app.handle());
+                background::carry_over_autostart();
             }
             // The window starts hidden; a startup launch keeps it in the notification area,
             // unless the launch follows an update installed from the window.
@@ -225,13 +221,14 @@ fn main() {
             background::mark_update,
             background::quit_app,
             migration::old_app,
-            migration::uninstall_old_app
+            migration::uninstall_old_app,
+            updates::set_update_folder
         ])
         .run(context)
         .unwrap_or_else(|error| {
             // The page and its language setting are not there yet: both languages.
             show_error(&format!(
-                "Agent Burn Windows ne peut pas démarrer.\nAgent Burn Windows cannot start.\n\n{error}"
+                "AI Usage Radar ne peut pas démarrer.\nAI Usage Radar cannot start.\n\n{error}"
             ));
             std::process::exit(1);
         });

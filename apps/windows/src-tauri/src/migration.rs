@@ -10,6 +10,8 @@ use std::{
 
 use serde::Serialize;
 
+use crate::registry;
+
 /// Where Agent Burn Windows kept its data: `%LOCALAPPDATA%\<this>`.
 const OLD_IDENTIFIER: &str = "dev.scarlabeboy.agent-burn-windows";
 /// Its name in the installed programs and in the startup entries.
@@ -75,7 +77,7 @@ const UNINSTALL_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Uninstal
 
 /// The old app's uninstaller, from its entry in the installed programs.
 fn old_uninstaller() -> Option<PathBuf> {
-    let command = registry_text(UNINSTALL_KEY, "UninstallString")?;
+    let command = registry::text(UNINSTALL_KEY, "UninstallString")?;
     uninstaller_path(&command)
 }
 
@@ -87,16 +89,9 @@ fn uninstaller_path(command: &str) -> Option<PathBuf> {
 }
 
 /// Whether Agent Burn Windows started with Windows: its startup entry exists and was not turned
-/// off in the Task Manager, which keeps that state apart (odd first byte means off).
+/// off in the Task Manager.
 pub fn old_started_with_windows() -> bool {
-    if registry_text(r"Software\Microsoft\Windows\CurrentVersion\Run", OLD_PRODUCT).is_none() {
-        return false;
-    }
-    let approved = registry_bytes(
-        r"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run",
-        OLD_PRODUCT,
-    );
-    !approved.is_some_and(|bytes| bytes.first().is_some_and(|first| first & 1 == 1))
+    registry::starts_with_windows(OLD_PRODUCT)
 }
 
 #[derive(Serialize)]
@@ -126,65 +121,6 @@ pub fn uninstall_old_app() -> Result<(), String> {
         .spawn()
         .map(|_| ())
         .map_err(|error| error.to_string())
-}
-
-fn registry_text(subkey: &str, name: &str) -> Option<String> {
-    let bytes = registry_bytes(subkey, name)?;
-    let units: Vec<u16> = bytes
-        .chunks_exact(2)
-        .map(|pair| u16::from_le_bytes([pair[0], pair[1]]))
-        .take_while(|&unit| unit != 0)
-        .collect();
-    Some(String::from_utf16_lossy(&units))
-}
-
-/// A value under `HKEY_CURRENT_USER`, as raw bytes.
-#[cfg(windows)]
-fn registry_bytes(subkey: &str, name: &str) -> Option<Vec<u8>> {
-    use windows_sys::Win32::{
-        Foundation::ERROR_SUCCESS,
-        System::Registry::{RegGetValueW, HKEY_CURRENT_USER, RRF_RT_ANY},
-    };
-    let wide = |text: &str| -> Vec<u16> { text.encode_utf16().chain(Some(0)).collect() };
-    let (key, value) = (wide(subkey), wide(name));
-    let mut size = 0u32;
-    // SAFETY: NUL-terminated names; a null buffer only asks for the size.
-    let found = unsafe {
-        RegGetValueW(
-            HKEY_CURRENT_USER,
-            key.as_ptr(),
-            value.as_ptr(),
-            RRF_RT_ANY,
-            std::ptr::null_mut(),
-            std::ptr::null_mut(),
-            &mut size,
-        )
-    };
-    if found != ERROR_SUCCESS {
-        return None;
-    }
-    let mut buffer = vec![0u8; size as usize];
-    // SAFETY: the buffer and its size in bytes match.
-    let read = unsafe {
-        RegGetValueW(
-            HKEY_CURRENT_USER,
-            key.as_ptr(),
-            value.as_ptr(),
-            RRF_RT_ANY,
-            std::ptr::null_mut(),
-            buffer.as_mut_ptr().cast(),
-            &mut size,
-        )
-    };
-    (read == ERROR_SUCCESS).then(|| {
-        buffer.truncate(size as usize);
-        buffer
-    })
-}
-
-#[cfg(not(windows))]
-fn registry_bytes(_subkey: &str, _name: &str) -> Option<Vec<u8>> {
-    None
 }
 
 #[cfg(test)]

@@ -1,7 +1,7 @@
 import { relaunch } from "@tauri-apps/plugin-process";
 import { check, type Update } from "@tauri-apps/plugin-updater";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { markUpdate } from "./api";
+import { markUpdate, setUpdateFolder } from "./api";
 import { flush } from "./archive";
 
 /** First automatic check after startup, then this often. */
@@ -148,10 +148,13 @@ export function useUpdater(auto: boolean, offline: boolean) {
       // The next launch shows the window, even started in the background (see mark_update).
       // A marker that cannot be written only means the app may come back hidden.
       await markUpdate(true).catch(() => undefined);
+      // Without the fixed folder the installer goes to the usual temp folder, as before.
+      await setUpdateFolder(true).catch(() => undefined);
       await pending.install();
       await relaunch();
     } catch (error) {
       void markUpdate(false).catch(() => undefined);
+      void setUpdateFolder(false).catch(() => undefined);
       installing.current = false;
       setState({ status: "available", ...release, installError: String(error) });
     }

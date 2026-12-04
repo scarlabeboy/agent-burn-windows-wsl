@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Agent Burn for Windows: a Windows/WSL fork of Melvynx's Agent Burn. Read `README.md` for
+AI Usage Radar (formerly Agent Burn Windows): a Windows/WSL fork of Melvynx's Agent Burn. Read `README.md` for
 what the app does, what it reads and sends, and how it is installed.
 
 ## Layout

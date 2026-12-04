@@ -1,4 +1,4 @@
-# Builds Agent Burn Windows on a GitHub Windows runner and drafts its release: the signed NSIS
+# Builds AI Usage Radar on a GitHub Windows runner and drafts its release: the signed NSIS
 # installer, its updater signature and latest.json. Run it by hand (Actions > Windows release >
 # Run workflow) once the version and its CHANGELOG.md section are pushed; then review the draft
 # and publish it. A draft is not "latest", so no installed app sees it before it is published.
@@ -93,7 +93,7 @@ jobs:
         with:
           projectPath: apps/windows
           tagName: v__VERSION__
-          releaseName: Agent Burn Windows __VERSION__
+          releaseName: AI Usage Radar __VERSION__
           releaseBody: ${{ steps.notes.outputs.body }}
           releaseDraft: true
           prerelease: false

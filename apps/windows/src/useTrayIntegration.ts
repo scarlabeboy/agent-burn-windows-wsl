@@ -67,7 +67,7 @@ export function useTrayIntegration({
     .join("\n");
   useEffect(() => {
     // Without any quota the summary goes too, rather than keep percentages that no longer hold.
-    void setTrayTooltip(tooltip ? `Agent Burn Windows\n${tooltip}` : "Agent Burn Windows").catch(() => undefined);
+    void setTrayTooltip(tooltip ? `AI Usage Radar\n${tooltip}` : "AI Usage Radar").catch(() => undefined);
   }, [tooltip]);
   // The remaining quota on the notification-area icon, when one is chosen: the logo otherwise,
   // when nothing is read and when all of it is left. An old reading turns the figure grey.

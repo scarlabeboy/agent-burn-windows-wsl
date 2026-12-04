@@ -266,3 +266,5 @@ export const setTrayLabels = (labels: { open: string; refresh: string; quit: str
 /** Ends the process, once the archive is saved after `quit-requested`. */
 export const quitApp = () => invoke<void>("quit_app");
 export const markUpdate = (on: boolean) => invoke<void>("mark_update", { on });
+/** The installer of an update goes to a fixed folder an antivirus can exclude (see updates.rs). */
+export const setUpdateFolder = (on: boolean) => invoke<void>("set_update_folder", { on });

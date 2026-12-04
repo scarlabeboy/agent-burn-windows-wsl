@@ -13,7 +13,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Agent Burn Windows",
+        "title": "AI Usage Radar",
         "visible": false,
         "width": 1200,
         "height": 820,
@@ -40,7 +40,7 @@
     "externalBin": ["binaries/agent-burn"],
     "icon": ["icons/32x32.png", "icons/128x128.png", "icons/icon.ico"],
     "publisher": "scarlabeboy",
-    "shortDescription": "Agent Burn for Windows, WSL and combined usage",
+    "shortDescription": "The usage and quotas of AI coding agents on Windows and WSL",
     "windows": {
       "nsis": {
         "installMode": "currentUser",
