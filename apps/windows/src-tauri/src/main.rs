@@ -136,6 +136,12 @@ WebView2 Runtime > Modifier, ou installez-le depuis :\nhttps://developer.microso
 Si un antivirus a mis par erreur des fichiers de WebView2 en quarantaine, restaurez-les depuis \
 sa quarantaine, puis réparez.";
 
+const STILL_COPYING: &str = "AI Usage Radar is still copying your data from Agent Burn Windows \
+in another window. Try again in a moment.";
+
+const STILL_COPYING_FR: &str = "AI Usage Radar copie encore vos données d'Agent Burn Windows dans \
+une autre fenêtre. Réessayez dans un instant.";
+
 /// Whether Windows is in French. The page is not running yet, so its language setting is unknown.
 #[cfg(windows)]
 fn windows_in_french() -> bool {
@@ -163,11 +169,19 @@ fn main() {
     let identifier = context.config().identifier.clone();
     archive::set_identifier(&identifier);
     // Before the web view opens the data folder: the first launch after Agent Burn Windows
-    // copies its data (settings and history). A failed copy leaves a fresh start.
-    let copied = migration::copy_old_data(&archive::local_data(), &identifier).unwrap_or(false);
-    // Starting with Windows carries over with the data, once. Never from the test build: the
-    // startup entry name is shared with the real app.
-    let carry_autostart = copied && !identifier.ends_with(".test") && migration::old_started_with_windows();
+    // copies its data (settings and history). A failed copy leaves a fresh start. Starting with
+    // Windows carries over with the data, once; never from the test build, as the startup entry
+    // name is shared with the real app.
+    let test_build = identifier.ends_with(".test");
+    let carry_autostart = !test_build && migration::old_started_with_windows();
+    if let Ok(migration::Outcome::StillCopying) =
+        migration::copy_old_data(&archive::local_data(), &identifier, carry_autostart)
+    {
+        // Another launch has been copying for minutes: going on would open an empty data
+        // folder under it and spoil its copy. That launch is the app.
+        show_error(if windows_in_french() { STILL_COPYING_FR } else { STILL_COPYING });
+        std::process::exit(0);
+    }
     tauri::Builder::default()
         // A second launch only brings the existing window forward, unless it is a background one.
         .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
@@ -188,8 +202,11 @@ fn main() {
             // The installers of earlier updates (see updates.rs).
             updates::clean_later();
             background::build_tray(app.handle())?;
-            if carry_autostart {
-                background::carry_over_autostart();
+            // Here, in the launch that goes on running: with two first launches, the one that
+            // copied may be the one that leaves.
+            let data = archive::data_directory();
+            if let Some(step) = migration::autostart_pending(&data).filter(|_| !test_build) {
+                background::carry_over_autostart(&data, step);
             }
             // The window starts hidden; a startup launch keeps it in the notification area,
             // unless the launch follows an update installed from the window.

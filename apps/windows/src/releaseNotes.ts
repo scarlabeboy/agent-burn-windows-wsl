@@ -41,6 +41,31 @@ export function parseNotes(notes: string | undefined, lang: Lang): NotesSection[
   return sections.filter((section) => section.items.length > 0);
 }
 
+/** One version of the CHANGELOG, as the version history shows it. */
+export interface VersionNotes {
+  version: string;
+  sections: NotesSection[];
+}
+
+/**
+ * Every version of the CHANGELOG, newest first, in `lang`. Sections from before 0.4.0 exist in
+ * French only: they show in French, and not at all in English.
+ */
+export function changelogVersions(changelog: string, lang: Lang): VersionNotes[] {
+  const versions: VersionNotes[] = [];
+  // "## 0.9.0" opens a version; "### " and "#### " headings inside it are not split on.
+  for (const part of changelog.split(/^## +/m).slice(1)) {
+    const end = part.search(/\r?\n/);
+    const version = (end < 0 ? part : part.slice(0, end)).trim();
+    if (!/^\d+\.\d+\.\d+$/.test(version)) continue;
+    const body = end < 0 ? "" : part.slice(end);
+    if (lang !== "fr" && !/^####\s+english\s*$/im.test(body)) continue;
+    const sections = parseNotes(body, lang);
+    if (sections.length > 0) versions.push({ version, sections });
+  }
+  return versions;
+}
+
 /**
  * The release day, from the updater's date ("2026-11-02 0:30:20.0 +00:00:00", not ISO), or from
  * an ISO date; nothing when it cannot be read.

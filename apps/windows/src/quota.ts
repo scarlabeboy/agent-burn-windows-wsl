@@ -137,16 +137,33 @@ export function quotaCards(
  * ended, reset since its reading.
  */
 export function trayPercent(cards: QuotaCard[], window: TrayWindow, nowMs: number): number | null {
-  const values = cards.map((card) => {
-    const session = remainingNow(card.session, nowMs);
-    const weekly = remainingNow(card.weekly, nowMs);
-    if (window === "session") return session;
-    if (window === "weekly") return weekly;
-    return Math.min(session, weekly);
-  });
-  if (values.length === 0) return null;
-  const shown = Math.round(Math.min(...values));
+  const card = trayShownCard(cards, window, nowMs);
+  if (!card) return null;
+  const shown = Math.round(trayRemaining(card, window, nowMs));
   return shown >= 100 ? null : shown;
+}
+
+/**
+ * The card the icon's figure comes from: the one with the least left (of equal ones, the latest
+ * reading). Its own age turns the figure grey, not the age of the other cards.
+ */
+export function trayShownCard(cards: QuotaCard[], window: TrayWindow, nowMs: number): QuotaCard | undefined {
+  let shown: { card: QuotaCard; value: number } | undefined;
+  for (const card of cards) {
+    const value = trayRemaining(card, window, nowMs);
+    if (!shown || value < shown.value || (value === shown.value && card.observedAt > shown.card.observedAt)) {
+      shown = { card, value };
+    }
+  }
+  return shown?.card;
+}
+
+function trayRemaining(card: QuotaCard, window: TrayWindow, nowMs: number): number {
+  const session = remainingNow(card.session, nowMs);
+  const weekly = remainingNow(card.weekly, nowMs);
+  if (window === "session") return session;
+  if (window === "weekly") return weekly;
+  return Math.min(session, weekly);
 }
 
 /**

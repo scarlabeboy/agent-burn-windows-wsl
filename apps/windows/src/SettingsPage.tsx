@@ -14,6 +14,7 @@ import { Glyph, type GlyphKind } from "./TitleIcons";
 import { PALETTES, QUOTA_HARNESSES, type QuotaHarness, type Settings, type TrayWindow, type UpdateSettings, type WslMode } from "./types";
 import { checkHint, foundHint } from "./updateHints";
 import { REPO_URL, type useUpdater } from "./updater";
+import { VersionHistory } from "./VersionHistory";
 import { agentLabel } from "./views";
 
 const MELVYNX_URL = "https://github.com/Melvynx/agent-burn";
@@ -206,6 +207,7 @@ export function SettingsPage({
                 onChange={(event) => updateSettings({ ...settings, trayIcon: event.target.value as Settings["trayIcon"] })}
               >
                 <option value="logo">{text.settings.trayLogo}</option>
+                <option value="all">{text.settings.trayAll}</option>
                 {QUOTA_HARNESSES.map((harness) => (
                   <option key={harness} value={harness}>
                     {agentLabel(harness)}
@@ -367,8 +369,8 @@ export function SettingsPage({
               </SettingRow>
             )}
           </SettingsCard>
-
         )}
+        {tab === "updates" && <VersionHistory lang={lang} appVersion={appVersion} />}
 
         {tab === "about" && (
           <section className="set-card about">
@@ -377,25 +379,32 @@ export function SettingsPage({
             {appVersion && <p className="muted about-version">{text.settings.version(appVersion)}</p>}
             <p className="about-hint">{text.settings.aboutHint}</p>
             <div className="about-links">
-              <button className="btn" onClick={() => void openUrl(REPO_URL)}>
+              <button className="btn primary" onClick={() => void openUrl(REPO_URL)}>
                 {text.settings.repo}
               </button>
-              <button className="btn" onClick={() => void openUrl(MELVYNX_URL)}>
-                Agent Burn ↗
-              </button>
-              <button className="btn" onClick={() => void openUrl(DAVID_URL)}>
-                DavidSZD ↗
-              </button>
             </div>
-            <p className="muted small about-credits">
-              {text.settings.originHint} {text.settings.inspirationHint}
-            </p>
-            <p className="muted small about-credits">
-              {text.settings.logos} · {text.settings.logosHint}{" "}
-              <button className="link" onClick={() => void openUrl(CREDITS_URL)}>
-                {text.settings.credits}
-              </button>
-            </p>
+            {/* Where the app comes from, and whose logos it shows: below, smaller, apart from the app itself. */}
+            <div className="about-more">
+              <h4 className="about-sub">{text.settings.origins}</h4>
+              <p className="muted small about-credits">{text.settings.originsHint}</p>
+              <p className="small about-credits">
+                <button className="link" onClick={() => void openUrl(MELVYNX_URL)}>
+                  Agent Burn ↗
+                </button>
+                <span className="muted"> · </span>
+                <button className="link" onClick={() => void openUrl(DAVID_URL)}>
+                  DavidSZD ↗
+                </button>
+              </p>
+              <h4 className="about-sub">{text.settings.logos}</h4>
+              <p className="muted small about-credits">{text.settings.agentLogosHint}</p>
+              <p className="muted small about-credits">{text.settings.logosHint}</p>
+              <p className="small about-credits">
+                <button className="link" onClick={() => void openUrl(CREDITS_URL)}>
+                  {text.settings.credits}
+                </button>
+              </p>
+            </div>
           </section>
         )}
       </div>

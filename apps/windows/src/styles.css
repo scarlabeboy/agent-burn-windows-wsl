@@ -353,6 +353,15 @@ button { cursor: pointer; }
 .notes h3 { margin: 10px 0 4px; font-size: 13px; color: var(--accent); }
 .notes ul { margin: 0; padding-left: 18px; }
 .notes li { margin: 3px 0; line-height: 1.4; }
+.history-hint { margin: 0 0 12px; }
+.history { display: flex; flex-direction: column; gap: 8px; padding: 10px 0 12px; border-top: 1px solid var(--line); }
+.history-version summary { display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 6px 2px; list-style: none; }
+.history-version summary::-webkit-details-marker { display: none; }
+.history-version summary::before { content: "›"; color: var(--muted); width: 10px; transition: transform 0.15s; }
+.history-version[open] summary::before { transform: rotate(90deg); }
+.history-name { font-weight: 600; }
+.history-version .chip { padding: 1px 10px; color: var(--accent); }
+.history-version .notes { margin: 2px 0 6px 20px; }
 .modal-actions { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-top: 4px; }
 .spacer { flex: 1; }
 .tabs { display: flex; gap: 4px; background: var(--panel); padding: 4px; border-radius: 10px; }
@@ -406,7 +415,9 @@ main { flex: 1; overflow-y: auto; padding: 20px; container-type: inline-size; }
 .about-version { margin: 4px 0 0; }
 .about-hint { margin: 14px 0 0; max-width: 560px; }
 .about-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 18px 0 6px; }
-.about-credits { margin: 12px 0 0; max-width: 640px; }
+.about-credits { margin: 6px 0 0; max-width: 640px; line-height: 1.45; }
+.about-more { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); width: 100%; display: flex; flex-direction: column; align-items: center; }
+.about-sub { margin: 10px 0 0; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
 .about-credits .link { font-size: inherit; text-align: center; }
 
 /* Settings: a card per topic, one row per setting (name and hint left, control right). */

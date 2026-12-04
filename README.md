@@ -124,8 +124,8 @@ next to the old one, which you then uninstall with one click:
 - Until you uninstall Agent Burn Windows, both apps are installed. Avoid running both.
 - While Agent Burn Windows is still installed, AI Usage Radar shows a notice with an
   "Uninstall the old app" button. It opens the old app's own uninstaller.
-- Your data is already copied, so you can tick "Delete the application data" in that
-  uninstaller. Left unticked, the old data folder
+- When the notice says your settings and history were copied, you can tick "Delete the
+  application data" in that uninstaller. Left unticked, the old data folder
   (`%LOCALAPPDATA%\dev.scarlabeboy.agent-burn-windows`) stays as a backup.
 - If Agent Burn Windows was pinned to the taskbar, pin AI Usage Radar again: Windows does not
   let an app pin itself.

@@ -124,9 +124,10 @@ export const en: Strings = {
       "Windows reopens the app in the notification area after a crash, a Windows update or an installer that closed it. “Quit” still stops it for good.",
     trayIcon: "Notification area icon",
     trayIconHint:
-      "Shows what is left of a harness quota, in green, orange then red. The logo comes back when all of it is left, and the figure turns gray when the reading is old.",
+      "Shows what is left of a harness quota, or the lowest of all of them, in green, orange then red. The logo comes back when all of it is left, and the figure turns gray when the reading is old.",
     trayIconIdle: "Shows the logo while quotas are not read.",
     trayLogo: "Logo",
+    trayAll: "All harnesses",
     trayWindow: "Quota shown",
     trayWindows: { session: "5-hour session", weekly: "Week or month", tightest: "Lowest" },
     trayWindowHints: {
@@ -161,15 +162,20 @@ export const en: Strings = {
     harnessNote: "A disabled harness is no longer read (the scan is faster) and leaves the totals and quotas.",
     about: "About",
     version: (version: string) => `Version ${version}`,
-    aboutHint:
-      "Unofficial Windows and WSL port of Agent Burn, by Melvynx. MIT license. Costs come from his CLI, adapted by this fork.",
+    versionHistory: "Version history",
+    versionHistoryHint: "What each version brought, newest first.",
+    installed: "Installed",
+    aboutHint: "The usage and quotas of your AI coding agents, on Windows and WSL.",
     repo: "GitHub repository ↗",
-    originHint: "Agent Burn: Melvynx's CLI, macOS app and website.",
-    inspirationHint: "David's Windows fork of Agent Burn, which inspired some ideas.",
-    logos: "Distribution logos",
+    origins: "Origins",
+    originsHint:
+      "Based on Agent Burn by Melvynx (MIT license): costs come from its CLI, adapted here. David's Windows fork of Agent Burn inspired some ideas.",
+    logos: "Logos",
     credits: "Credits and licenses ↗",
+    agentLogosHint:
+      "Agents: the logos of Claude Code, Codex and the others remain the marks of their owners; they only identify the agents read and imply no endorsement. AI Usage Radar is not affiliated with their publishers.",
     logosHint:
-      "From Simple Icons (CC0); each logo remains the mark of its owner. Debian: the Debian Open Use Logo by Raul Silva, Copyright (c) 1999 Software in the Public Interest, Inc., under the LGPL v3 or later or CC BY-SA 3.0, here in a single color and shared under the same terms. Tux: Larry Ewing, drawn with The GIMP.",
+      "WSL distributions: from Simple Icons (CC0); each logo remains the mark of its owner. Debian: the Debian Open Use Logo by Raul Silva, Copyright (c) 1999 Software in the Public Interest, Inc., under the LGPL v3 or later or CC BY-SA 3.0, here in a single color and shared under the same terms. Tux: Larry Ewing, drawn with The GIMP.",
   },
   update: {
     foundOffline: (version: string) => `Version ${version} was found: go back online to install it.`,

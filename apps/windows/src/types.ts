@@ -173,9 +173,9 @@ export interface Settings {
   theme: "system" | "dark" | "light";
   /** Colour theme: Aquamarine (blue and teal, the default), Amber (the original orange) and others. */
   palette: Palette;
-  /** The notification-area icon: the logo, or the remaining quota of this harness. */
-  trayIcon: "logo" | QuotaHarness;
-  /** Which quota of that harness the icon shows. */
+  /** The notification-area icon: the logo, the remaining quota of this harness, or the lowest of all. */
+  trayIcon: "logo" | "all" | QuotaHarness;
+  /** Which quota of that harness (or of each, for "all") the icon shows. */
   trayWindow: TrayWindow;
   /** Accounts declared by hand per harness, for people who use more than one. Kept while off. */
   multiAccount?: Partial<Record<QuotaHarness, MultiAccountConfig>>;

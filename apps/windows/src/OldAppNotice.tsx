@@ -4,10 +4,20 @@ import { oldApp, uninstallOldApp, type OldApp } from "./api";
 import { t } from "./i18n";
 import { MOVING_URL } from "./updater";
 
+/** How long the button stays off after a click, while the old uninstaller opens. */
+const OPENING_MS = 8000;
+
 /** Shown while Agent Burn Windows, this app's earlier name, is still installed next to it. */
 export function OldAppNotice() {
   const [state, setState] = useState<OldApp | null>(null);
   const [failed, setFailed] = useState(false);
+  // One click opens one uninstaller: the button rests while it opens.
+  const [opening, setOpening] = useState(false);
+  useEffect(() => {
+    if (!opening) return;
+    const timer = window.setTimeout(() => setOpening(false), OPENING_MS);
+    return () => window.clearTimeout(timer);
+  }, [opening]);
   useEffect(() => {
     let live = true;
     let timer: number | undefined;
@@ -38,9 +48,14 @@ export function OldAppNotice() {
       <div className="old-app-actions">
         <button
           className="btn primary"
+          disabled={opening}
           onClick={() => {
             setFailed(false);
-            void uninstallOldApp().catch(() => setFailed(true));
+            setOpening(true);
+            void uninstallOldApp().catch(() => {
+              setFailed(true);
+              setOpening(false);
+            });
           }}
         >
           {text.uninstall}

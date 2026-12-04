@@ -65,6 +65,7 @@ const trayCases = [
   { raw: "{}", icon: "logo", window: "tightest" },
   { raw: '{"trayIcon":"codex","trayWindow":"session"}', icon: "codex", window: "session" },
   { raw: '{"trayIcon":"claude","trayWindow":"weekly"}', icon: "claude", window: "weekly" },
+  { raw: '{"trayIcon":"all","trayWindow":"tightest"}', icon: "all", window: "tightest" },
   { raw: '{"trayIcon":"opencode","trayWindow":"month"}', icon: "logo", window: "tightest" },
 ] as const;
 

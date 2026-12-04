@@ -1,8 +1,9 @@
 /// <reference types="node" />
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { readFileSync } from "node:fs";
 import { setLang } from "./i18n";
-import { parseNotes, releaseDay, skippedVersions, updateError } from "./releaseNotes";
+import { changelogVersions, parseNotes, releaseDay, skippedVersions, updateError } from "./releaseNotes";
 
 test("the release day is read from the updater's date or an ISO date", () => {
   assert.equal(releaseDay("2026-11-02 0:30:20.0 +00:00:00"), "2 novembre 2026");
@@ -54,4 +55,49 @@ test("the updates skipped between the installed version and the one offered", ()
 
 test("the hidden list of versions is not shown as a note", () => {
   assert.deepEqual(parseNotes(NOTES, "fr"), [{ title: "Fixes", items: ["A fix."] }]);
+});
+
+const CHANGELOG = [
+  "# Changelog",
+  "Intro text, never shown.",
+  "## 0.5.0",
+  "#### English",
+  "### New",
+  "- A switch",
+  "#### Français",
+  "### Nouveautés",
+  "- Un interrupteur",
+  "## 0.3.0",
+  "### Corrections",
+  "- Un correctif",
+  "## Unreleased",
+  "- Not a version",
+].join("\r\n");
+
+test("the version history lists each version newest first, in the chosen language", () => {
+  assert.deepEqual(changelogVersions(CHANGELOG, "en"), [
+    { version: "0.5.0", sections: [{ title: "New", items: ["A switch"] }] },
+  ]);
+  assert.deepEqual(changelogVersions(CHANGELOG, "fr"), [
+    { version: "0.5.0", sections: [{ title: "Nouveautés", items: ["Un interrupteur"] }] },
+    { version: "0.3.0", sections: [{ title: "Corrections", items: ["Un correctif"] }] },
+  ]);
+});
+
+test("the CHANGELOG built into the app gives every version its notes", () => {
+  const changelog = readFileSync(new URL("../CHANGELOG.md", import.meta.url), "utf8");
+  const listed = [...changelog.matchAll(/^## (\d+\.\d+\.\d+)\s*$/gm)].map((match) => match[1]);
+  const fr = changelogVersions(changelog, "fr");
+  const en = changelogVersions(changelog, "en");
+  assert.deepEqual(fr.map((entry) => entry.version), listed);
+  assert.equal(en[0].version, listed[0]);
+  // The newest entry is this version: the history marks it "Installed".
+  const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+  const tauri = JSON.parse(readFileSync(new URL("../src-tauri/tauri.conf.json", import.meta.url), "utf8"));
+  assert.equal(fr[0].version, pkg.version);
+  assert.equal(fr[0].version, tauri.version, "the running app's version, the one the history marks");
+  // English has every version from 0.4.0 on, the first one written in both languages.
+  assert.ok(listed.includes("0.4.0"));
+  assert.ok(en.length >= listed.indexOf("0.4.0") + 1);
+  for (const entry of [...fr, ...en]) assert.ok(entry.sections.every((section) => section.items.length > 0));
 });

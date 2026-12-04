@@ -6,13 +6,49 @@ app shows before installing an update (`scripts/prepare-release.ps1`). Only `###
 Improvements, Fixes, Removed) and an `#### Français` block (Nouveautés, Améliorations,
 Corrections, Retiré); the app shows the block of its language. Older sections are French only.
 
+## 0.9.1
+
+#### English
+
+### New
+- The notification area icon can show "All harnesses": the lowest remaining quota among Claude, Codex and the others, for the session or the week as chosen.
+- The Updates tab lists the version history, newest first, with the installed version marked.
+
+### Improvements
+- The About tab is clearer: what the app does, where it comes from, and whose marks the agent and distribution logos are.
+- The logos fill their space better, in the app, the notification area and the taskbar.
+- The installer has the Aquamarine radar icon and the uninstaller the Ruby one, so the two are easy to tell apart.
+- Moving from Agent Burn Windows also puts an AI Usage Radar shortcut on the desktop.
+
+### Fixes
+- Moving from Agent Burn Windows is sturdier: a second launch during the copy waits for it instead of starting empty, the web view caches are no longer copied, and the notice only says the old data may go when every file was copied.
+- Starting with Windows moves over even when two launches happen at once, is tried again at the next launch if it failed, and never turns back on after you turned it off.
+- The button that opens the old app's uninstaller rests a few seconds after a click, so it opens only once.
+
+#### Français
+
+### Nouveautés
+- L'icône de la zone de notification peut afficher « Tous les harness » : le quota restant le plus bas parmi Claude, Codex et les autres, pour la session ou la semaine selon votre choix.
+- L'onglet Mises à jour présente l'historique des versions, de la plus récente à la plus ancienne, avec la version installée signalée.
+
+### Améliorations
+- L'onglet À propos est plus clair : ce que fait l'application, d'où elle vient, et à qui appartiennent les logos des agents et des distributions.
+- Les logos occupent mieux leur place, dans l'application, la zone de notification et la barre des tâches.
+- L'installeur porte l'icône radar Aigue-marine et le désinstalleur l'icône Rubis, pour bien les distinguer.
+- Le passage depuis Agent Burn Windows ajoute aussi un raccourci AI Usage Radar sur le bureau.
+
+### Corrections
+- Le passage depuis Agent Burn Windows est plus sûr : un second lancement pendant la copie l'attend au lieu de démarrer à vide, les caches de l'affichage web ne sont plus copiés, et l'alerte n'indique que les anciennes données peuvent partir que si tous les fichiers ont été copiés.
+- Le lancement au démarrage de Windows passe à la nouvelle application même avec deux lancements simultanés, est réessayé au lancement suivant en cas d'échec, et ne se réactive jamais après que vous l'avez coupé.
+- Le bouton qui ouvre le désinstalleur de l'ancienne application se met en pause quelques secondes après un clic, pour ne l'ouvrir qu'une fois.
+
 ## 0.9.0
 
 #### English
 
 ### New
 - Agent Burn Windows is now called AI Usage Radar, with a new radar icon. This update installs it as a new app, next to the old one: on its first launch it copies your settings and history, and starts with Windows in place of the old app if that one did.
-- Until you uninstall the old app, both are installed: avoid running both, as each one reads the quotas online. A banner offers to uninstall it, with a button that opens its uninstaller. Your data is already copied, so you can tick "Delete the application data" there.
+- Until you uninstall the old app, both are installed: avoid running both, as each one reads the quotas online. A banner offers to uninstall it, with a button that opens its uninstaller. When the banner says your data was copied, you can tick "Delete the application data" there.
 - Six color themes, chosen from their logos in the settings, under Theme: Aquamarine (the default), Amber (the former look), Emerald, Amethyst, Ruby and Graphite. The logo in the app, the title bar, the taskbar button and the notification area icon follow the theme.
 - Updates are downloaded into a fixed folder, %TEMP%\ai-usage-radar\updates, emptied after the update: an antivirus exclusion can cover it.
 
@@ -27,7 +63,7 @@ Corrections, Retiré); the app shows the block of its language. Older sections a
 
 ### Nouveautés
 - Agent Burn Windows s'appelle maintenant AI Usage Radar, avec une nouvelle icône en forme de radar. Cette mise à jour l'installe comme une nouvelle application, à côté de l'ancienne : à son premier lancement, elle copie vos réglages et votre historique, et démarre avec Windows à la place de l'ancienne si celle-ci le faisait.
-- Tant que vous n'avez pas désinstallé l'ancienne application, les deux sont installées : évitez de faire tourner les deux, car chacune lit les quotas en ligne. Une alerte propose de la désinstaller, avec un bouton qui ouvre son désinstalleur. Vos données étant déjà copiées, vous pouvez y cocher « Supprimer les données de l'application ».
+- Tant que vous n'avez pas désinstallé l'ancienne application, les deux sont installées : évitez de faire tourner les deux, car chacune lit les quotas en ligne. Une alerte propose de la désinstaller, avec un bouton qui ouvre son désinstalleur. Quand l'alerte indique que vos données ont été copiées, vous pouvez y cocher « Supprimer les données de l'application ».
 - Six thèmes de couleurs, choisis par leur logo dans les réglages, sous Thème : Aigue-marine (par défaut), Ambre (l'ancien aspect), Émeraude, Améthyste, Rubis et Graphite. Le logo dans l'application, la barre de titre, le bouton de la barre des tâches et l'icône de la zone de notification suivent le thème.
 - Les mises à jour sont téléchargées dans un dossier fixe, %TEMP%\ai-usage-radar\updates, vidé après la mise à jour : une exclusion d'antivirus peut le couvrir.
 

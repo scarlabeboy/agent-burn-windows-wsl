@@ -16,6 +16,7 @@ import {
   projectedUse,
   remainingNow,
   trayPercent,
+  trayShownCard,
   trayTone,
   type QuotaCard,
   forecast,
@@ -144,6 +145,17 @@ test("the tray icon shows the chosen quota, or the tighter of the two", () => {
   assert.equal(trayPercent([card], "session", NOW), 20);
   assert.equal(trayPercent([card], "tightest", NOW), 20);
   assert.equal(trayPercent([trayCard(90, 10)], "tightest", NOW), 10);
+});
+
+test("the tray figure takes its age from the reading it comes from", () => {
+  const old = { ...trayCard(90), harness: "claude", observedAt: NOW - 3 * 3_600_000 };
+  const fresh = { ...trayCard(20), harness: "codex" };
+  assert.equal(trayPercent([fresh, old], "weekly", NOW), 10);
+  assert.equal(trayShownCard([fresh, old], "weekly", NOW), old, "a stale 10 % stays grey");
+  // Of two cards with as much left, the latest reading counts.
+  const older = { ...trayCard(20), observedAt: NOW - 3_600_000 };
+  assert.equal(trayShownCard([older, fresh], "weekly", NOW), fresh);
+  assert.equal(trayShownCard([], "weekly", NOW), undefined);
 });
 
 test("the tray icon shows the logo when nothing is read or all of it is left", () => {

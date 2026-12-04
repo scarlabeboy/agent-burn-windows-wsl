@@ -199,16 +199,33 @@ pub async fn get_autostart() -> Result<bool, String> {
 pub async fn set_autostart(enabled: bool) -> Result<(), String> {
     let _guard = startup_entry_lock();
     let result = if enabled { enable_autostart() } else { disable_autostart() };
+    if result.is_ok() {
+        // The user's choice wins over a move from the old app still pending.
+        crate::migration::only_old_entry_left(&crate::archive::data_directory());
+    }
     result.map_err(|error| error.to_string())
 }
 
-/// Turns starting with Windows on, as Agent Burn Windows did, on the launch that copied its data,
-/// and takes the old app out of the startup programs. Only once this entry is written, so the
-/// user keeps a start with Windows.
-pub fn carry_over_autostart() {
+/// Turns starting with Windows on, as Agent Burn Windows did, after its data was copied, and
+/// takes the old app out of the startup programs, only once this entry is written so the user
+/// keeps a start with Windows. Each step is noted as done in `data`; a failed one runs again
+/// next launch, and turning on is never repeated once done.
+pub fn carry_over_autostart(data: &std::path::Path, step: crate::migration::StartupMove) {
+    use crate::migration;
     let _guard = startup_entry_lock();
-    if enable_autostart().is_ok() {
-        let _ = crate::migration::remove_old_autostart();
+    // Moved already, or the user turned the old entry off since: nothing left to carry over.
+    if !migration::old_started_with_windows() {
+        migration::clear_autostart_pending(data);
+        return;
+    }
+    if step == migration::StartupMove::Full {
+        if enable_autostart().is_err() {
+            return;
+        }
+        migration::only_old_entry_left(data);
+    }
+    if migration::remove_old_autostart().is_ok() {
+        migration::clear_autostart_pending(data);
     }
 }
 
@@ -284,15 +301,13 @@ pub fn set_app_logo(app: AppHandle, palette: String) -> Result<(), String> {
     let Some(icon) = logo(&app) else {
         return Ok(());
     };
-    if let Some(window) = main_window(&app) {
-        window.set_icon(icon.clone()).map_err(|error| error.to_string())?;
-    }
-    if TRAY_LOGO.load(Ordering::SeqCst) {
-        if let Some(tray) = app.tray_by_id(TRAY_ID) {
-            tray.set_icon(Some(icon)).map_err(|error| error.to_string())?;
-        }
-    }
-    Ok(())
+    // Each one is tried, so a failed title bar does not leave the tray on the old logo.
+    let window = main_window(&app).map_or(Ok(()), |window| window.set_icon(icon.clone()));
+    let tray = match app.tray_by_id(TRAY_ID) {
+        Some(tray) if TRAY_LOGO.load(Ordering::SeqCst) => tray.set_icon(Some(icon)),
+        _ => Ok(()),
+    };
+    window.and(tray).map_err(|error| error.to_string())
 }
 
 /// The words of the tray menu, sent by the page in its language.

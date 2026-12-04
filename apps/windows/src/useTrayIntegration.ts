@@ -3,7 +3,16 @@ import { useEffect } from "react";
 import { quitApp, setTrayIcon, setTrayLabels, setTrayTooltip } from "./api";
 import { flush } from "./archive";
 import { t, type Lang } from "./i18n";
-import { formatAge, freshness, isMonthly, remainingNow, trayPercent, trayTone, type QuotaCard } from "./quota";
+import {
+  formatAge,
+  freshness,
+  isMonthly,
+  remainingNow,
+  trayPercent,
+  trayShownCard,
+  trayTone,
+  type QuotaCard,
+} from "./quota";
 import { TRAY_ICON_SIZE, drawTrayIcon, type TrayIconTone } from "./trayIcon";
 import type { Settings } from "./types";
 import { agentLabel } from "./views";
@@ -69,12 +78,14 @@ export function useTrayIntegration({
     // Without any quota the summary goes too, rather than keep percentages that no longer hold.
     void setTrayTooltip(tooltip ? `AI Usage Radar\n${tooltip}` : "AI Usage Radar").catch(() => undefined);
   }, [tooltip]);
-  // The remaining quota on the notification-area icon, when one is chosen: the logo otherwise,
-  // when nothing is read and when all of it is left. An old reading turns the figure grey.
-  const trayCards = trayIcon === "logo" ? [] : accountCards.filter((card) => card.harness === trayIcon);
+  // The remaining quota on the notification-area icon, when one is chosen ("all": the lowest of
+  // every harness read): the logo otherwise, when nothing is read and when all of it is left. An
+  // old reading turns the figure grey: the reading the figure comes from, not the latest one.
+  const trayCards =
+    trayIcon === "logo" ? [] : trayIcon === "all" ? accountCards : accountCards.filter((card) => card.harness === trayIcon);
   const trayValue = trayPercent(trayCards, trayWindow, nowMs);
-  const trayFresh =
-    trayCards.length > 0 && freshness(Math.max(...trayCards.map((card) => card.observedAt)), nowMs).fresh;
+  const shownCard = trayShownCard(trayCards, trayWindow, nowMs);
+  const trayFresh = shownCard !== undefined && freshness(shownCard.observedAt, nowMs).fresh;
   const trayKey = trayValue === null ? "logo" : `${trayValue}|${trayFresh ? trayTone(trayValue) : "stale"}`;
   useEffect(() => {
     const [value, tone] = trayKey.split("|");

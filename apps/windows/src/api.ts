@@ -147,7 +147,8 @@ export function readSettings(): Settings {
     const theme = stored.theme === "dark" || stored.theme === "light" ? stored.theme : "system";
     // Aquamarine for everyone until another theme is chosen, the users of the orange versions included.
     const palette: Palette = (PALETTES as readonly string[]).includes(stored.palette) ? stored.palette : "aquamarine";
-    const trayIcon = (QUOTA_HARNESSES as string[]).includes(stored.trayIcon) ? stored.trayIcon : "logo";
+    const trayIcon =
+      stored.trayIcon === "all" || (QUOTA_HARNESSES as string[]).includes(stored.trayIcon) ? stored.trayIcon : "logo";
     const trayWindow = ["session", "weekly"].includes(stored.trayWindow) ? stored.trayWindow : "tightest";
     // Checked line by line: a damaged value would break the settings page or the plan total.
     const multiAccount = readMultiAccount(stored.multiAccount);
