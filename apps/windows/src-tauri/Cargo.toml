@@ -1,6 +1,6 @@
 [package]
 name = "ai-usage-radar"
-version = "0.8.5"
+version = "0.9.0"
 edition = "2021"
 description = "AI Usage Radar: the usage and quotas of AI coding agents on Windows and WSL"
 

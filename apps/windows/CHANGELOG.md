@@ -6,6 +6,36 @@ app shows before installing an update (`scripts/prepare-release.ps1`). Only `###
 Improvements, Fixes, Removed) and an `#### Français` block (Nouveautés, Améliorations,
 Corrections, Retiré); the app shows the block of its language. Older sections are French only.
 
+## 0.9.0
+
+#### English
+
+### New
+- Agent Burn Windows is now called AI Usage Radar, with a new radar icon. This update installs it as a new app, next to the old one: on its first launch it copies your settings and history, and starts with Windows if the old app did.
+- While the old app is still installed, a banner offers to uninstall it, with a button that opens its uninstaller. Your data is already copied, so you can tick "Delete the application data" there.
+- Six color themes, chosen from their logos in the settings, under Theme: Aquamarine (the default), Amber (the former look), Emerald, Amethyst, Ruby and Graphite. The logo in the app, the title bar, the taskbar button and the notification area icon follow the theme.
+- Updates are downloaded into a fixed folder, %TEMP%\ai-usage-radar\updates, emptied after the update: an antivirus exclusion can cover it.
+
+### Improvements
+- The repository moved to github.com/scarlabeboy/ai-usage-radar; the old address leads there.
+
+### Fixes
+- "Start with Windows" is always set for your account only, even when the app runs as administrator.
+
+#### Français
+
+### Nouveautés
+- Agent Burn Windows s'appelle maintenant AI Usage Radar, avec une nouvelle icône en forme de radar. Cette mise à jour l'installe comme une nouvelle application, à côté de l'ancienne : à son premier lancement, elle copie vos réglages et votre historique, et démarre avec Windows si l'ancienne le faisait.
+- Tant que l'ancienne application est installée, une alerte propose de la désinstaller, avec un bouton qui ouvre son désinstalleur. Vos données étant déjà copiées, vous pouvez y cocher « Supprimer les données de l'application ».
+- Six thèmes de couleurs, choisis par leur logo dans les réglages, sous Thème : Aigue-marine (par défaut), Ambre (l'ancien aspect), Émeraude, Améthyste, Rubis et Graphite. Le logo dans l'application, la barre de titre, le bouton de la barre des tâches et l'icône de la zone de notification suivent le thème.
+- Les mises à jour sont téléchargées dans un dossier fixe, %TEMP%\ai-usage-radar\updates, vidé après la mise à jour : une exclusion d'antivirus peut le couvrir.
+
+### Améliorations
+- Le dépôt a déménagé vers github.com/scarlabeboy/ai-usage-radar ; l'ancienne adresse y mène.
+
+### Corrections
+- « Lancer au démarrage de Windows » s'applique toujours à votre compte seulement, même quand l'application tourne en administrateur.
+
 ## 0.8.5
 
 #### English

@@ -33,7 +33,7 @@ More screenshots are in the [app's README](apps/windows/README.md).
   `apps/macos/`, but not built or released here.
 
 Status: in development (0.x). The installer is on the
-[releases page](https://github.com/scarlabeboy/agent-burn-windows-wsl/releases), and the app
+[releases page](https://github.com/scarlabeboy/ai-usage-radar/releases), and the app
 updates itself from it.
 
 ## Requirements
@@ -137,7 +137,7 @@ and their sign-ins are left as they were.
 ## Feedback
 
 Bugs and ideas are welcome in the
-[issues](https://github.com/scarlabeboy/agent-burn-windows-wsl/issues/new/choose); see
+[issues](https://github.com/scarlabeboy/ai-usage-radar/issues/new/choose); see
 [CONTRIBUTING](.github/CONTRIBUTING.md). A security problem should be reported privately: see
 [SECURITY](.github/SECURITY.md).
 

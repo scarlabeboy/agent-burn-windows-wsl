@@ -10,7 +10,7 @@ const CHECK_EVERY_MS = 6 * 3600_000;
 /** A request that never answers fails after this, so a later check or install can run. */
 const CHECK_TIMEOUT_MS = 30_000;
 const DOWNLOAD_TIMEOUT_MS = 10 * 60_000;
-export const REPO_URL = "https://github.com/scarlabeboy/agent-burn-windows-wsl";
+export const REPO_URL = "https://github.com/scarlabeboy/ai-usage-radar";
 
 /** The notes of every version, to read back through them, skipped updates included. */
 /** How the move from Agent Burn Windows goes, in the README. */

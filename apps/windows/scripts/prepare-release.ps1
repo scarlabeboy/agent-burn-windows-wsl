@@ -9,7 +9,7 @@
 
 $ErrorActionPreference = "Stop"
 $root = Split-Path $PSScriptRoot -Parent
-$repo = "scarlabeboy/agent-burn-windows-wsl"
+$repo = "scarlabeboy/ai-usage-radar"
 $version = (Get-Content "$root/src-tauri/tauri.conf.json" -Raw | ConvertFrom-Json).version
 
 $Notes = (& "$PSScriptRoot/release-notes.ps1") -join "`n"

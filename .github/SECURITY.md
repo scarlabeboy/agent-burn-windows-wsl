@@ -6,7 +6,7 @@ stored, so a security problem in it matters. Thanks for reporting one privately.
 ## Reporting a vulnerability
 
 Please **do not open a public issue**. Use GitHub's private reporting instead:
-[Report a vulnerability](https://github.com/scarlabeboy/agent-burn-windows-wsl/security/advisories/new)
+[Report a vulnerability](https://github.com/scarlabeboy/ai-usage-radar/security/advisories/new)
 (also under the repository's **Security** tab).
 
 Describe what you found, how to reproduce it, and the app version. Never include real tokens

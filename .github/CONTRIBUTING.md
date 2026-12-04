@@ -5,7 +5,7 @@ the most useful.
 
 ## Reporting a bug
 
-Open a [bug report](https://github.com/scarlabeboy/agent-burn-windows-wsl/issues/new/choose)
+Open a [bug report](https://github.com/scarlabeboy/ai-usage-radar/issues/new/choose)
 and give:
 
 - the app version (bottom right of the window) and your Windows version;
