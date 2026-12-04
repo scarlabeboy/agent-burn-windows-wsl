@@ -6,6 +6,20 @@ app shows before installing an update (`scripts/prepare-release.ps1`). Only `###
 Improvements, Fixes, Removed) and an `#### Français` block (Nouveautés, Améliorations,
 Corrections, Retiré); the app shows the block of its language. Older sections are French only.
 
+## 0.8.5
+
+#### English
+
+### Improvements
+- The French and English texts were proofread: clearer wording, the same words for the same things everywhere, and American spelling in English.
+- The "Weekly limit per day" card is now called "Daily use of the weekly quota", for Claude and Codex.
+
+#### Français
+
+### Améliorations
+- Les textes français et anglais ont été relus : formulations plus claires, mêmes mots pour les mêmes choses partout (« forfait », « Actualiser »), durées écrites « 1 j 8 h ».
+- La carte « Limite hebdomadaire par jour » s'appelle maintenant « Utilisation quotidienne du quota hebdomadaire », pour Claude et Codex.
+
 ## 0.8.4
 
 #### English
