@@ -25,6 +25,17 @@
   --pill-stale-bg: rgba(154, 154, 162, 0.28);
   --pill-stale-text: #c4c4cb;
   --pricing-tone: #ff8a3d;
+  /* Section title icons and the two limit chart colours that follow the colour theme. */
+  --title-accent: #ff8a3d;
+  --chart-1: #ff8a3d;
+  --chart-4: #2ec4b6;
+  /* The overview badge, in both modes. */
+  --overview-from: #ff9a3d;
+  --overview-to: #e8457c;
+  /* The selected page: a darker shade of the accent, which marks the environment. */
+  --nav-selected: #b5470f;
+  /* Text on the accent colour. */
+  --on-accent: #fff;
   --error-border: rgba(255, 93, 108, 0.4);
   --banner-bg: rgba(255, 93, 108, 0.1);
   --banner-border: rgba(255, 93, 108, 0.35);
@@ -96,6 +107,115 @@
   --quota-behind-fill: rgba(214, 52, 71, 0.3);
 }
 
+/* Colour themes, named after gems. The values above are Amber, the original orange.
+   Aquamarine, the default, takes the teal and blue of the icon; each theme selects the page
+   with a darker shade of its accent. Light versions are darker for contrast. */
+:root[data-palette="aquamarine"] {
+  --accent: #1fb0c0;
+  --switch-on: #1a9aa8;
+  --pricing-tone: #3fc6d4;
+  --title-accent: #3fc6d4;
+  --chart-1: #22b8c8;
+  --chart-4: #ff8a3d;
+  --overview-from: #2ad0d8;
+  --overview-to: #2563eb;
+  --nav-selected: #2f6dde;
+  --on-accent: #fff;
+}
+:root[data-palette="aquamarine"][data-theme="light"] {
+  --accent: #0a7f8d;
+  --switch-on: #0a7f8d;
+  --pricing-tone: #0a8a99;
+  --title-accent: #0a8a99;
+  --chart-1: #0f9aaa;
+  --nav-selected: #2f6dde;
+  --on-accent: #fff;
+}
+:root[data-palette="emerald"] {
+  --accent: #10b981;
+  --switch-on: #0f9f70;
+  --pricing-tone: #34d399;
+  --title-accent: #34d399;
+  --chart-1: #2fcf98;
+  --chart-4: #ff8a3d;
+  --overview-from: #34d399;
+  --overview-to: #0f766e;
+  --nav-selected: #0f766e;
+  --on-accent: #fff;
+}
+:root[data-palette="emerald"][data-theme="light"] {
+  --accent: #047857;
+  --switch-on: #047857;
+  --pricing-tone: #047857;
+  --title-accent: #047857;
+  --chart-1: #0f9f70;
+  --nav-selected: #0f766e;
+  --on-accent: #fff;
+}
+:root[data-palette="amethyst"] {
+  --accent: #8b5cf6;
+  --switch-on: #7c4ee6;
+  --pricing-tone: #a78bfa;
+  --title-accent: #a78bfa;
+  --chart-1: #a78bfa;
+  --chart-4: #ff8a3d;
+  --overview-from: #b794f6;
+  --overview-to: #5b3fd1;
+  --nav-selected: #5b3fd1;
+  --on-accent: #fff;
+}
+:root[data-palette="amethyst"][data-theme="light"] {
+  --accent: #6d28d9;
+  --switch-on: #6d28d9;
+  --pricing-tone: #6d28d9;
+  --title-accent: #6d28d9;
+  --chart-1: #7c4ee6;
+  --nav-selected: #5b3fd1;
+  --on-accent: #fff;
+}
+:root[data-palette="ruby"] {
+  --accent: #d6285f;
+  --switch-on: #c0245a;
+  --pricing-tone: #f0708f;
+  --title-accent: #f0708f;
+  --chart-1: #f0708f;
+  --chart-4: #ff8a3d;
+  --overview-from: #f0708f;
+  --overview-to: #8f1239;
+  --nav-selected: #8f1239;
+  --on-accent: #fff;
+}
+:root[data-palette="ruby"][data-theme="light"] {
+  --accent: #be123c;
+  --switch-on: #be123c;
+  --pricing-tone: #be123c;
+  --title-accent: #be123c;
+  --chart-1: #d6285f;
+  --nav-selected: #9f1239;
+  --on-accent: #fff;
+}
+:root[data-palette="graphite"] {
+  --accent: #d4d4d8;
+  --switch-on: #a1a1aa;
+  --pricing-tone: #c4c4cc;
+  --title-accent: #c4c4cc;
+  --chart-1: #c4c4cc;
+  --chart-4: #ff8a3d;
+  --overview-from: #a1a1aa;
+  --overview-to: #3f3f46;
+  --nav-selected: #52525b;
+  --on-accent: #19191b;
+}
+:root[data-palette="graphite"][data-theme="light"] {
+  --accent: #3f3f46;
+  --switch-on: #3f3f46;
+  --pricing-tone: #3f3f46;
+  --title-accent: #3f3f46;
+  --chart-1: #52525b;
+  --nav-selected: #18181b;
+  --on-accent: #fff;
+}
+
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; margin: 0; }
 body { background: var(--bg); color: var(--text); font-size: 14px; }
@@ -128,6 +248,7 @@ button { cursor: pointer; }
   display: flex; align-items: center; gap: 8px; padding: 0 22px; font-size: 16px;
   border-bottom: 1px solid var(--line);
 }
+.brand-icon { flex: none; }
 .sidebar-nav {
   flex: 1; min-height: 0; overflow-y: auto; padding: 0 12px 14px;
   display: flex; flex-direction: column; gap: 2px;
@@ -143,13 +264,13 @@ button { cursor: pointer; }
   padding: 9px 10px; border: 0; border-radius: 10px; background: none; text-align: left;
 }
 .nav:hover { background: var(--panel); }
-.nav.on { background: #2f6dde; color: var(--nav-active-text); }
+.nav.on { background: var(--nav-selected); color: var(--nav-active-text); }
 .nav-icon { width: 22px; text-align: center; display: inline-flex; justify-content: center; }
-/* The environment uses the accent, the page the blue: both stay visible at once. */
+/* The environment uses the accent, the page a darker shade of it: both stay visible at once. */
 .nav.env { color: var(--muted); }
 .nav.env:hover { color: var(--text); }
 /* A distribution logo in its own colour would vanish on the accent: it turns white with the text. */
-.nav.env.on { background: var(--accent); color: #fff; --env-icon-brand: currentColor; }
+.nav.env.on { background: var(--accent); color: var(--on-accent); --env-icon-brand: currentColor; }
 /* A subscription: its spend like any harness, then its weekly quota under the name. */
 .nav.sub { flex-direction: column; align-items: stretch; gap: 4px; }
 .nav-line { display: flex; align-items: center; gap: 10px; }
@@ -210,7 +331,7 @@ button { cursor: pointer; }
 .btn { background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 14px; }
 .btn:hover:not(:disabled) { border-color: var(--muted); }
 .btn:disabled { opacity: 0.5; cursor: default; }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .link { background: none; border: 0; padding: 0; color: var(--accent); text-align: left; }
 .link:hover { text-decoration: underline; }
 
@@ -238,7 +359,7 @@ button { cursor: pointer; }
 .tabs button, .seg button {
   background: none; border: 0; padding: 6px 16px; border-radius: 7px; color: var(--muted);
 }
-.tabs button.on, .seg button.on { background: var(--accent); color: #fff; }
+.tabs button.on, .seg button.on { background: var(--accent); color: var(--on-accent); }
 .icon {
   width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel);
 }
@@ -266,7 +387,7 @@ main { flex: 1; overflow-y: auto; padding: 20px; container-type: inline-size; }
 /* A page of its own, in place of the open page. */
 .settings { display: flex; flex-direction: column; gap: 14px; max-width: 900px; margin: 0 auto; }
 .set-panel { display: flex; flex-direction: column; gap: 14px; }
-.icon.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.icon.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 
 /* Settings tabs: an icon above each name, centred; the open one is lifted and in the accent. */
 .set-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; padding-bottom: 4px; }
@@ -316,7 +437,7 @@ main { flex: 1; overflow-y: auto; padding: 20px; container-type: inline-size; }
 .switch.on { background: var(--switch-on); }
 .switch.on .knob { transform: translateX(16px); background: var(--knob-on); }
 .switch:disabled { opacity: 0.45; cursor: default; }
-/* Keyboard focus in the text colour, set off from the element: the default black ring vanished on the dark theme and on the orange and blue of selected items. */
+/* Keyboard focus in the text colour, set off from the element: the default black ring vanished on the dark theme and on the accent and blue of selected items. */
 :focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 .switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 

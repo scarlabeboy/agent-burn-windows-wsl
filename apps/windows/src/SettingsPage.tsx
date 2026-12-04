@@ -1,8 +1,8 @@
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { useState, type KeyboardEvent } from "react";
-import appLogo from "../src-tauri/icons/128x128@2x.png";
 import { DataFolderSettings } from "./DataFolderSettings";
 import { REFRESH_CHOICES } from "./api";
+import { appLogo } from "./appLogo";
 import { EnvIcon } from "./EnvIcons";
 import { HarnessSettings } from "./HarnessSettings";
 import type { groupHarnesses } from "./harnesses";
@@ -11,7 +11,7 @@ import { MultiAccountSettings } from "./MultiAccountSettings";
 import { SettingRow, SettingsCard, Switch } from "./SettingsUi";
 import { autoUpdateActive, autoUpdateHint, offlineHint, quotaHint, refreshHint, showsWslCard } from "./settingsHints";
 import { Glyph, type GlyphKind } from "./TitleIcons";
-import { QUOTA_HARNESSES, type QuotaHarness, type Settings, type TrayWindow, type UpdateSettings, type WslMode } from "./types";
+import { PALETTES, QUOTA_HARNESSES, type QuotaHarness, type Settings, type TrayWindow, type UpdateSettings, type WslMode } from "./types";
 import { checkHint, foundHint } from "./updateHints";
 import { REPO_URL, type useUpdater } from "./updater";
 import { agentLabel } from "./views";
@@ -148,6 +148,22 @@ export function SettingsPage({
                 <option value="system">{text.settings.themes.system}</option>
                 <option value="dark">{text.settings.themes.dark}</option>
                 <option value="light">{text.settings.themes.light}</option>
+              </select>
+            </SettingRow>
+            <SettingRow title={text.settings.palette} description={text.settings.paletteHint}>
+              <select
+                aria-label={text.settings.palette}
+                value={settings.palette}
+                onChange={(event) => {
+                  const palette = PALETTES.find((value) => value === event.target.value);
+                  if (palette) updateSettings({ ...settings, palette });
+                }}
+              >
+                {PALETTES.map((value) => (
+                  <option key={value} value={value}>
+                    {text.settings.palettes[value]}
+                  </option>
+                ))}
               </select>
             </SettingRow>
           </SettingsCard>
@@ -355,7 +371,7 @@ export function SettingsPage({
 
         {tab === "about" && (
           <section className="set-card about">
-            <img className="about-logo" src={appLogo} alt="" width={96} height={96} />
+            <img className="about-logo" src={appLogo(settings.palette, "large")} alt="" width={96} height={96} />
             <h3 className="about-name">Agent Burn Windows</h3>
             {appVersion && <p className="muted about-version">{text.settings.version(appVersion)}</p>}
             <p className="about-hint">{text.settings.aboutHint}</p>

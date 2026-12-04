@@ -78,9 +78,9 @@ export type GlyphKind = keyof typeof GLYPHS;
 
 /** Each page title's colour, shared by its pictogram and the tint behind it. */
 const TONES: Partial<Record<GlyphKind, string>> = {
-  spend: "#ff8a3d",
-  chart: "#ff8a3d",
-  flame: "#ff8a3d",
+  spend: "var(--title-accent)",
+  chart: "var(--title-accent)",
+  flame: "var(--title-accent)",
   tokens: "#4f7cff",
   breakdown: "#4f7cff",
   rate: "#2ed573",

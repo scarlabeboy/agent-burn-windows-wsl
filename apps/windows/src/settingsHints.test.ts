@@ -28,6 +28,7 @@ const base: Settings = {
   autoUpdate: true,
   harnessStates: {},
   theme: "system",
+  palette: "aquamarine",
   trayIcon: "logo",
   trayWindow: "tightest",
 };

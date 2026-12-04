@@ -30,6 +30,37 @@ for (const { name, raw, expected } of cases) {
   });
 }
 
+// Aquamarine for everyone, the users of the orange versions included, until another theme is chosen.
+const paletteCases = [
+  { raw: null, expected: "aquamarine" },
+  { raw: "{}", expected: "aquamarine" },
+  { raw: '{"palette":"amber"}', expected: "amber" },
+  { raw: '{"palette":"aquamarine"}', expected: "aquamarine" },
+  { raw: '{"palette":"emerald"}', expected: "emerald" },
+  { raw: '{"palette":"amethyst"}', expected: "amethyst" },
+  { raw: '{"palette":"ruby"}', expected: "ruby" },
+  { raw: '{"palette":"graphite"}', expected: "graphite" },
+  { raw: '{"palette":"radar"}', expected: "aquamarine" },
+  { raw: '{"palette":"violet"}', expected: "aquamarine" },
+  { raw: '{"palette":42}', expected: "aquamarine" },
+] as const;
+
+for (const { raw, expected } of paletteCases) {
+  test(`readSettings reads the colour theme from ${raw}`, (context) => {
+    const original = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+    context.after(() => {
+      if (original) Object.defineProperty(globalThis, "localStorage", original);
+      else Reflect.deleteProperty(globalThis, "localStorage");
+    });
+    Object.defineProperty(globalThis, "localStorage", {
+      configurable: true,
+      value: { getItem: (key: string) => key === "abf.settings" ? raw : null },
+    });
+
+    assert.equal(readSettings().palette, expected);
+  });
+}
+
 const trayCases = [
   { raw: "{}", icon: "logo", window: "tightest" },
   { raw: '{"trayIcon":"codex","trayWindow":"session"}', icon: "codex", window: "session" },

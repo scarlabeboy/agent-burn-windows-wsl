@@ -5,7 +5,8 @@ import type { QuotaCard } from "./quota";
 import { QuotaPills } from "./QuotaPills";
 import { signInText, worstSignIn, type SignInAlert } from "./signIn";
 import { Glyph } from "./TitleIcons";
-import type { AgentReport, Distro, TabId } from "./types";
+import { appLogo } from "./appLogo";
+import type { AgentReport, Distro, Palette, TabId } from "./types";
 import { BrandIcon, OverviewIcon, agentLabel } from "./views";
 
 export const OVERVIEW = "overview";
@@ -28,6 +29,7 @@ export function Sidebar({
   nowMs,
   otherAgents,
   signIns,
+  palette,
 }: {
   tabs: { id: TabId; label: string }[];
   tab: TabId;
@@ -47,12 +49,14 @@ export function Sidebar({
   otherAgents: AgentReport[];
   /** Claude Code and Codex sign-ins to renew, flagged beside their name; the page says where and how. */
   signIns: SignInAlert[];
+  /** The logo follows the colour theme. */
+  palette: Palette;
 }) {
   const text = t();
   return (
     <aside className="sidebar">
       <div className="brand-row">
-        <span className="flame">🔥</span>
+        <img className="brand-icon" src={appLogo(palette, "small")} alt="" width={24} height={24} />
         <strong>Agent Burn Windows</strong>
       </div>
 

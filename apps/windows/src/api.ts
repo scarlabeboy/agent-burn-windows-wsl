@@ -5,7 +5,7 @@ import type { LimitUsageDay } from "./limitUsage";
 import { readMultiAccount } from "./multiAccount";
 import { PERIODS, type Period } from "./periods";
 import { wslSettings } from "./settingsHints";
-import { QUOTA_HARNESSES, type Detected, type QuotaReading, type Settings, type TabId, type UsageReport } from "./types";
+import { PALETTES, QUOTA_HARNESSES, type Detected, type Palette, type QuotaReading, type Settings, type TabId, type UsageReport } from "./types";
 
 /** Starts the error of a read when agent-burn.exe is missing; the page words it in its language. */
 export const CLI_MISSING = "cli-missing";
@@ -91,6 +91,7 @@ const defaults: Settings = {
   autoUpdate: true,
   harnessStates: {},
   theme: "system",
+  palette: "aquamarine",
   trayIcon: "logo",
   trayWindow: "tightest",
 };
@@ -144,6 +145,8 @@ export function readSettings(): Settings {
     // An unknown language is dropped, so Windows' own language decides again.
     const language = isLang(stored.language) ? stored.language : undefined;
     const theme = stored.theme === "dark" || stored.theme === "light" ? stored.theme : "system";
+    // Aquamarine for everyone until another theme is chosen, the users of the orange versions included.
+    const palette: Palette = (PALETTES as readonly string[]).includes(stored.palette) ? stored.palette : "aquamarine";
     const trayIcon = (QUOTA_HARNESSES as string[]).includes(stored.trayIcon) ? stored.trayIcon : "logo";
     const trayWindow = ["session", "weekly"].includes(stored.trayWindow) ? stored.trayWindow : "tightest";
     // Checked line by line: a damaged value would break the settings page or the plan total.
@@ -163,6 +166,7 @@ export function readSettings(): Settings {
       harnessStates,
       language,
       theme,
+      palette,
       trayIcon,
       trayWindow,
       multiAccount,
@@ -250,6 +254,8 @@ export const setTrayTooltip = (text: string) => invoke<void>("set_tray_tooltip",
 /** A square RGBA picture for the notification-area icon; null puts the logo back. */
 export const setTrayIcon = (rgba: number[] | null, size: number) =>
   invoke<void>("set_tray_icon", { rgba, size });
+/** The title bar and tray logo follow the colour theme. */
+export const setAppLogo = (palette: Palette) => invoke<void>("set_app_logo", { palette });
 export const setTrayLabels = (labels: { open: string; refresh: string; quit: string }) =>
   invoke<void>("set_tray_labels", labels);
 /** Ends the process, once the archive is saved after `quit-requested`. */

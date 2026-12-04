@@ -1,6 +1,6 @@
 use std::{
     sync::{
-        atomic::{AtomicBool, Ordering},
+        atomic::{AtomicBool, AtomicUsize, Ordering},
         Mutex, MutexGuard,
     },
     time::Duration,
@@ -10,7 +10,7 @@ use tauri::{
     image::Image,
     menu::{Menu, MenuItem, PredefinedMenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
-    AppHandle, Emitter, Manager, WebviewWindow, WindowEvent,
+    include_image, AppHandle, Emitter, Manager, WebviewWindow, WindowEvent,
 };
 use tauri_plugin_autostart::ManagerExt;
 
@@ -22,6 +22,17 @@ pub const STARTUP_ENTRY: &str = "Agent Burn Windows";
 /// How long the page gets to save its data and confirm (`quit_app`) before the process ends anyway.
 const QUIT_GRACE: Duration = Duration::from_secs(5);
 static QUITTING: AtomicBool = AtomicBool::new(false);
+/// The logos of the colour themes that have their own. The others, Aquamarine first, show the
+/// exe's blue icon.
+const THEME_LOGOS: [(&str, Image<'static>); 3] = [
+    ("amber", include_image!("../src/assets/logo/amber-128.png")),
+    ("emerald", include_image!("../src/assets/logo/emerald-128.png")),
+    ("amethyst", include_image!("../src/assets/logo/amethyst-128.png")),
+];
+/// The current theme's place in `THEME_LOGOS`, or past its end for the blue icon.
+static THEME_LOGO: AtomicUsize = AtomicUsize::new(usize::MAX);
+/// Whether the tray shows the logo rather than a quota, so a theme change redraws it.
+static TRAY_LOGO: AtomicBool = AtomicBool::new(true);
 /// Windows truncates longer tooltips.
 const MAX_TOOLTIP_CHARS: usize = 120;
 
@@ -76,8 +87,8 @@ pub fn build_tray(app: &AppHandle) -> tauri::Result<()> {
                 show_main(tray.app_handle());
             }
         });
-    if let Some(icon) = app.default_window_icon() {
-        tray = tray.icon(icon.clone());
+    if let Some(icon) = logo(app) {
+        tray = tray.icon(icon);
     }
     tray.build(app)?;
     Ok(())
@@ -290,12 +301,42 @@ pub fn set_tray_icon(app: AppHandle, rgba: Option<Vec<u8>>, size: u32) -> Result
     // The page draws 32 pixels; anything past this bound is not a tray picture.
     const MAX_SIZE: u32 = 256;
     let expected = (size <= MAX_SIZE).then(|| size as usize * size as usize * 4);
+    let icon_is_logo = rgba.is_none();
     let icon = match rgba {
         Some(bytes) if Some(bytes.len()) == expected => Some(Image::new_owned(bytes, size, size)),
         Some(_) => return Err("The tray picture does not match its size.".into()),
-        None => app.default_window_icon().map(|icon| icon.clone().to_owned()),
+        None => logo(&app),
     };
+    TRAY_LOGO.store(icon_is_logo, Ordering::SeqCst);
     tray.set_icon(icon).map_err(|error| error.to_string())
+}
+
+/// The logo of the current colour theme, or the exe's blue icon.
+fn logo(app: &AppHandle) -> Option<Image<'static>> {
+    match THEME_LOGOS.get(THEME_LOGO.load(Ordering::SeqCst)) {
+        Some((_, icon)) => Some(icon.clone()),
+        None => app.default_window_icon().map(|icon| icon.clone().to_owned()),
+    }
+}
+
+/// The colour theme chosen in the page. The title bar and the tray logo follow it; the exe,
+/// Start menu and pinned taskbar icons keep the blue one Windows reads from the exe.
+#[tauri::command]
+pub fn set_app_logo(app: AppHandle, palette: String) -> Result<(), String> {
+    let index = THEME_LOGOS.iter().position(|(name, _)| *name == palette);
+    THEME_LOGO.store(index.unwrap_or(usize::MAX), Ordering::SeqCst);
+    let Some(icon) = logo(&app) else {
+        return Ok(());
+    };
+    if let Some(window) = main_window(&app) {
+        window.set_icon(icon.clone()).map_err(|error| error.to_string())?;
+    }
+    if TRAY_LOGO.load(Ordering::SeqCst) {
+        if let Some(tray) = app.tray_by_id(TRAY_ID) {
+            tray.set_icon(Some(icon)).map_err(|error| error.to_string())?;
+        }
+    }
+    Ok(())
 }
 
 /// The words of the tray menu, sent by the page in its language.

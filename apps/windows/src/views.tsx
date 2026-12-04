@@ -121,8 +121,8 @@ export function OverviewIcon({ size = 22 }: { size?: number }) {
     <svg className="brand" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
       <defs>
         <linearGradient id="overview-badge" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#ff9a3d" />
-          <stop offset="1" stopColor="#e8457c" />
+          <stop offset="0" style={{ stopColor: "var(--overview-from)" }} />
+          <stop offset="1" style={{ stopColor: "var(--overview-to)" }} />
         </linearGradient>
       </defs>
       <rect width="24" height="24" rx="6" fill="url(#overview-badge)" />

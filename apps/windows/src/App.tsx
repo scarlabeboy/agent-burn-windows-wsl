@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { readPeriod, readSeen, readTab, writePeriod, writeSeen, writeSettings, writeTab } from "./api";
+import { readPeriod, readSeen, readTab, setAppLogo, writePeriod, writeSeen, writeSettings, writeTab } from "./api";
 import { EmptyPeriod, LimitUsageSection, Pending, QuotaMissing, ReadingLimitSection, SignInNotices, noUsage } from "./AppNotices";
 import { totalBreakdown } from "./aggregate";
 import { archivedDays } from "./archive";
@@ -25,6 +25,7 @@ import { allSignInEnded, signInAlerts, signInEndedAt } from "./signIn";
 import { loadedAtOf, reportOf } from "./sourceState";
 import { StatusBar, useAppVersion } from "./StatusBar";
 import { pickClaudeAccount, pickSubscription, withAccountSpend } from "./subscription";
+import { showPalette } from "./theme";
 import { Tooltip } from "./Tooltip";
 import { QUOTA_HARNESSES, type ModelPricing, type QuotaHarness, type QuotaReading, type Settings, type SourceId, type TabId, type UpdateSettings, type UsageReport } from "./types";
 import { UpdateDialog } from "./UpdateDialog";
@@ -152,6 +153,10 @@ export default function App({ initialSettings, onThemeChange }: {
     const current = settingsRef.current;
     const next = typeof change === "function" ? change(current) : change;
     if (next.theme !== current.theme) onThemeChange(next.theme);
+    if (next.palette !== current.palette) {
+      showPalette(next.palette);
+      void setAppLogo(next.palette).catch(() => undefined);
+    }
     settingsRef.current = next;
     setSettings(next);
     writeSettings(next);
@@ -495,6 +500,7 @@ export default function App({ initialSettings, onThemeChange }: {
         nowMs={nowMs}
         otherAgents={otherAgents}
         signIns={signIns}
+        palette={settings.palette}
       />
 
       <div className="content">

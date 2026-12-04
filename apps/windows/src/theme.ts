@@ -3,6 +3,11 @@ import type { Settings } from "./types";
 
 export type ResolvedTheme = "dark" | "light";
 
+/** The page colours follow the colour theme; the title bar and tray logo follow through `setAppLogo`. */
+export const showPalette = (palette: Settings["palette"]) => {
+  document.documentElement.dataset.palette = palette;
+};
+
 export const resolveTheme = (preference: Settings["theme"], system: ResolvedTheme): ResolvedTheme =>
   preference === "system" ? system : preference;
 

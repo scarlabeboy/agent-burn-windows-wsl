@@ -207,6 +207,7 @@ fn main() {
             background::set_autostart,
             background::set_tray_tooltip,
             background::set_tray_icon,
+            background::set_app_logo,
             background::set_tray_labels,
             background::mark_update,
             background::quit_app

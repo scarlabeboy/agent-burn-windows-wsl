@@ -139,6 +139,10 @@ export type TabId = "windows" | "wsl" | "computer";
 
 export type WslMode = "auto" | "keep";
 
+/** The colour themes, named after gems; each has a light and a dark version. */
+export const PALETTES = ["aquamarine", "amber", "emerald", "amethyst", "ruby", "graphite"] as const;
+export type Palette = (typeof PALETTES)[number];
+
 /** Saves new settings, or a change applied to the settings of the moment. */
 export type UpdateSettings = (change: Settings | ((current: Settings) => Settings)) => void;
 
@@ -167,6 +171,8 @@ export interface Settings {
   language?: Lang;
   /** Follow Windows unless a light or dark appearance is explicitly chosen. */
   theme: "system" | "dark" | "light";
+  /** Colour theme: Aquamarine (blue and teal, the default), Amber (the original orange) and others. */
+  palette: Palette;
   /** The notification-area icon: the logo, or the remaining quota of this harness. */
   trayIcon: "logo" | QuotaHarness;
   /** Which quota of that harness the icon shows. */

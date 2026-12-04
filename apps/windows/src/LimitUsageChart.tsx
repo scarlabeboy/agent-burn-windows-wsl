@@ -6,7 +6,8 @@ import { TitleIcon } from "./TitleIcons";
 import { buildChart, otherLabel, totalUsed, type Grouping, type LimitUsageDay } from "./limitUsage";
 import type { LimitDay } from "./limitDays";
 
-const COLORS = ["#ff8a3d", "#4f7cff", "#c44dff", "#2ec4b6", "#f4d35e"];
+// The first and fourth follow the colour theme, so its own colour leads the chart.
+const COLORS = ["var(--chart-1)", "#4f7cff", "#c44dff", "var(--chart-4)", "#f4d35e"];
 const OTHER_COLOR = "#8d99ae";
 const colorOf = (name: string, index: number) => (name === otherLabel() ? OTHER_COLOR : COLORS[index % COLORS.length]);
 
