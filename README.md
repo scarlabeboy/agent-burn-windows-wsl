@@ -119,7 +119,9 @@ AI Usage Radar is the new name of Agent Burn Windows. The update installs it as 
 next to the old one, which you then uninstall with one click:
 
 - On its first launch, AI Usage Radar copies your settings and history from Agent Burn
-  Windows. If the old app started with Windows, the new one does too.
+  Windows. If the old app started with Windows, the new one does instead: only one of them
+  starts, as both would read your quotas online.
+- Until you uninstall Agent Burn Windows, both apps are installed. Avoid running both.
 - While Agent Burn Windows is still installed, AI Usage Radar shows a notice with an
   "Uninstall the old app" button. It opens the old app's own uninstaller.
 - Your data is already copied, so you can tick "Delete the application data" in that

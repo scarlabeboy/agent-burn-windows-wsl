@@ -202,10 +202,14 @@ pub async fn set_autostart(enabled: bool) -> Result<(), String> {
     result.map_err(|error| error.to_string())
 }
 
-/// Turns starting with Windows on, as Agent Burn Windows did, on the launch that copied its data.
+/// Turns starting with Windows on, as Agent Burn Windows did, on the launch that copied its data,
+/// and takes the old app out of the startup programs. Only once this entry is written, so the
+/// user keeps a start with Windows.
 pub fn carry_over_autostart() {
     let _guard = startup_entry_lock();
-    let _ = enable_autostart();
+    if enable_autostart().is_ok() {
+        let _ = crate::migration::remove_old_autostart();
+    }
 }
 
 /// Held while the startup entry changes, so two changes never interleave.

@@ -254,7 +254,7 @@ export const en: Strings = {
     codexSignInEnded: "Codex sign-in expired, run codex",
   },
   oldApp: {
-    body: "The old Agent Burn Windows app is still installed. AI Usage Radar replaces it: you can uninstall it.",
+    body: "The old Agent Burn Windows app is still installed. AI Usage Radar replaces it: you can uninstall it. Until then, avoid running both, as each one reads the quotas online.",
     dataCopied:
       "Your settings and history were copied here: in its uninstaller, you can tick “Delete the application data”.",
     uninstall: "Uninstall the old app",

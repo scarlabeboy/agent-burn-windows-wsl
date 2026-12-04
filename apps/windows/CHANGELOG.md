@@ -11,8 +11,8 @@ Corrections, Retiré); the app shows the block of its language. Older sections a
 #### English
 
 ### New
-- Agent Burn Windows is now called AI Usage Radar, with a new radar icon. This update installs it as a new app, next to the old one: on its first launch it copies your settings and history, and starts with Windows if the old app did.
-- While the old app is still installed, a banner offers to uninstall it, with a button that opens its uninstaller. Your data is already copied, so you can tick "Delete the application data" there.
+- Agent Burn Windows is now called AI Usage Radar, with a new radar icon. This update installs it as a new app, next to the old one: on its first launch it copies your settings and history, and starts with Windows in place of the old app if that one did.
+- Until you uninstall the old app, both are installed: avoid running both, as each one reads the quotas online. A banner offers to uninstall it, with a button that opens its uninstaller. Your data is already copied, so you can tick "Delete the application data" there.
 - Six color themes, chosen from their logos in the settings, under Theme: Aquamarine (the default), Amber (the former look), Emerald, Amethyst, Ruby and Graphite. The logo in the app, the title bar, the taskbar button and the notification area icon follow the theme.
 - Updates are downloaded into a fixed folder, %TEMP%\ai-usage-radar\updates, emptied after the update: an antivirus exclusion can cover it.
 
@@ -21,12 +21,13 @@ Corrections, Retiré); the app shows the block of its language. Older sections a
 
 ### Fixes
 - "Start with Windows" is always set for your account only, even when the app runs as administrator.
+- Usage is read on a Windows without the Visual C++ Redistributable too: the reading tool no longer stops on a missing VCRUNTIME140.dll.
 
 #### Français
 
 ### Nouveautés
-- Agent Burn Windows s'appelle maintenant AI Usage Radar, avec une nouvelle icône en forme de radar. Cette mise à jour l'installe comme une nouvelle application, à côté de l'ancienne : à son premier lancement, elle copie vos réglages et votre historique, et démarre avec Windows si l'ancienne le faisait.
-- Tant que l'ancienne application est installée, une alerte propose de la désinstaller, avec un bouton qui ouvre son désinstalleur. Vos données étant déjà copiées, vous pouvez y cocher « Supprimer les données de l'application ».
+- Agent Burn Windows s'appelle maintenant AI Usage Radar, avec une nouvelle icône en forme de radar. Cette mise à jour l'installe comme une nouvelle application, à côté de l'ancienne : à son premier lancement, elle copie vos réglages et votre historique, et démarre avec Windows à la place de l'ancienne si celle-ci le faisait.
+- Tant que vous n'avez pas désinstallé l'ancienne application, les deux sont installées : évitez de faire tourner les deux, car chacune lit les quotas en ligne. Une alerte propose de la désinstaller, avec un bouton qui ouvre son désinstalleur. Vos données étant déjà copiées, vous pouvez y cocher « Supprimer les données de l'application ».
 - Six thèmes de couleurs, choisis par leur logo dans les réglages, sous Thème : Aigue-marine (par défaut), Ambre (l'ancien aspect), Émeraude, Améthyste, Rubis et Graphite. Le logo dans l'application, la barre de titre, le bouton de la barre des tâches et l'icône de la zone de notification suivent le thème.
 - Les mises à jour sont téléchargées dans un dossier fixe, %TEMP%\ai-usage-radar\updates, vidé après la mise à jour : une exclusion d'antivirus peut le couvrir.
 
@@ -35,6 +36,7 @@ Corrections, Retiré); the app shows the block of its language. Older sections a
 
 ### Corrections
 - « Lancer au démarrage de Windows » s'applique toujours à votre compte seulement, même quand l'application tourne en administrateur.
+- L'utilisation est lue aussi sur un Windows sans le redistribuable Visual C++ : l'outil de lecture ne s'arrête plus sur un VCRUNTIME140.dll manquant.
 
 ## 0.8.5
 

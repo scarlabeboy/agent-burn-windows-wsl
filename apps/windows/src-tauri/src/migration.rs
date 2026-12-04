@@ -1,6 +1,7 @@
 //! The move from Agent Burn Windows, this app's earlier name. A new name means a new install
 //! folder, data folder and startup entry, so the old app stays installed next to this one. On
-//! the first launch its data is copied here and starting with Windows carries over; the page
+//! the first launch its data is copied here and starting with Windows carries over (the old
+//! entry is removed, so only this app starts); the page
 //! then offers to uninstall it, which the user confirms in its own uninstaller.
 
 use std::{
@@ -92,6 +93,13 @@ fn uninstaller_path(command: &str) -> Option<PathBuf> {
 /// off in the Task Manager.
 pub fn old_started_with_windows() -> bool {
     registry::starts_with_windows(OLD_PRODUCT)
+}
+
+/// Takes Agent Burn Windows out of the startup programs once this app starts in its place: both
+/// would start with Windows and read the quotas online twice.
+pub fn remove_old_autostart() -> io::Result<()> {
+    registry::delete(registry::RUN_KEY, OLD_PRODUCT)?;
+    registry::delete(registry::STARTUP_APPROVED_KEY, OLD_PRODUCT)
 }
 
 #[derive(Serialize)]

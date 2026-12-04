@@ -258,7 +258,7 @@ export const fr = {
     codexSignInEnded: "connexion Codex expirée, lancez codex",
   },
   oldApp: {
-    body: "L'ancienne application Agent Burn Windows est encore installée. AI Usage Radar la remplace : vous pouvez la désinstaller.",
+    body: "L'ancienne application Agent Burn Windows est encore installée. AI Usage Radar la remplace : vous pouvez la désinstaller. D'ici là, évitez de faire tourner les deux, car chacune lit les quotas en ligne.",
     dataCopied:
       "Vos réglages et votre historique ont été copiés ici : dans son désinstalleur, vous pouvez cocher « Supprimer les données de l'application ».",
     uninstall: "Désinstaller l'ancienne application",
