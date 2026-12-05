@@ -100,8 +100,9 @@ export function Sidebar({
   const toggleFold = () => {
     writeFolded(DEVICES_FOLD, !folded);
     setFolded(!folded);
+    // A device chosen in the list would be hidden: the other devices together are chosen instead.
+    if (!folded && choice.kind === "device") onSelect("others");
   };
-  const chosen = choice.kind === "device" ? choice.device : undefined;
   const flagged = devices
     .map((entry) => entry.flag)
     .filter(Boolean)
@@ -178,17 +179,17 @@ export function Sidebar({
                   {folded && flagged && <CopyFlag text={flagged} />}
                 </span>
               </button>
-              {/* The settings cards' chevron: down while the list is open, right while folded, in the
-                  accent while it hides the device chosen. */}
+              {/* The settings cards' chevron in a pill of the theme's accent: down while the list is
+                  open, right while folded. */}
               <button
-                className={`nav-fold${folded ? " folded" : ""}${choice.kind === "others" ? " on" : folded && chosen ? " hint" : ""}`}
+                className={`nav-fold${folded ? " folded" : ""}${choice.kind === "others" ? " on" : ""}`}
                 aria-expanded={!folded}
                 aria-label={folded ? text.app.showDevices : text.app.hideDevices}
                 title={folded ? text.app.showDevices : text.app.hideDevices}
                 onClick={toggleFold}
               >
                 <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true">
-                  <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                  <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </button>
             </div>

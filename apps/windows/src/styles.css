@@ -307,13 +307,14 @@ button { cursor: pointer; }
    its first line). */
 .nav-fold-row { position: relative; }
 .nav-fold {
-  position: absolute; left: 4px; top: 4px; width: 30px; height: 30px; padding: 0; border: 0;
-  border-radius: 8px; background: none; color: var(--muted);
+  position: absolute; left: 6px; top: 6px; width: 26px; height: 26px; padding: 0; border: 0;
+  border-radius: 7px; background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent);
   display: inline-flex; align-items: center; justify-content: center;
 }
-.nav-fold:hover { color: var(--text); background: color-mix(in srgb, var(--text) 10%, transparent); }
-.nav-fold.on { color: var(--on-accent); }
-.nav-fold.hint { color: var(--accent); }
+.nav-fold:hover { background: color-mix(in srgb, var(--accent) 32%, transparent); }
+/* On the line chosen, already in the accent: a dark pill with a white chevron. */
+.nav-fold.on { background: rgba(0, 0, 0, 0.22); color: var(--on-accent); }
+.nav-fold.on:hover { background: rgba(0, 0, 0, 0.34); }
 .nav-fold svg { transition: transform 0.15s ease; }
 .nav-fold.folded svg { transform: rotate(-90deg); }
 @media (prefers-reduced-motion: reduce) { .nav-fold svg { transition: none; } }
