@@ -218,6 +218,21 @@ export default function App({ initialSettings, onThemeChange }: {
   const staleNames = stoppedNames.filter((name) => reportOf(states[`wsl:${name}`]));
   const unreadNames = stoppedNames.filter((name) => !reportOf(states[`wsl:${name}`]));
   const pendingState = states[activeIds[0] ?? "windows"];
+  // Another device read without a single source of its own (an empty copy): nothing to wait for.
+  const readEmpty =
+    deviceOnly &&
+    activeIds.length === 0 &&
+    (choice.kind === "device"
+      ? deviceIds[choice.device.id] !== undefined
+      : devices.every((device) => deviceIds[device.id] !== undefined));
+  const emptyWhere =
+    choice.kind === "all"
+      ? text.app.emptyWhereAll
+      : choice.kind === "others"
+        ? text.app.emptyWhereOthers
+        : choice.kind === "device"
+          ? text.app.emptyWhereDevice(choice.device.name)
+          : text.app.emptyWhere[tab];
   const pendingLabel =
     choice.kind === "all"
       ? text.app.theDevices
@@ -671,6 +686,12 @@ export default function App({ initialSettings, onThemeChange }: {
             // A device never read: what went wrong rather than a read that never ends.
             deviceOnly && shownIssues.length > 0 ? (
               <DeviceNotices issues={shownIssues} />
+            ) : readEmpty ? (
+              <EmptyState
+                where={emptyWhere}
+                harnesses={SUPPORTED_HARNESSES.map(agentLabel)}
+                disabledCount={disabled.length}
+              />
             ) : stoppedNames.length > 0 && !pendingState ? (
               <div className="notice">{text.app.wslOffNoData(stoppedNames.join(", "))}</div>
             ) : (
@@ -686,15 +707,7 @@ export default function App({ initialSettings, onThemeChange }: {
               )}
               {page === OVERVIEW && hasNoData ? (
                 <EmptyState
-                  where={
-                    choice.kind === "all"
-                      ? text.app.emptyWhereAll
-                      : choice.kind === "others"
-                        ? text.app.emptyWhereOthers
-                        : choice.kind === "device"
-                        ? text.app.emptyWhereDevice(choice.device.name)
-                        : text.app.emptyWhere[tab]
-                  }
+                  where={emptyWhere}
                   harnesses={SUPPORTED_HARNESSES.map(agentLabel)}
                   disabledCount={disabled.length}
                 />

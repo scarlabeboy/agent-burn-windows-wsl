@@ -136,9 +136,14 @@ function ownSources<T>(deviceId: string, sources: Record<string, unknown>): Reco
 }
 
 const finite = (value: unknown) => typeof value === "number" && Number.isFinite(value);
+/** A day of the calendar written "2026-12-05": the charts compute weeks from it. */
+export const isDay = (value: unknown) =>
+  typeof value === "string" &&
+  /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+  !Number.isNaN(Date.parse(`${value}T00:00:00Z`)) &&
+  new Date(`${value}T00:00:00Z`).toISOString().slice(0, 10) === value;
 const validDays = (rows: unknown) =>
-  Array.isArray(rows) &&
-  rows.every((row) => isDict(row) && typeof row.date === "string" && finite(row.tokens) && finite(row.cost));
+  Array.isArray(rows) && rows.every((row) => isDict(row) && isDay(row.date) && finite(row.tokens) && finite(row.cost));
 const validModels = (rows: unknown) =>
   Array.isArray(rows) &&
   rows.every(
@@ -178,6 +183,8 @@ export function deviceData(deviceId: string, files: DeviceFiles): DeviceData {
   if (!isDict(daily) || daily.version !== 1 || !isDict(daily.sources)) throw new Error(UNKNOWN_FORMAT);
   const days = ownSources<DayStore>(deviceId, daily.sources);
   if (!validDaily({ version: 1, sources: days } as DailyStore)) throw new Error(UNKNOWN_FORMAT);
+  const dates = Object.values(days).flatMap((harnesses) => Object.values(harnesses).flatMap(Object.keys));
+  if (!dates.every(isDay)) throw new Error(UNKNOWN_FORMAT);
 
   let reports: Record<DeviceSourceId, CachedReport> = {};
   const cache: unknown = files.reportCache;

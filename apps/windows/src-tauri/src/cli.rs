@@ -393,6 +393,10 @@ pub fn run_device_summary(
     let (command, _snapshot) = within(None, deadline, move || {
         let (home, snapshot) = snapshot_files("hermes", "device", &source, &HERMES_FILES)
             .ok_or_else(|| crate::devices::UNREADABLE.to_string())?;
+        // The CLI splits `HERMES_HOME` on commas: a temp folder with one would send it elsewhere.
+        if home.to_string_lossy().contains(',') {
+            return Err(crate::devices::UNREADABLE.to_string());
+        }
         command.env("HERMES_HOME", home);
         Ok((command, snapshot))
     })?;

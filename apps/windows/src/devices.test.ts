@@ -9,6 +9,7 @@ import {
   deviceOf,
   deviceSource,
   folderTaken,
+  isDay,
   isLate,
   isOwnSource,
   nameProblem,
@@ -156,12 +157,25 @@ test("the report cache is optional, an unknown format is refused", () => {
   refused(withRows({ agents: [{ ...agent, daily: [{ date: 1, tokens: 1, cost: 1 }] }] }));
   refused(withRows({ agents: [{ ...agent, tokenBreakdown: { input: 1 } }] }));
   refused(withRows({ totals: { totalCost: 1 } }));
+  // A date that is no day of the calendar would break the weekly chart.
+  refused(withRows({ daily: [{ date: "bad", tokens: 1, cost: 1 }] }));
+  refused(withRows({ agents: [{ ...agent, daily: [{ date: "2026-02-30", tokens: 1, cost: 1 }] }] }));
+  refused({ dailyMetrics: { version: 1, sources: { windows: { claude: { "2026-13-01": { tokens: 1, cost: 1 } } } } }, reportCache: null, modifiedAt: 1 });
   // A damaged entry of a source that is not the other app's own does not matter.
   deviceData("abcd1234", {
     dailyMetrics: { version: 1, sources: { "device:zz99zz99": "damaged" } },
     reportCache: null,
     modifiedAt: 1,
   });
+});
+
+test("a day is a day of the calendar", () => {
+  assert.ok(isDay("2026-12-05"));
+  assert.ok(isDay("2028-02-29"));
+  assert.ok(!isDay("2026-02-29"));
+  assert.ok(!isDay("2026-12-5"));
+  assert.ok(!isDay("bad"));
+  assert.ok(!isDay(20261205));
 });
 
 test("a copy older than two days is late", () => {

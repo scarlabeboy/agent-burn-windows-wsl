@@ -351,6 +351,8 @@ button { cursor: pointer; }
   padding: 4px 6px 2px;
 }
 .nav-frame.current .nav-frame-title { color: var(--title-accent); }
+/* On a light ground the accent of the titles is too pale for small text: its darker shade. */
+:root[data-theme="light"] .nav-frame.current .nav-frame-title { color: var(--nav-selected); }
 .nav-label { flex: 1; white-space: nowrap; }
 .nav-value { color: var(--muted); font-variant-numeric: tabular-nums; }
 .nav.on .nav-value { color: #fff; }
