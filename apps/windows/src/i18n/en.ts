@@ -95,6 +95,50 @@ export const en: Strings = {
     foldersInvalid: (agent: string, mark: string) => `That folder holds no ${agent} data (no ${mark} folder inside): it was not added.`,
     foldersNote:
       "Only usage and costs are read from these folders. Quotas and the plan stay those of the usual sign-in, so another account's quota is never mixed in. WSL distributions keep their own folders. Removing a folder does not remove the days already kept in the history.",
+    devicesCard: "Other devices",
+    devicesThisName: "Name of this computer",
+    devicesThisNameHint: "Shown in the menu. Left empty, it keeps the default name.",
+    devicesList: "Devices",
+    devicesListHint: "Other computers whose usage you copy into a folder, with the tool of your choice.",
+    devicesAdd: "Add a device…",
+    devicesEdit: (name: string) => `Edit ${name}`,
+    devicesRemove: (name: string) => `Remove ${name}`,
+    devicesKind: "Type",
+    devicesKinds: { windows: "Windows (AI Usage Radar)", hermes: "Hermes (server or VM)" },
+    devicesKindShort: { windows: "Windows", hermes: "Hermes" },
+    devicesName: "Name",
+    devicesNamePlaceholder: { windows: "Office PC", hermes: "Hermes VM" },
+    devicesFolder: "Folder",
+    devicesFolderTitle: "Folder of this device's copies",
+    devicesBrowse: "Browse…",
+    devicesHelp: {
+      windows:
+        "Copy daily-metrics.json and report-cache.json into it; on the other PC they are in %LOCALAPPDATA%\\dev.scarlabeboy.aiusageradar\\archive.",
+      hermes:
+        "Put in it a copy of state.db made on the server with sqlite3 ~/.hermes/state.db \".backup state.db\", not a copy of the file in use.",
+    },
+    devicesCancel: "Cancel",
+    devicesConfirm: "Add",
+    devicesSave: "Save",
+    devicesNameEmpty: "Give this device a name.",
+    devicesNameLong: (max: number) => `This name is longer than ${max} characters.`,
+    devicesNameTaken: "This name is already used in the menu.",
+    devicesFolderMissing: "Choose the folder of its copies.",
+    devicesFolderTaken: "This folder is already another device's.",
+    devicesRefused: (code: string, kind: "windows" | "hermes") =>
+      code.includes("device-own-data")
+        ? "This is this app's data folder: its days would count twice."
+        : code.includes("device-not-found")
+          ? kind === "windows"
+            ? "This folder holds no daily-metrics.json: make a first copy before adding the device."
+            : "This folder holds no state.db: make a first copy before adding the device."
+          : code.includes("device-comma")
+            ? "This folder's path has a comma, which the reading does not allow."
+            : code.includes("device-not-absolute")
+              ? "Choose a folder with its full path."
+              : "This folder could not be checked.",
+    devicesNote:
+      "Only the usage and costs of these devices are read, never their quotas. The copies are read again at each refresh, in offline mode too; the date of the latest shows on the device.",
     language: "Language",
     languageHint: "Language of the interface, amounts, dates and update notes.",
     theme: "Theme",

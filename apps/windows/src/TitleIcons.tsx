@@ -28,6 +28,13 @@ const GLYPHS = {
       <path d="M12 16v3.5M8 20h8" />
     </>
   ),
+  server: (
+    <>
+      <rect x="3" y="3" width="18" height="8" rx="1.6" />
+      <rect x="3" y="13" width="18" height="8" rx="1.6" />
+      <path d="M7 7h.01M7 17h.01" />
+    </>
+  ),
   subscription: (
     <>
       <rect x="2" y="5" width="20" height="14" rx="2" />

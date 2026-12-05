@@ -1,6 +1,7 @@
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { useState, type KeyboardEvent } from "react";
 import { DataFolderSettings } from "./DataFolderSettings";
+import { DeviceSettings } from "./DeviceSettings";
 import { REFRESH_CHOICES } from "./api";
 import { appLogo } from "./appLogo";
 import { EnvIcon } from "./EnvIcons";
@@ -270,6 +271,10 @@ export function SettingsPage({
 
             <SettingsCard id="folders" title={text.settings.foldersCard} icon={<Glyph kind="data" size={16} />}>
               <DataFolderSettings settings={settings} updateSettings={updateSettings} />
+            </SettingsCard>
+
+            <SettingsCard id="devices" title={text.settings.devicesCard} icon={<Glyph kind="monitor" size={16} />}>
+              <DeviceSettings settings={settings} updateSettings={updateSettings} />
             </SettingsCard>
           </>
         )}

@@ -97,6 +97,50 @@ export const fr = {
     foldersInvalid: (agent: string, mark: string) => `Ce dossier ne contient pas de données ${agent} (pas de dossier ${mark}) : il n'a pas été ajouté.`,
     foldersNote:
       "Seuls l'usage et les coûts sont lus dans ces dossiers. Les quotas et le forfait restent ceux de la connexion habituelle, pour ne jamais mélanger le quota d'un autre compte. Les distributions WSL gardent leurs propres dossiers. Retirer un dossier ne retire pas les jours déjà gardés dans l'historique.",
+    devicesCard: "Autres appareils",
+    devicesThisName: "Nom de cet ordinateur",
+    devicesThisNameHint: "Affiché dans le menu. Laissé vide, il garde le nom par défaut.",
+    devicesList: "Appareils",
+    devicesListHint: "D'autres ordinateurs dont vous copiez l'usage dans un dossier, avec l'outil de votre choix.",
+    devicesAdd: "Ajouter un appareil…",
+    devicesEdit: (name: string) => `Modifier ${name}`,
+    devicesRemove: (name: string) => `Retirer ${name}`,
+    devicesKind: "Type",
+    devicesKinds: { windows: "Windows (AI Usage Radar)", hermes: "Hermes (serveur ou VM)" },
+    devicesKindShort: { windows: "Windows", hermes: "Hermes" },
+    devicesName: "Nom",
+    devicesNamePlaceholder: { windows: "PC bureau", hermes: "VM Hermes" },
+    devicesFolder: "Dossier",
+    devicesFolderTitle: "Dossier des copies de cet appareil",
+    devicesBrowse: "Parcourir…",
+    devicesHelp: {
+      windows:
+        "Copiez-y daily-metrics.json et report-cache.json, qui sont sur l'autre PC dans %LOCALAPPDATA%\\dev.scarlabeboy.aiusageradar\\archive.",
+      hermes:
+        "Déposez-y une copie de state.db faite sur le serveur par sqlite3 ~/.hermes/state.db \".backup state.db\", pas une copie du fichier en cours d'usage.",
+    },
+    devicesCancel: "Annuler",
+    devicesConfirm: "Ajouter",
+    devicesSave: "Enregistrer",
+    devicesNameEmpty: "Donnez un nom à cet appareil.",
+    devicesNameLong: (max: number) => `Ce nom dépasse ${max} caractères.`,
+    devicesNameTaken: "Ce nom est déjà pris dans le menu.",
+    devicesFolderMissing: "Choisissez le dossier de ses copies.",
+    devicesFolderTaken: "Ce dossier est déjà celui d'un autre appareil.",
+    devicesRefused: (code: string, kind: "windows" | "hermes"): string =>
+      code.includes("device-own-data")
+        ? "C'est le dossier de données de cette application : ses jours compteraient deux fois."
+        : code.includes("device-not-found")
+          ? kind === "windows"
+            ? "Ce dossier ne contient pas daily-metrics.json : faites une première copie avant d'ajouter l'appareil."
+            : "Ce dossier ne contient pas state.db : faites une première copie avant d'ajouter l'appareil."
+          : code.includes("device-comma")
+            ? "Le chemin de ce dossier contient une virgule, que la lecture ne permet pas."
+            : code.includes("device-not-absolute")
+              ? "Choisissez un dossier avec son chemin complet."
+              : "Ce dossier n'a pas pu être vérifié.",
+    devicesNote:
+      "Seuls l'usage et les coûts de ces appareils sont lus, jamais leurs quotas. Les copies sont relues à chaque actualisation, aussi en mode hors ligne ; la date de la dernière s'affiche sur l'appareil.",
     language: "Langue",
     languageHint: "Langue de l'interface, des montants, des dates et des notes de mise à jour.",
     theme: "Thème",
