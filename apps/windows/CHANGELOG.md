@@ -6,6 +6,26 @@ app shows before installing an update (`scripts/prepare-release.ps1`). Only `###
 Improvements, Fixes, Removed) and an `#### Français` block (Nouveautés, Améliorations,
 Corrections, Retiré); the app shows the block of its language. Older sections are French only.
 
+## 0.10.0
+
+#### English
+
+### New
+- Other devices: the app can show the usage and cost of your other computers next to this one's, from copies of their files that you put in a folder (Settings › Other devices, up to 10). It never connects to them.
+- Another Windows PC running AI Usage Radar: copy its daily-metrics.json and report-cache.json, found on that PC in %LOCALAPPDATA%\dev.scarlabeboy.aiusageradar\archive. Its Windows and WSL figures are shown, and two PCs that read each other are not counted twice.
+- A Hermes server: put in the folder a copy of its database made on the server with sqlite3 ~/.hermes/state.db ".backup state.db". The app reads a copy of it in its temp folder, so the file you put there is never written to. Its days are kept in the history, like this computer's.
+- The side bar then shows All devices, which adds everything up; Other devices, which adds up the other ones and whose arrow shows or hides each of them; and this computer, in a frame of its own, with its Windows and WSL pair. The frame of what is chosen is outlined in the theme's colour. Another device shows usage and cost only, without quotas.
+- A device's page gives the date of its copy. An orange clock and a notice say when the copy is more than 2 days old or could not be read; the figures shown are then those of the last read that worked. A copy that is damaged or of an unknown format is refused rather than shown.
+
+#### Français
+
+### Nouveautés
+- Autres appareils : l'application peut afficher l'usage et le coût de vos autres ordinateurs à côté de ceux de ce PC, à partir de copies de leurs fichiers que vous déposez dans un dossier (Réglages › Autres appareils, 10 au plus). Elle ne s'y connecte jamais.
+- Un autre PC Windows avec AI Usage Radar : copiez ses fichiers daily-metrics.json et report-cache.json, qui sont sur ce PC dans %LOCALAPPDATA%\dev.scarlabeboy.aiusageradar\archive. Ses chiffres Windows et WSL s'affichent, et deux PC qui se lisent l'un l'autre ne sont pas comptés deux fois.
+- Un serveur Hermes : déposez dans le dossier une copie de sa base faite sur le serveur par sqlite3 ~/.hermes/state.db ".backup state.db". L'application en lit une copie dans son dossier temporaire : le fichier déposé n'est jamais modifié. Ses journées sont gardées dans l'historique, comme celles de ce PC.
+- La barre latérale présente alors Tous les appareils, qui additionne tout ; Autres appareils, qui additionne les autres et dont la flèche affiche ou masque chacun d'eux ; et ce PC, dans un cadre à part, avec sa paire Windows et WSL. Le cadre de ce qui est choisi est entouré de la couleur du thème. Un autre appareil n'affiche que l'usage et le coût, sans quotas.
+- La page d'un appareil donne la date de sa copie. Une horloge orange et un bandeau signalent une copie de plus de 2 jours ou illisible ; les chiffres affichés sont alors ceux de la dernière lecture réussie. Une copie abîmée ou d'un format inconnu est refusée plutôt qu'affichée.
+
 ## 0.9.2
 
 #### English
