@@ -110,7 +110,8 @@ export default function App({ initialSettings, onThemeChange }: {
   const devices = settings.devices ?? [];
   const thisName = settings.thisDeviceName ?? text.app.computer;
   const choice = choiceOf(storedSelection, devices, hasWsl);
-  const deviceOnly = choice.kind === "device";
+  // Without this computer: none of its quotas, subscriptions or sign-ins.
+  const deviceOnly = choice.kind === "device" || choice.kind === "others";
   // This computer's environment: Windows alone when WSL is off or absent; otherwise the last one
   // chosen, Computer on first run. Every device counts all of this computer.
   const tab: TabId = choice.kind === "this" ? choice.tab : hasWsl ? "computer" : "windows";
@@ -220,7 +221,9 @@ export default function App({ initialSettings, onThemeChange }: {
   const pendingLabel =
     choice.kind === "all"
       ? text.app.theDevices
-      : choice.kind === "device"
+      : choice.kind === "others"
+        ? text.app.theOtherDevices
+        : choice.kind === "device"
         ? label(activeIds[0] ?? `device:${choice.device.id}`)
         : tab === "computer"
           ? text.app.theComputer
@@ -526,7 +529,10 @@ export default function App({ initialSettings, onThemeChange }: {
     };
   });
   const shownIssues = devices
-    .filter((device) => choice.kind === "all" || (choice.kind === "device" && choice.device.id === device.id))
+    .filter(
+      (device) =>
+        choice.kind === "all" || choice.kind === "others" || (choice.kind === "device" && choice.device.id === device.id),
+    )
     .flatMap((device) => {
       const issue = issueOf(device.id);
       return issue ? [{ name: device.name, issue }] : [];
@@ -554,7 +560,9 @@ export default function App({ initialSettings, onThemeChange }: {
       <p className="muted page-sub">
         {choice.kind === "all"
           ? text.app.subAll
-          : choice.kind === "device"
+          : choice.kind === "others"
+            ? text.app.subOthers
+            : choice.kind === "device"
             ? `${choice.device.name}${choice.part === "windows" ? " · Windows" : choice.part === "wsl" ? " · WSL" : ""}`
             : tab === "computer"
               ? text.app.subComputer
@@ -659,7 +667,7 @@ export default function App({ initialSettings, onThemeChange }: {
             />
           ) : !report ? (
             // A device never read: what went wrong rather than a read that never ends.
-            choice.kind === "device" && shownIssues.length > 0 ? (
+            deviceOnly && shownIssues.length > 0 ? (
               <DeviceNotices issues={shownIssues} />
             ) : stoppedNames.length > 0 && !pendingState ? (
               <div className="notice">{text.app.wslOffNoData(stoppedNames.join(", "))}</div>
@@ -679,7 +687,9 @@ export default function App({ initialSettings, onThemeChange }: {
                   where={
                     choice.kind === "all"
                       ? text.app.emptyWhereAll
-                      : choice.kind === "device"
+                      : choice.kind === "others"
+                        ? text.app.emptyWhereOthers
+                        : choice.kind === "device"
                         ? text.app.emptyWhereDevice(choice.device.name)
                         : text.app.emptyWhere[tab]
                   }
@@ -691,7 +701,10 @@ export default function App({ initialSettings, onThemeChange }: {
               ) : page === OVERVIEW ? (
                 <>
                   <Stats report={report} label={text.app.allHarnesses} period={periodLabel(effectivePeriod)} />
-                  {activeIds.length > 1 && <EnvironmentSplit parts={localParts} />}
+                  {activeIds.length > 1 && <EnvironmentSplit
+                      parts={localParts}
+                      byDevice={new Set(activeIds.map((id) => deviceOf(id) ?? "")).size > 1}
+                    />}
                   <div className="grid">
                     <SpendChart
                       key={effectivePeriod}

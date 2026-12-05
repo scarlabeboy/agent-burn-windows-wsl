@@ -136,9 +136,10 @@ refresh and with ⟳. Making those copies is up to you, with the tool of your ch
   copy of it with the CLI and keeps its days in its history, like this computer's, so they stay
   when the copy is replaced.
 
-The side bar then has **All devices**, which adds everything up, each other device, and this
-computer with its Windows and WSL pair. A device shows usage and cost only: no quota,
-subscription or sign-in (All devices keeps this computer's quotas). Another PC's files only
+The side bar then has **All devices**, which adds everything up, **Other devices**, which adds
+up the others (its arrow shows or hides each of them), and this computer with its Windows and
+WSL pair. Another device shows usage and cost only: no quota, subscription or sign-in (All
+devices keeps this computer's quotas). Another PC's files only
 hold its last full report and its daily totals, so a chosen period shows its totals without
 the per-model detail; a Hermes copy is scanned for each period.
 

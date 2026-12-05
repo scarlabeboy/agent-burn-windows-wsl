@@ -253,6 +253,9 @@ button { cursor: pointer; }
   flex: 1; min-height: 0; overflow-y: auto; padding: 0 12px 14px;
   display: flex; flex-direction: column; gap: 2px;
 }
+/* A thin scrollbar, as in the harness card: a low window must not cut the labels. */
+.sidebar-nav::-webkit-scrollbar { width: 6px; }
+.sidebar-nav::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--muted) 45%, transparent); border-radius: 3px; }
 .sidebar-nav > .nav-group:first-child { margin-top: 0; border-top: 0; }
 /* Each group opens with a rule and a small title, as in the settings. */
 .nav-group {
@@ -295,17 +298,29 @@ button { cursor: pointer; }
 .nav.env.device .nav-value { margin-left: auto; }
 .nav.env.device .nav-line { gap: 8px; }
 .nav.env.device.sub { gap: 2px; }
-/* Under "Other devices": how many there are, or, folded, the one chosen inside. */
+/* Under "Other devices": how many there are. */
 .nav-fold-note { padding-left: 26px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nav.on .nav-fold-note { color: inherit; }
 /* Beside a device's name, outside it: a long name is cut, never its clock. */
 .nav.env.device > .nav-flag { margin-left: -4px; }
-.nav-chevron { color: var(--muted); font-size: 12px; }
-.nav.on .nav-chevron { color: inherit; }
+/* The chevron of "Other devices", over the empty place of the line's icon (10 px in, centred on
+   its first line). */
+.nav-fold-row { position: relative; }
+.nav-fold {
+  position: absolute; left: 4px; top: 4px; width: 30px; height: 30px; padding: 0; border: 0;
+  border-radius: 8px; background: none; color: var(--muted);
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.nav-fold:hover { color: var(--text); background: color-mix(in srgb, var(--text) 10%, transparent); }
+.nav-fold.on { color: var(--on-accent); }
+.nav-fold.hint { color: var(--accent); }
+.nav-fold svg { transition: transform 0.15s ease; }
+.nav-fold.folded svg { transform: rotate(-90deg); }
+@media (prefers-reduced-motion: reduce) { .nav-fold svg { transition: none; } }
 /* The other devices sit under their group's line. */
 .nav.nav-sub, .nav-row.nav-sub { padding-left: 22px; }
 .nav-row.nav-sub .nav { padding-left: 10px; }
-/* This computer: a discreet frame titled "Current environment" (only the selection is coloured). */
+/* This computer: a discreet frame titled "Current device" (only the selection is coloured). */
 .nav-frame {
   margin-top: 8px; padding: 6px; border: 1px solid var(--line); border-radius: 12px;
   display: flex; flex-direction: column; gap: 2px;

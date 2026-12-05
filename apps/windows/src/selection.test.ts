@@ -14,6 +14,7 @@ const deviceIds = {
 test("a stored selection is kept only when this version knows it", () => {
   assert.equal(readSelection("computer"), "computer");
   assert.equal(readSelection("all"), "all");
+  assert.equal(readSelection("others"), "others");
   assert.equal(readSelection("device:office01"), "device:office01");
   assert.equal(readSelection("device:office01:wsl"), "device:office01:wsl");
   assert.equal(readSelection("device:office01:mac"), null);
@@ -25,6 +26,8 @@ test("a removed device or 'all' without devices falls back to this computer", ()
   assert.deepEqual(choiceOf("device:gone0000", [office], true), { kind: "this", tab: "computer" });
   assert.deepEqual(choiceOf("all", [], true), { kind: "this", tab: "computer" });
   assert.deepEqual(choiceOf("all", [office], true), { kind: "all" });
+  assert.deepEqual(choiceOf("others", [], true), { kind: "this", tab: "computer" });
+  assert.deepEqual(choiceOf("others", [office], true), { kind: "others" });
   assert.deepEqual(choiceOf(null, [office], true), { kind: "this", tab: "computer" });
   // Without WSL, this computer is Windows alone.
   assert.deepEqual(choiceOf("wsl", [], false), { kind: "this", tab: "windows" });
@@ -45,6 +48,8 @@ test("each choice shows its own sources", () => {
     ...deviceIds.office01,
     ...deviceIds.hermes01,
   ]);
+  // The other devices together: every device but this computer.
+  assert.deepEqual(idsOf({ kind: "others" }, thisIds, "Ubuntu", deviceIds), [...deviceIds.office01, ...deviceIds.hermes01]);
   assert.deepEqual(idsOf({ kind: "device", device: office }, thisIds, "Ubuntu", deviceIds), deviceIds.office01);
   assert.deepEqual(idsOf({ kind: "device", device: office, part: "windows" }, thisIds, "Ubuntu", deviceIds), [
     "device:office01:windows",

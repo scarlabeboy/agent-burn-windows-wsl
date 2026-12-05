@@ -514,14 +514,21 @@ export function TokenBreakdownCard({
   );
 }
 
-export function EnvironmentSplit({ parts }: { parts: { label: string; report: UsageReport }[] }) {
+/** Each source of the page, added up: by device when several devices are (All devices). */
+export function EnvironmentSplit({
+  parts,
+  byDevice = false,
+}: {
+  parts: { label: string; report: UsageReport }[];
+  byDevice?: boolean;
+}) {
   const total = parts.reduce((sum, part) => sum + part.report.totals.totalTokens, 0) || 1;
   return (
     <section className="card">
       <header className="card-head">
         <h2>
           <TitleIcon kind="monitor" />
-          {t().views.byEnvironment}
+          {byDevice ? t().views.byDevice : t().views.byEnvironment}
         </h2>
         <span className="muted">{t().views.byEnvironmentHint}</span>
       </header>
