@@ -18,6 +18,8 @@ use crate::registry;
 const OLD_IDENTIFIER: &str = "dev.scarlabeboy.agent-burn-windows";
 /// Its name in the installed programs and in the startup entries.
 const OLD_PRODUCT: &str = "Agent Burn Windows";
+/// This app's name, and its default install folder in `%LOCALAPPDATA%`.
+const PRODUCT: &str = "AI Usage Radar";
 /// Written in this app's data folder once all the old data is copied into it.
 const COPIED_MARKER: &str = "copied-from-agent-burn-windows";
 /// The web view's caches: WebView2 rebuilds them, and leaving them out shortens the copy.
@@ -207,13 +209,14 @@ fn uninstaller_path(command: &str) -> Option<PathBuf> {
     (name == "uninstall.exe").then_some(path)
 }
 
-/// Whether the old app was installed in a folder the user chose: this app's installer does not
-/// know that folder and installs into its default one, `%LOCALAPPDATA%\AI Usage Radar`.
-fn in_chosen_folder(uninstaller: &Path, local: &Path) -> bool {
-    let folder = |path: &Path| path.to_string_lossy().trim_end_matches('\\').to_lowercase();
-    uninstaller
-        .parent()
-        .is_some_and(|parent| folder(parent) != folder(&local.join(OLD_PRODUCT)))
+/// Whether the old app was installed in a folder the user chose while this one runs from its
+/// default folder, `%LOCALAPPDATA%\AI Usage Radar`: its installer does not know the old folder.
+/// Once this app is moved, or installed elsewhere by hand, there is nothing to say.
+fn in_chosen_folder(uninstaller: &Path, exe: &Path, local: &Path) -> bool {
+    let folder = |path: Option<&Path>| path.map(|path| path.to_string_lossy().trim_end_matches('\\').to_lowercase());
+    let default = |product: &str| folder(Some(&local.join(product)));
+    folder(uninstaller.parent()).is_some_and(|old| Some(old) != default(OLD_PRODUCT))
+        && folder(exe.parent()) == default(PRODUCT)
 }
 
 /// Whether Agent Burn Windows started with Windows: its startup entry exists and was not turned
@@ -246,7 +249,9 @@ pub fn old_app() -> OldApp {
     OldApp {
         installed: uninstaller.is_some(),
         data_copied: data_was_copied(&crate::archive::data_directory()),
-        chosen_folder: uninstaller.is_some_and(|path| in_chosen_folder(&path, &crate::archive::local_data())),
+        chosen_folder: uninstaller.zip(std::env::current_exe().ok()).is_some_and(|(old, exe)| {
+            in_chosen_folder(&old, &exe, &crate::archive::local_data())
+        }),
     }
 }
 
@@ -521,11 +526,16 @@ mod tests {
     #[test]
     fn a_folder_other_than_the_default_one_was_chosen() {
         let local = Path::new(r"C:\Users\me\AppData\Local");
+        let exe = Path::new(r"C:\Users\me\AppData\Local\AI Usage Radar\ai-usage-radar.exe");
         let default = Path::new(r"C:\Users\me\AppData\Local\Agent Burn Windows\uninstall.exe");
-        assert!(!in_chosen_folder(default, local));
+        let chosen = Path::new(r"D:\Apps\Agent Burn Windows\uninstall.exe");
+        assert!(!in_chosen_folder(default, exe, local));
         // The registry may spell it with another case.
-        assert!(!in_chosen_folder(Path::new(r"c:\users\ME\appdata\local\agent burn windows\uninstall.exe"), local));
-        assert!(in_chosen_folder(Path::new(r"D:\Apps\Agent Burn Windows\uninstall.exe"), local));
-        assert!(in_chosen_folder(Path::new(r"C:\Users\me\AppData\Local\Tools\uninstall.exe"), local));
+        assert!(!in_chosen_folder(Path::new(r"c:\users\ME\appdata\local\agent burn windows\uninstall.exe"), exe, local));
+        assert!(in_chosen_folder(chosen, exe, local));
+        assert!(in_chosen_folder(Path::new(r"C:\Users\me\AppData\Local\Tools\uninstall.exe"), exe, local));
+        // This app already moved, or installed elsewhere by hand: nothing to say.
+        assert!(!in_chosen_folder(chosen, Path::new(r"D:\Apps\AI Usage Radar\ai-usage-radar.exe"), local));
+        assert!(!in_chosen_folder(chosen, Path::new(r"D:\dev\target\debug\ai-usage-radar.exe"), local));
     }
 }

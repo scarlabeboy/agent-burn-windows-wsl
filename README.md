@@ -130,12 +130,29 @@ next to the old one, which you then uninstall with one click:
   (`%LOCALAPPDATA%\dev.scarlabeboy.agent-burn-windows`) stays as a backup.
 - If Agent Burn Windows was pinned to the taskbar, pin AI Usage Radar again: Windows does not
   let an app pin itself.
-- AI Usage Radar always installs into the default folder (`%LOCALAPPDATA%\AI Usage Radar`),
+- The update installs AI Usage Radar into the default folder (`%LOCALAPPDATA%\AI Usage Radar`),
   even if Agent Burn Windows was in a folder you chose; from 0.9.2 the notice says so. To move
-  it: download the installer from the [latest release](https://github.com/scarlabeboy/ai-usage-radar/releases/latest)
-  and run it, choose to uninstall first (leave "Delete the application data" unticked), pick
-  your folder, then turn **Start with Windows** back on in Settings: the uninstall removes it.
-  Settings and history are kept.
+  it, see below.
+
+### Moving AI Usage Radar to another folder
+
+Your settings and history are not in the install folder, so they stay. The installer's pages
+may be in French; their French labels are given in brackets.
+
+1. If you want AI Usage Radar where Agent Burn Windows was, uninstall Agent Burn Windows
+   first. Never install into a folder the old app still uses: both put an `uninstall.exe` there.
+2. Quit AI Usage Radar (notification area icon › **Quit**).
+3. Download `AI.Usage.Radar_<version>_x64-setup.exe` from the
+   [latest release](https://github.com/scarlabeboy/ai-usage-radar/releases/latest) and run it.
+4. On its first page, choose **Uninstall AI Usage Radar** (« Désinstaller AI Usage Radar »)
+   when the same version is installed, or **Uninstall before installing** (« Désinstaller avant
+   d'installer ») when an older one is. Not the other choice, ticked by default: it would leave
+   a second copy behind.
+5. In the uninstaller that opens, leave **Delete the application data** (« Supprimer les
+   données de l'application ») unticked: it would erase your settings and history.
+6. Choose your folder on the next page and finish the installation.
+7. If the app started with Windows, turn **Start with Windows** back on in Settings ›
+   Background: the uninstall removes it. If it was pinned to the taskbar, pin it again.
 
 ## Uninstalling
 

@@ -17,7 +17,7 @@ Corrections, Retiré); the app shows the block of its language. Older sections a
 ### Fixes
 - Extra Claude Code or Codex folders set by a Windows environment variable are no longer counted a second time under each WSL distribution.
 - The app's taskbar button follows the colour theme again. Started from the Start menu or a desktop shortcut, it kept the blue icon. Pinned to the taskbar, it still shows the pin's blue icon.
-- Moving from Agent Burn Windows always installs AI Usage Radar into the default folder, even when the old app was in a folder you chose. The notice about the old app now says so in that case, with a link to the installer and how to move it. Moved with 0.9.0 or 0.9.1 from a folder of your own? Run the installer of the latest release, choose to uninstall first while keeping the data, pick your folder, then turn "Start with Windows" back on in Settings.
+- Moving from Agent Burn Windows always installs AI Usage Radar into the default folder, even when the old app was in a folder you chose. The notice about the old app now says so in that case, with a link to how to move it. Moved with 0.9.0 or 0.9.1 from a folder of your own? The steps are in the README, under "Moving AI Usage Radar to another folder".
 
 #### Français
 
@@ -28,7 +28,7 @@ Corrections, Retiré); the app shows the block of its language. Older sections a
 ### Corrections
 - Les dossiers Claude Code ou Codex supplémentaires indiqués par une variable d'environnement Windows ne sont plus comptés une seconde fois dans chaque distribution WSL.
 - Le bouton de l'application dans la barre des tâches suit de nouveau le thème de couleur. Lancée depuis le menu Démarrer ou un raccourci du bureau, elle gardait l'icône bleue. Épinglée à la barre des tâches, elle garde l'icône bleue de l'épingle.
-- Le passage depuis Agent Burn Windows installe toujours AI Usage Radar dans le dossier par défaut, même quand l'ancienne application était dans un dossier de votre choix. Le message sur l'ancienne application le signale maintenant dans ce cas, avec un lien vers l'installeur et la marche à suivre. Passé en 0.9.0 ou 0.9.1 depuis un dossier de votre choix ? Lancez l'installeur de la dernière version, choisissez de désinstaller d'abord en gardant les données, puis votre dossier, et réactivez « Lancer au démarrage de Windows » dans les Réglages.
+- Le passage depuis Agent Burn Windows installe toujours AI Usage Radar dans le dossier par défaut, même quand l'ancienne application était dans un dossier de votre choix. Le message sur l'ancienne application le signale maintenant dans ce cas, avec un lien vers la marche à suivre pour la déplacer. Passé en 0.9.0 ou 0.9.1 depuis un dossier de votre choix ? La marche à suivre est dans le README, section « Moving AI Usage Radar to another folder ».
 
 ## 0.9.1
 

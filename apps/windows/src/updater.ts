@@ -16,8 +16,8 @@ export const REPO_URL = "https://github.com/scarlabeboy/ai-usage-radar";
 export const MOVING_URL = `${REPO_URL}#moving-from-agent-burn-windows`;
 /** The notes of every version, to read back through them, skipped updates included. */
 export const CHANGELOG_URL = `${REPO_URL}/blob/main/apps/windows/CHANGELOG.md`;
-/** The latest release, with its installer: an update deletes the one it used. */
-export const LATEST_RELEASE_URL = `${REPO_URL}/releases/latest`;
+/** How to move the app out of its default folder, in the README: steps that may change without a release. */
+export const MOVE_FOLDER_URL = `${REPO_URL}#moving-ai-usage-radar-to-another-folder`;
 
 export interface AvailableUpdate {
   version: string;
