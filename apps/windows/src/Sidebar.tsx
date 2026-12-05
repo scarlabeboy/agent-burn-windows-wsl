@@ -1,4 +1,4 @@
-import { Fragment, useState } from "react";
+import { useState } from "react";
 import { formatUsd } from "./aggregate";
 import { readFolded, writeFolded } from "./api";
 import { deviceIcon } from "./DeviceSettings";
@@ -161,77 +161,85 @@ export function Sidebar({
               <span className="nav-label">{text.app.allDevices}</span>
               <span className="nav-value">{usd(allCost)}</span>
             </button>
-            {/* The line chooses the other devices together; its chevron, a button laid over the
-                place of its icon, only folds or unfolds their list. */}
-            <div className="nav-fold-row">
-              <button
-                className={`nav env device sub${choice.kind === "others" ? " on" : ""}`}
-                onClick={() => onSelect("others")}
-              >
-                <span className="nav-line">
-                  <span className="nav-icon" />
-                  <span className="nav-label">{text.app.otherDevices}</span>
-                  <span className="nav-value">{usd(devices.reduce((sum, entry) => sum + entry.cost, 0))}</span>
-                </span>
-                <span className="nav-line nav-quota nav-fold-note">
-                  {text.app.deviceCount(devices.length)}
-                  {/* Folded, the group says that one of its devices needs a look. */}
-                  {folded && flagged && <CopyFlag text={flagged} />}
-                </span>
-              </button>
-              {/* The settings cards' chevron in a pill of the theme's accent: down while the list is
-                  open, right while folded. */}
-              <button
-                className={`nav-fold${folded ? " folded" : ""}${choice.kind === "others" ? " on" : ""}`}
-                aria-expanded={!folded}
-                aria-label={folded ? text.app.showDevices : text.app.hideDevices}
-                title={folded ? text.app.showDevices : text.app.hideDevices}
-                onClick={toggleFold}
-              >
-                <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true">
-                  <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </button>
-            </div>
-            {!folded &&
-              devices.map(({ device, cost, wsl, flag }) => {
-                const here = choice.kind === "device" && choice.device.id === device.id;
-                const part = here ? choice.part : undefined;
-                return (
-                  <Fragment key={device.id}>
-                    <button
-                      className={`nav env device nav-sub${here && !part ? " on" : ""}`}
-                      onClick={() => onSelect(`device:${device.id}`)}
-                    >
-                      <span className="nav-icon">{deviceIcon(device.kind)}</span>
-                      <span className="nav-label" title={device.name}>
-                        {device.name}
-                      </span>
-                      {flag && <CopyFlag text={flag} />}
-                      <span className="nav-value">{usd(cost)}</span>
-                    </button>
-                    {/* Its two parts only while it is chosen: the list stays short. */}
-                    {here && wsl !== undefined && (
-                      <div className="nav-row nav-pair nav-sub">
-                        {(["windows", "wsl"] as const).map((env) => (
-                          <button
-                            key={env}
-                            className={`nav env${part === env ? " on" : ""}`}
-                            onClick={() => onSelect(`device:${device.id}:${env}`)}
-                          >
-                            <span className="nav-icon">
-                              <EnvIcon env={env} distro={env === "wsl" ? wsl : undefined} />
-                            </span>
-                            <span className="nav-label">{env === "windows" ? "Windows" : "WSL"}</span>
-                          </button>
-                        ))}
+            {/* The other devices in a card of their own, outlined in the accent while it holds the
+                choice. The line chooses them together; its chevron, a button laid over the place
+                of its icon, only folds or unfolds their list. */}
+            <div className={`nav-card${choice.kind === "others" || choice.kind === "device" ? " has" : ""}`}>
+              <div className="nav-fold-row">
+                <button
+                  className={`nav env device sub${choice.kind === "others" ? " on" : ""}`}
+                  onClick={() => onSelect("others")}
+                >
+                  <span className="nav-line">
+                    <span className="nav-icon" />
+                    <span className="nav-label">{text.app.otherDevices}</span>
+                    <span className="nav-value">{usd(devices.reduce((sum, entry) => sum + entry.cost, 0))}</span>
+                  </span>
+                  <span className="nav-line nav-quota nav-fold-note">
+                    {text.app.deviceCount(devices.length)}
+                    {/* Folded, the group says that one of its devices needs a look. */}
+                    {folded && flagged && <CopyFlag text={flagged} />}
+                  </span>
+                </button>
+                {/* The settings cards' chevron in a pill of the theme's accent: down while the list is
+                    open, right while folded. */}
+                <button
+                  className={`nav-fold${folded ? " folded" : ""}${choice.kind === "others" ? " on" : ""}`}
+                  aria-expanded={!folded}
+                  aria-label={folded ? text.app.showDevices : text.app.hideDevices}
+                  title={folded ? text.app.showDevices : text.app.hideDevices}
+                  onClick={toggleFold}
+                >
+                  <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </button>
+              </div>
+              {/* Each device apart, under a rule, with its two parts when it is chosen. */}
+              {!folded && (
+                <div className="nav-card-list">
+                  {devices.map(({ device, cost, wsl, flag }) => {
+                    const here = choice.kind === "device" && choice.device.id === device.id;
+                    const part = here ? choice.part : undefined;
+                    return (
+                      <div className="nav-card-item" key={device.id}>
+                        <button
+                          className={`nav env device nav-sub${here && !part ? " on" : ""}`}
+                          onClick={() => onSelect(`device:${device.id}`)}
+                        >
+                          <span className="nav-icon">{deviceIcon(device.kind)}</span>
+                          <span className="nav-label" title={device.name}>
+                            {device.name}
+                          </span>
+                          {flag && <CopyFlag text={flag} />}
+                          <span className="nav-value">{usd(cost)}</span>
+                        </button>
+                        {/* Its two parts only while it is chosen: the list stays short. */}
+                        {here && wsl !== undefined && (
+                          <div className="nav-row nav-pair nav-sub">
+                            {(["windows", "wsl"] as const).map((env) => (
+                              <button
+                                key={env}
+                                className={`nav env${part === env ? " on" : ""}`}
+                                onClick={() => onSelect(`device:${device.id}:${env}`)}
+                              >
+                                <span className="nav-icon">
+                                  <EnvIcon env={env} distro={env === "wsl" ? wsl : undefined} />
+                                </span>
+                                <span className="nav-label">{env === "windows" ? "Windows" : "WSL"}</span>
+                              </button>
+                            ))}
+                          </div>
+                        )}
                       </div>
-                    )}
-                  </Fragment>
-                );
-              })}
-            {/* This computer last, just above the pages, in a frame of its own. */}
-            <div className="nav-frame">
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+            {/* This computer last, just above the pages, in a frame tinted with the accent: the
+                device in use reads first. */}
+            <div className={`nav-frame current${choice.kind === "this" ? " has" : ""}`}>
               <div className="nav-frame-title">{text.app.currentDevice}</div>
               <button
                 className={`nav env device${choice.kind === "this" && (tab === "computer" || tabs.length === 0) ? " on" : ""}`}

@@ -321,12 +321,36 @@ button { cursor: pointer; }
 /* The other devices sit under their group's line. */
 .nav.nav-sub, .nav-row.nav-sub { padding-left: 22px; }
 .nav-row.nav-sub .nav { padding-left: 10px; }
-/* This computer: a discreet frame titled "Current device" (only the selection is coloured). */
-.nav-frame {
-  margin-top: 8px; padding: 6px; border: 1px solid var(--line); border-radius: 12px;
-  display: flex; flex-direction: column; gap: 2px;
+/* The devices read in cards: the other devices in one, this computer in another. The card that
+   holds the choice is outlined in the accent, so where the view stands shows at a glance. */
+.nav-card, .nav-frame {
+  margin-top: 8px; padding: 4px; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--panel); display: flex; flex-direction: column; gap: 2px;
 }
-.nav-frame-title { color: var(--muted); font-size: 11px; font-weight: 600; padding: 2px 6px 4px; }
+.nav-card.has, .nav-frame.has { border-color: var(--accent); }
+.nav-card .nav:not(.on):hover, .nav-frame .nav:not(.on):hover { background: var(--panel-2); }
+.nav.env.device:not(.on) { color: var(--text); }
+/* Its devices under a rule, and a rule between each: a device and its two parts stay together. */
+.nav-card-list { margin-top: 2px; padding-top: 4px; border-top: 1px solid var(--line); }
+.nav-card-item { display: flex; flex-direction: column; gap: 2px; }
+.nav-card-item + .nav-card-item { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--line); }
+/* Windows and WSL as two buttons side by side, each on its own ground. */
+.nav-card .nav-pair .nav:not(.on), .nav-frame .nav-pair .nav:not(.on) { background: var(--panel-2); }
+.nav-card .nav-pair, .nav-frame .nav-pair { padding-bottom: 2px; }
+/* In the card, the pair of a device spans its whole width, as this computer's does. */
+.nav-card .nav-row.nav-sub { padding-left: 0; }
+/* This computer, the device in use: tinted with the accent, titled in it, its name bolder. */
+.nav-frame.current {
+  background: color-mix(in srgb, var(--accent) 8%, var(--sidebar));
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+}
+.nav-frame.current.has { border-color: var(--accent); }
+.nav-frame.current > .nav.device .nav-label { font-weight: 600; }
+.nav-frame-title {
+  color: var(--muted); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em;
+  padding: 4px 6px 2px;
+}
+.nav-frame.current .nav-frame-title { color: var(--title-accent); }
 .nav-label { flex: 1; white-space: nowrap; }
 .nav-value { color: var(--muted); font-variant-numeric: tabular-nums; }
 .nav.on .nav-value { color: #fff; }
