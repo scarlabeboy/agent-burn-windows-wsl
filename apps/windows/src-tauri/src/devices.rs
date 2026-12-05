@@ -4,6 +4,7 @@
 
 use std::{
     fs,
+    io::Read,
     path::{Path, PathBuf},
     time::UNIX_EPOCH,
 };
@@ -105,11 +106,21 @@ pub fn read_files(folder: &str) -> Result<Value, String> {
     Ok(json!({ "dailyMetrics": daily, "reportCache": reports, "modifiedAt": modified_at }))
 }
 
-/// When the Hermes copy in `folder` was last written, in ms, or an error when it is missing.
+/// The first bytes of every SQLite database.
+const SQLITE_HEADER: &[u8; 16] = b"SQLite format 3\0";
+
+/// When the Hermes copy in `folder` was last written, in ms, or an error when it is missing or is
+/// not a database: the CLI would read such a file as an empty one, and its empty report would
+/// replace the last one read.
 pub fn hermes_copied_at(folder: &str) -> Result<Option<u64>, String> {
     let path = Path::new(folder).join(HERMES_DB);
     if !path.is_file() {
         return Err(NOT_FOUND.to_string());
+    }
+    let mut header = [0u8; 16];
+    let read = fs::File::open(&path).and_then(|mut file| file.read_exact(&mut header));
+    if read.is_err() || &header != SQLITE_HEADER {
+        return Err(UNREADABLE.to_string());
     }
     Ok(modified_ms(&path))
 }
@@ -197,7 +208,16 @@ mod tests {
         let folder = temp_folder("hermes");
         let path = folder.to_string_lossy().into_owned();
         assert_eq!(hermes_copied_at(&path), Err(NOT_FOUND.to_string()));
+        // Empty, cut short or not a database: refused, never read as an empty one.
         fs::write(folder.join(HERMES_DB), "").unwrap();
+        assert_eq!(hermes_copied_at(&path), Err(UNREADABLE.to_string()));
+        fs::write(folder.join(HERMES_DB), "SQLite form").unwrap();
+        assert_eq!(hermes_copied_at(&path), Err(UNREADABLE.to_string()));
+        fs::write(folder.join(HERMES_DB), "{\"not\": \"a database at all\"}").unwrap();
+        assert_eq!(hermes_copied_at(&path), Err(UNREADABLE.to_string()));
+        let mut database = SQLITE_HEADER.to_vec();
+        database.extend_from_slice(&[0; 84]);
+        fs::write(folder.join(HERMES_DB), database).unwrap();
         assert!(hermes_copied_at(&path).unwrap().is_some());
         let _ = fs::remove_dir_all(folder);
     }

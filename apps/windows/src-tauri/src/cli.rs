@@ -372,8 +372,8 @@ fn add_dates(command: &mut Command, since: Option<&str>, until: Option<&str>) ->
 /// A scan of the Hermes copy of another device (Settings › Other devices): Hermes only, no quota,
 /// plan or extra folder. It reads a copy of the database made in the app's temp folder, so the
 /// user's folder is never written to (SQLite may add files next to a database it opens) and a
-/// copy replaced meanwhile by their transfer tool does not matter. The folder may be on a network
-/// share: the copy runs within the time limit.
+/// copy replaced meanwhile by their transfer tool does not matter; without that copy there is no
+/// scan. The folder may be on a network share: the copy runs within the time limit.
 pub fn run_device_summary(
     folder: &str,
     offline: bool,
@@ -392,7 +392,7 @@ pub fn run_device_summary(
     let source = PathBuf::from(folder);
     let (command, _snapshot) = within(None, deadline, move || {
         let (home, snapshot) = snapshot_files("hermes", "device", &source, &HERMES_FILES)
-            .unwrap_or((source, Snapshot(None)));
+            .ok_or_else(|| crate::devices::UNREADABLE.to_string())?;
         command.env("HERMES_HOME", home);
         Ok((command, snapshot))
     })?;

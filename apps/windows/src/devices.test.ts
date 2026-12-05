@@ -136,6 +136,26 @@ test("the report cache is optional, an unknown format is refused", () => {
   refused({ dailyMetrics: { version: 1, sources: { windows: { claude: { "2026-12-01": { tokens: "x" } } } } }, reportCache: null, modifiedAt: 1 });
   refused({ dailyMetrics: { version: 1, sources: {} }, reportCache: { version: 2, sources: {} }, modifiedAt: 1 });
   refused({ dailyMetrics: { version: 1, sources: {} }, reportCache: { version: 1, sources: { windows: { report: {}, loadedAt: 1 } } }, modifiedAt: 1 });
+  // Each row of a report counts: one damaged row would break every page.
+  const agent = {
+    agent: "claude",
+    daily: [{ date: "2026-12-01", tokens: 10, cost: 1 }],
+    models: [{ model: "opus", percentage: 100, totalCost: 1, totalTokens: 10 }],
+    tokenBreakdown: { input: 1, output: 2, cacheRead: 3, cacheWrite: 4 },
+    totalCost: 1,
+    totalTokens: 10,
+  };
+  const withRows = (changed: Record<string, unknown>) => ({
+    dailyMetrics: { version: 1, sources: {} },
+    reportCache: { version: 1, sources: { windows: { report: { ...report, agents: [agent], ...changed }, loadedAt: 1 } } },
+    modifiedAt: 1,
+  });
+  deviceData("abcd1234", withRows({ daily: agent.daily, models: agent.models }));
+  refused(withRows({ daily: [null] }));
+  refused(withRows({ models: [{ model: "opus", totalCost: "1", totalTokens: 10 }] }));
+  refused(withRows({ agents: [{ ...agent, daily: [{ date: 1, tokens: 1, cost: 1 }] }] }));
+  refused(withRows({ agents: [{ ...agent, tokenBreakdown: { input: 1 } }] }));
+  refused(withRows({ totals: { totalCost: 1 } }));
   // A damaged entry of a source that is not the other app's own does not matter.
   deviceData("abcd1234", {
     dailyMetrics: { version: 1, sources: { "device:zz99zz99": "damaged" } },

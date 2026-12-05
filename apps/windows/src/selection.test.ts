@@ -36,6 +36,14 @@ test("a removed device or 'all' without devices falls back to this computer", ()
 test("only another Windows computer has two parts", () => {
   assert.deepEqual(choiceOf("device:office01:wsl", [office], true), { kind: "device", device: office, part: "wsl" });
   assert.deepEqual(choiceOf("device:hermes01:windows", [vm], true), { kind: "device", device: vm });
+  // A part the copy no longer has gives the whole device; before the first read, the part stays.
+  const windowsOnly = { office01: ["device:office01:windows"] };
+  assert.deepEqual(choiceOf("device:office01:wsl", [office], true, windowsOnly), { kind: "device", device: office });
+  assert.deepEqual(choiceOf("device:office01:windows", [office], true, windowsOnly), {
+    kind: "device",
+    device: office,
+    part: "windows",
+  });
 });
 
 test("each choice shows its own sources", () => {
@@ -59,4 +67,12 @@ test("each choice shows its own sources", () => {
     "device:office01:wsl:Debian",
   ]);
   assert.deepEqual(idsOf({ kind: "device", device: vm }, thisIds, "Ubuntu", deviceIds), ["device:hermes01"]);
+  // A WSL distribution called "windows" is not the Windows part.
+  const odd = { office01: ["device:office01:windows", "device:office01:wsl:windows"] };
+  assert.deepEqual(idsOf({ kind: "device", device: office, part: "windows" }, thisIds, "Ubuntu", odd), [
+    "device:office01:windows",
+  ]);
+  assert.deepEqual(idsOf({ kind: "device", device: office, part: "wsl" }, thisIds, "Ubuntu", odd), [
+    "device:office01:wsl:windows",
+  ]);
 });

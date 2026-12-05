@@ -135,9 +135,43 @@ function ownSources<T>(deviceId: string, sources: Record<string, unknown>): Reco
   return result;
 }
 
+const finite = (value: unknown) => typeof value === "number" && Number.isFinite(value);
+const validDays = (rows: unknown) =>
+  Array.isArray(rows) &&
+  rows.every((row) => isDict(row) && typeof row.date === "string" && finite(row.tokens) && finite(row.cost));
+const validModels = (rows: unknown) =>
+  Array.isArray(rows) &&
+  rows.every(
+    (row) => isDict(row) && typeof row.model === "string" && finite(row.totalCost) && finite(row.totalTokens),
+  );
+
 /**
- * The figures of another AI Usage Radar from its files, checked as this app checks its own.
- * Throws `UNKNOWN_FORMAT` for a version or a content it cannot read.
+ * Each row of a report read from another computer, which the app adds up with its own: one
+ * damaged row would break every page at each launch. This app's own archive only holds what it
+ * wrote, so `validReports` does not go that far.
+ */
+function validRows({ report }: CachedReport): boolean {
+  const breakdown = (agent: CachedReport["report"]["agents"][number]) => [
+    agent.tokenBreakdown.input,
+    agent.tokenBreakdown.output,
+    agent.tokenBreakdown.cacheRead,
+    agent.tokenBreakdown.cacheWrite,
+  ];
+  return (
+    finite(report.totals.totalCost) &&
+    finite(report.totals.totalTokens) &&
+    validDays(report.daily) &&
+    validModels(report.models) &&
+    report.agents.every(
+      (agent) =>
+        validDays(agent.daily) && validModels(agent.models) && breakdown(agent).every(finite),
+    )
+  );
+}
+
+/**
+ * The figures of another AI Usage Radar from its files, checked as this app checks its own, and
+ * each row of its reports too. Throws `UNKNOWN_FORMAT` for a version or a content it cannot read.
  */
 export function deviceData(deviceId: string, files: DeviceFiles): DeviceData {
   const daily: unknown = files.dailyMetrics;
@@ -150,7 +184,8 @@ export function deviceData(deviceId: string, files: DeviceFiles): DeviceData {
   if (cache !== null && cache !== undefined) {
     if (!isDict(cache) || cache.version !== 1 || !isDict(cache.sources)) throw new Error(UNKNOWN_FORMAT);
     reports = ownSources<CachedReport>(deviceId, cache.sources);
-    if (!validReports({ version: 1, sources: reports } as ReportStore)) throw new Error(UNKNOWN_FORMAT);
+    if (!validReports({ version: 1, sources: reports } as ReportStore) || !Object.values(reports).every(validRows))
+      throw new Error(UNKNOWN_FORMAT);
   }
   return { reports, days, copiedAt: typeof files.modifiedAt === "number" ? files.modifiedAt : null };
 }

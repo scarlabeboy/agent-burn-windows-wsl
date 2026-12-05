@@ -27,14 +27,35 @@ export type Choice =
   | { kind: "this"; tab: TabId }
   | { kind: "device"; device: Device; part?: "windows" | "wsl" };
 
-export function choiceOf(selection: Selection | null, devices: Device[], hasWsl: boolean): Choice {
+/** A device's Windows sources, or its WSL ones: exactly these, whatever a distribution is called. */
+const partIds = (deviceId: string, ids: string[], part: "windows" | "wsl") =>
+  part === "windows"
+    ? ids.filter((id) => id === `device:${deviceId}:windows`)
+    : ids.filter((id) => id.startsWith(`device:${deviceId}:wsl:`));
+
+/**
+ * `deviceIds`: the sources found for each device once read. A part it no longer has (its WSL
+ * gone from the copy) gives the whole device, instead of a page that waits for nothing.
+ */
+export function choiceOf(
+  selection: Selection | null,
+  devices: Device[],
+  hasWsl: boolean,
+  deviceIds: Record<string, string[]> = {},
+): Choice {
   if ((selection === "all" || selection === "others") && devices.length > 0) return { kind: selection };
   if (selection?.startsWith("device:")) {
     const [, id, part] = selection.split(":");
     const device = devices.find((entry) => entry.id === id);
     // Only another Windows computer has two parts; a Hermes server has none.
     if (device) {
-      const split = device.kind === "windows" && (part === "windows" || part === "wsl") ? part : undefined;
+      const read = deviceIds[device.id];
+      const split =
+        device.kind === "windows" &&
+        (part === "windows" || part === "wsl") &&
+        (read === undefined || partIds(device.id, read, part).length > 0)
+          ? part
+          : undefined;
       return split ? { kind: "device", device, part: split } : { kind: "device", device };
     }
   }
@@ -57,9 +78,7 @@ export function idsOf(
   if (choice.kind === "others") return Object.values(deviceIds).flat();
   if (choice.kind === "device") {
     const ids = deviceIds[choice.device.id] ?? [];
-    if (choice.part === "windows") return ids.filter((id) => id.endsWith(":windows"));
-    if (choice.part === "wsl") return ids.filter((id) => id.includes(":wsl:"));
-    return ids;
+    return choice.part ? partIds(choice.device.id, ids, choice.part) : ids;
   }
   if (choice.tab === "windows") return ["windows"];
   if (choice.tab === "wsl") return activeWsl ? [`wsl:${activeWsl}`] : [];

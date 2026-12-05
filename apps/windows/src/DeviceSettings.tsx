@@ -1,5 +1,5 @@
 import { open } from "@tauri-apps/plugin-dialog";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { checkDeviceFolder } from "./api";
 import {
   DEVICE_KINDS,
@@ -42,6 +42,9 @@ export function DeviceSettings({ settings, updateSettings }: { settings: Setting
   const [ownProblem, setOwnProblem] = useState<string | undefined>();
   useEffect(() => setOwnName(settings.thisDeviceName ?? ""), [settings.thisDeviceName]);
   const [draft, setDraft] = useState<Draft | null>(null);
+  // The form as it is now: a folder check that ends after Cancel or a change is not used.
+  const shownDraft = useRef(draft);
+  shownDraft.current = draft;
   const [problem, setProblem] = useState<string | undefined>();
   const [checking, setChecking] = useState(false);
 
@@ -77,15 +80,17 @@ export function DeviceSettings({ settings, updateSettings }: { settings: Setting
     if (refusedName) return setProblem(nameText(refusedName));
     if (draft.folder.trim() === "") return setProblem(text.devicesFolderMissing);
     if (folderTaken(draft.folder, devices, draft.id)) return setProblem(text.devicesFolderTaken);
+    const submitted = draft;
     setChecking(true);
     try {
       await checkDeviceFolder(draft.kind, draft.folder);
     } catch (error) {
-      setProblem(text.devicesRefused(String(error), draft.kind));
+      if (shownDraft.current === submitted) setProblem(text.devicesRefused(String(error), draft.kind));
       return;
     } finally {
       setChecking(false);
     }
+    if (shownDraft.current !== submitted) return;
     const shown = cleanName(draft.name);
     // Applied to the settings of the moment: the check may end after another change.
     updateSettings((current) => {

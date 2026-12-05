@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { loadDeviceFiles, loadDeviceUsage } from "./api";
 import { cacheReport, keepDeviceDays, setDeviceDays } from "./archive";
 import { deviceData, deviceOf, deviceSource, type Device, type DeviceCopy } from "./devices";
+import type { DayStore } from "./dailyArchive";
 import { loadedAtOf, reportOf } from "./sourceState";
 import type { SourceState, UsageReport } from "./types";
 
@@ -13,7 +14,14 @@ const bySource = (a: string, b: string) =>
   Number(a.includes(":wsl:")) - Number(b.includes(":wsl:")) || a.localeCompare(b);
 
 type Read =
-  | { ok: true; states: Record<string, SourceState>; ids: string[]; copiedAt: number | null }
+  | {
+      ok: true;
+      states: Record<string, SourceState>;
+      ids: string[];
+      copiedAt: number | null;
+      /** Another computer's days, kept in memory once the read is known to be the current one. */
+      days?: Record<string, DayStore>;
+    }
   | { ok: false; problem: string };
 
 /** One read of a device: another AI Usage Radar's files, or a scan of a Hermes copy. */
@@ -31,8 +39,7 @@ async function readDevice(device: Device, offline: boolean): Promise<Read> {
       const cached = data.reports[id as `device:${string}`];
       states[id] = { status: "ready", report: cached?.report ?? EMPTY_REPORT, loadedAt: cached?.loadedAt ?? data.copiedAt ?? 0 };
     }
-    setDeviceDays(device.id, data.days);
-    return { ok: true, states, ids, copiedAt: data.copiedAt };
+    return { ok: true, states, ids, copiedAt: data.copiedAt, days: data.days };
   } catch (error) {
     return { ok: false, problem: String(error) };
   }
@@ -67,11 +74,18 @@ export function useDeviceReports({
   const [reloads, setReloads] = useState(0);
   const reload = useCallback(() => setReloads((count) => count + 1), []);
   const devicesKey = JSON.stringify(devices.map((device) => [device.id, device.kind, device.folder]));
+  // What each device's read depends on, as it is now: a read is only used if it still matches,
+  // so a read that ends after a newer one, or after the device was edited or removed, is dropped.
+  const readKey = (device: Device) => JSON.stringify([device.kind, device.folder, offline]);
+  const current = useRef(new Map<string, string>());
+  current.current = new Map(devices.map((device) => [device.id, readKey(device)]));
+  // The read under way for each device. A folder on a share that does not answer would otherwise
+  // start one more read at each refresh while the first ones still wait.
+  const pending = useRef(new Map<string, string>());
 
   useEffect(() => {
     // Not before the archive is loaded: a Hermes scan writes to it.
     if (!archiveReady) return;
-    let cancelled = false;
     const kept = new Set(devices.map((device) => device.id));
     const keep = <T,>(record: Record<string, T>, keyOf: (key: string) => string | undefined) =>
       Object.fromEntries(Object.entries(record).filter(([key]) => kept.has(keyOf(key) ?? "")));
@@ -81,8 +95,13 @@ export function useDeviceReports({
     setIds((current) => keep(current, (key) => key));
     setCopies((current) => keep(current, (key) => key));
     for (const device of devices) {
+      const key = readKey(device);
+      // The same read already under way gives the answer this one would.
+      if (pending.current.get(device.id) === key) continue;
+      pending.current.set(device.id, key);
       void readDevice(device, offline).then((read) => {
-        if (cancelled) return;
+        if (pending.current.get(device.id) === key) pending.current.delete(device.id);
+        if (current.current.get(device.id) !== key) return;
         if (!read.ok) {
           // The figures read last stay on screen, said to be old by the device's notice.
           setStates((current) => {
@@ -96,6 +115,7 @@ export function useDeviceReports({
           setCopies((current) => ({ ...current, [device.id]: { copiedAt: current[device.id]?.copiedAt ?? null, problem: read.problem } }));
           return;
         }
+        if (read.days) setDeviceDays(device.id, read.days);
         if (device.kind === "hermes") {
           const [id] = read.ids;
           const state = read.states[id];
@@ -109,9 +129,6 @@ export function useDeviceReports({
         setCopies((current) => ({ ...current, [device.id]: { copiedAt: read.copiedAt } }));
       });
     }
-    return () => {
-      cancelled = true;
-    };
   }, [archiveReady, devicesKey, offline, tick, reloads]);
 
   // A Hermes device always has its one source: before its first read, or when that read fails,

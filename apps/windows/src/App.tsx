@@ -109,16 +109,6 @@ export default function App({ initialSettings, onThemeChange }: {
   // Other devices (Settings › Other devices) and what the side bar has chosen among every device.
   const devices = settings.devices ?? [];
   const thisName = settings.thisDeviceName ?? text.app.computer;
-  const choice = choiceOf(storedSelection, devices, hasWsl);
-  // Without this computer: none of its quotas, subscriptions or sign-ins.
-  const deviceOnly = choice.kind === "device" || choice.kind === "others";
-  // This computer's environment: Windows alone when WSL is off or absent; otherwise the last one
-  // chosen, Computer on first run. Every device counts all of this computer.
-  const tab: TabId = choice.kind === "this" ? choice.tab : hasWsl ? "computer" : "windows";
-  const select = (next: Selection) => {
-    setStoredSelection(next);
-    writeSelection(next);
-  };
 
   // Archive first, then full scans of every readable source.
   const { states: usageStates, archiveReady, refresh, refreshRef, nextScan, autoScans, pricingFallback } = useUsageReports({
@@ -131,6 +121,16 @@ export default function App({ initialSettings, onThemeChange }: {
   useCodexBackfill({ archiveReady, readableIds, disabled, disabledKey, detected });
   // The other devices are read again with each automatic scan, and with ⟳.
   const deviceReports = useDeviceReports({ devices, offline: settings.offline, archiveReady, tick: autoScans });
+  const choice = choiceOf(storedSelection, devices, hasWsl, deviceReports.ids);
+  // Without this computer: none of its quotas, subscriptions or sign-ins.
+  const deviceOnly = choice.kind === "device" || choice.kind === "others";
+  // This computer's environment: Windows alone when WSL is off or absent; otherwise the last one
+  // chosen, Computer on first run. Every device counts all of this computer.
+  const tab: TabId = choice.kind === "this" ? choice.tab : hasWsl ? "computer" : "windows";
+  const select = (next: Selection) => {
+    setStoredSelection(next);
+    writeSelection(next);
+  };
   const states = useMemo<Record<string, SourceState>>(
     () => ({ ...usageStates, ...deviceReports.states }),
     [usageStates, deviceReports.states],
@@ -387,10 +387,12 @@ export default function App({ initialSettings, onThemeChange }: {
     lastScan,
   });
 
-  // Plan, price and account meters come from the sources of the open tab.
+  // Plan, price and account meters come from the sources of the open tab, on this computer only:
+  // with every device, another computer's plan or account must not stand beside this one's quota.
   const sourceReports = useMemo(
     () =>
       activeIds
+        .filter((id) => !deviceOf(id))
         .map((id) => reportOf(states[id]))
         .filter((entry): entry is UsageReport => entry !== undefined),
     [activeKey, states],
