@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "AI Usage Radar",
-  "version": "0.9.1",
+  "version": "0.9.2",
   "identifier": "dev.scarlabeboy.aiusageradar",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -37,7 +37,7 @@
     "active": true,
     "createUpdaterArtifacts": true,
     "targets": ["nsis"],
-    "externalBin": ["binaries/agent-burn"],
+    "externalBin": ["binaries/ai-usage-radar-cli"],
     "icon": ["icons/32x32.png", "icons/128x128.png", "icons/icon.ico"],
     "publisher": "scarlabeboy",
     "shortDescription": "The usage and quotas of AI coding agents on Windows and WSL",

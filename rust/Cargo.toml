@@ -1,9 +1,9 @@
 [workspace]
 members = [
-	"crates/agent-burn",
-	"crates/agent-burn-cli",
-	"crates/agent-burn-terminal",
-	"crates/agent-burn-test-support",
+	"crates/ai-usage-radar",
+	"crates/ai-usage-radar-args",
+	"crates/ai-usage-radar-terminal",
+	"crates/ai-usage-radar-test-support",
 ]
 resolver = "2"
 

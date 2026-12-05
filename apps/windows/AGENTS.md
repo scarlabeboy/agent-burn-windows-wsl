@@ -30,7 +30,7 @@ kept for now and not built.
 
 - Never change the CLI's cost calculation, except for Codex Auto-review. The CLI additions are
   the Codex 5-hour window (`sessionWindow`), each model's rates (`pricing`) in
-  `summary --json`, `AGENT_BURN_NO_RENEW` (no Claude sign-in renewal, unless the user turns
+  `summary --json`, `AI_USAGE_RADAR_NO_RENEW` (no Claude sign-in renewal, unless the user turns
   renewal on), and Codex Auto-review kept under its own name, `codex-auto-review@<model>`,
   priced as the model OpenAI documents for it (`CODEX_AUTO_REVIEW_DOCUMENTED_MODELS` in
   `adapter/codex/parser.rs`: GPT-5.6 Luna from 2026-07-30, GPT-5.4 before; add a row when

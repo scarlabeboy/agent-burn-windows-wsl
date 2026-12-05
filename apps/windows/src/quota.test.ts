@@ -76,9 +76,9 @@ test("under a day before the reset, the budget is the whole remainder", () => {
 
 test("a quota read failure names its cause only when the app knows it", () => {
   // The CLI ran and found no quota: no sign-in, or no answer. The page names both.
-  assert.equal(quotaFailure([undefined, "agent-burn exited with exit code: 1"]), undefined);
-  assert.equal(quotaFailure(["agent-burn exited with exit code: 1", "agent-burn timed out"]), "agent-burn timed out");
-  assert.match(quotaFailure(["cli-missing: agent-burn.exe is missing from the app folder."]) ?? "", /^cli-missing/);
+  assert.equal(quotaFailure([undefined, "ai-usage-radar-cli exited with exit code: 1"]), undefined);
+  assert.equal(quotaFailure(["ai-usage-radar-cli exited with exit code: 1", "ai-usage-radar-cli timed out"]), "ai-usage-radar-cli timed out");
+  assert.match(quotaFailure(["cli-missing: ai-usage-radar-cli.exe is missing from the app folder."]) ?? "", /^cli-missing/);
   assert.equal(quotaFailure([]), undefined);
 });
 

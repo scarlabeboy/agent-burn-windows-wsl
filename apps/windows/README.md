@@ -1,15 +1,15 @@
 # AI Usage Radar
 
-Formerly Agent Burn Windows. Tauri v2 + React/TypeScript desktop app that reads Agent Burn usage for native Windows,
-for WSL (optional), and for both combined (Computer). It runs the Agent Burn CLI from
-`../../rust` as a sidecar and renders its JSON; usage and costs always come from it. The only
+Formerly Agent Burn Windows. Tauri v2 + React/TypeScript desktop app that reads AI agent usage for native Windows,
+for WSL (optional), and for both combined (Computer). It runs the CLI from
+`../../rust` (`ai-usage-radar-cli.exe`) as a sidecar and renders its JSON; usage and costs always come from it. The only
 logs the app reads itself are Codex's session logs, for the quota history (`backfill.rs`).
 
 The CLI comes from Melvynx's Agent Burn and is changed in this fork: the Codex 5-hour window
 (`sessionWindow`) and the end of the Claude sign-in and of the Codex access token
 (`signInEndsAt`, `signInEndedAt`) in the quota reading, each model's reference rates
 (`pricing`) in `summary --json` and `pricingFallback` when the current prices could not be
-downloaded, `AGENT_BURN_NO_RENEW`, which stops it from renewing the Claude sign-in, a WSL
+downloaded, `AI_USAGE_RADAR_NO_RENEW`, which stops it from renewing the Claude sign-in, a WSL
 sign-in file kept private when renewed, extra Claude Code and Codex data folders, an updated
 TLS stack, and Codex Auto-review shown under its own name (`codex-auto-review`) instead of the
 latest GPT model. Cost calculation is Agent Burn's, except for Auto-review, priced as the model
@@ -42,10 +42,10 @@ What the app does on your PC, in short:
   model missing from it), and GitHub for updates (at startup and every 6 hours).
   **Offline mode** stops all of it (a request already under way finishes).
 - **Writes** its history in `%LOCALAPPDATA%\dev.scarlabeboy.aiusageradar`, and the CLI keeps
-  its quota cache in `~/.cache/agent-burn/claude-usage.json`, in the Windows profile and in each
-  WSL distribution it reads. That cache is shared with the Agent Burn CLI, so it stays after
-  uninstalling; the history goes only if the uninstaller's option to delete the app data is
-  ticked. Each CLI run writes its output to `%TEMP%\ai-usage-radar` and removes it
+  its quota cache in `~/.cache/ai-usage-radar/claude-usage.json` (`~/.cache/agent-burn` up to
+  0.9.1, left as it is), in the Windows profile and in each WSL distribution it reads. That
+  cache is outside the app folder, so it stays after uninstalling; the history goes only if
+  the uninstaller's option to delete the app data is ticked. Each CLI run writes its output to `%TEMP%\ai-usage-radar` and removes it
   afterwards; a scan that reads OpenCode in a WSL distribution also copies its database there
   for the run. The installer of each update is downloaded to `%TEMP%\ai-usage-radar\updates`,
   emptied at the next launch. **Start with Windows**, when turned on, adds a startup entry for
@@ -111,7 +111,8 @@ app is not 1.0 yet.
   Rancher Desktop and Podman are left out. The mode is kept while reading is off.
 - Every process the app starts (each CLI run, the processes keeping WSL awake) lives in a
   Windows job that ends them with the app, so a CLI run still going never keeps
-  `agent-burn.exe` locked when an update replaces it.
+  `ai-usage-radar-cli.exe` locked when an update replaces it. The installer removes
+  `agent-burn.exe`, the CLI's name up to 0.9.1.
 - Distributions are listed with `wsl -l -q` and `wsl --list --running --quiet`, which do not
   start anything; only running ones are read, through `\\wsl.localhost\<distro>`. A stopped
   distribution keeps its last report and is marked as stopped. Every `wsl.exe` call has a
@@ -128,7 +129,7 @@ app is not 1.0 yet.
   The environment is chosen in the sidebar, above the pages.
   Sign-ins (and the Claude plan) are read from the environment's own home directory: a
   Windows without a readable `~/.claude/.credentials.json` shows "quota not read".
-- By default the app runs every CLI command with `AGENT_BURN_NO_RENEW=1`: the CLI never
+- By default the app runs every CLI command with `AI_USAGE_RADAR_NO_RENEW=1`: the CLI never
   renews the Claude sign-in and never writes `~/.claude/.credentials.json`, so it cannot lose a
   rotated token. An expired sign-in is not sent; the Claude quota comes back once Claude Code
   has renewed it. The app itself only reads the plan from that file.

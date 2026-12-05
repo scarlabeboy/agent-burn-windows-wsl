@@ -80,7 +80,7 @@ export interface ClaudeAccount {
   extraUsedPercent: number | null;
 }
 
-/** Shape of `agent-burn summary --value --json`. */
+/** Shape of `ai-usage-radar-cli summary --value --json`. */
 export interface UsageReport {
   agents: AgentReport[];
   daily: DailyPoint[];
@@ -114,7 +114,7 @@ export interface QuotaWindow {
   elapsedPercent: number;
 }
 
-/** Private quota protocol of `agent-burn harness <agent>` with AGENT_BURN_QUOTA_ONLY. */
+/** Private quota protocol of `ai-usage-radar-cli harness <agent>` with AI_USAGE_RADAR_QUOTA_ONLY. */
 export interface QuotaReading {
   agent: string;
   observedAt: number;

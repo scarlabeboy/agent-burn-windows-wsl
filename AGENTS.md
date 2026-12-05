@@ -8,18 +8,18 @@ what the app does, what it reads and sends, and how it is installed.
 - `apps/windows/`: the Windows app (Tauri v2, React, TypeScript), the only thing built and
   released here. Its rules for code, tests and releases are in `apps/windows/AGENTS.md`:
   read them before changing it.
-- `rust/`: the Agent Burn CLI, from Melvynx's project and changed in this fork. The app builds
+- `rust/`: the CLI, `ai-usage-radar-cli`, from Melvynx's Agent Burn and changed in this fork. The app builds
   it with `apps/windows/scripts/prepare-cli.ps1` and ships it as a sidecar. The changes this
-  fork allows in it are listed in `apps/windows/AGENTS.md`; `rust/crates/agent-burn/src/adapter/AGENTS.md`
+  fork allows in it are listed in `apps/windows/AGENTS.md`; `rust/crates/ai-usage-radar/src/adapter/AGENTS.md`
   describes the harness readers.
 - `apps/macos/`: Melvynx's macOS app, kept as a possible base for a future macOS app. It is
   not built, tested or released here.
 - `.github/`: contributing and security notes, issue templates, and the "Windows release"
   workflow, the only workflow in use.
 - `.cargo/config.toml` and `rust-toolchain.toml`: read by cargo and rustup when building `rust/`.
-- `flake.lock` and `agent-burn.example.json`, left from upstream's tooling, are still read by
+- `flake.lock` and `ai-usage-radar.example.json`, left from upstream's tooling, are still read by
   the CLI: its build takes the LiteLLM revision of the embedded prices from `flake.lock` (when
-  `AGENT_BURN_PRICING_JSON_PATH` is not set), and a CLI test checks the example config.
+  `AI_USAGE_RADAR_PRICING_JSON_PATH` is not set), and a CLI test checks the example config.
 
 ## Rules
 

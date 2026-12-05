@@ -1,4 +1,4 @@
-# The CLI ships inside the Windows app (agent-burn.exe): the C runtime goes into the exe,
+# The CLI ships inside the Windows app (ai-usage-radar-cli.exe): the C runtime goes into the exe,
 # so it runs without the Visual C++ Redistributable, like the app itself (a clean Windows has
 # no VCRUNTIME140.dll).
 [target.x86_64-pc-windows-msvc]

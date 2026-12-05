@@ -1,7 +1,7 @@
 //! A Windows job whose processes are all ended when its handle closes, that is when this
 //! process ends, normally or not. The processes the app starts live in it: the CLI runs and
 //! the processes that keep WSL awake. Without it, a CLI run still going when the app closes
-//! (for example to install an update) would keep `agent-burn.exe` locked.
+//! (for example to install an update) would keep `ai-usage-radar-cli.exe` locked.
 
 use std::{
     ffi::c_void,

@@ -1,11 +1,19 @@
 ; Whether AI Usage Radar was already installed in this folder before this installer ran.
 Var AlreadyInstalled
+; Whether this folder holds 0.9.1 or earlier: the app without ai-usage-radar-cli.exe, so the CLI
+; there is its agent-burn.exe. From 0.9.2 on, the new name is there and agent-burn.exe is never
+; this app's file.
+Var OldCliHere
 
 ; Runs before the files are copied.
 !macro NSIS_HOOK_PREINSTALL
   StrCpy $AlreadyInstalled 0
+  StrCpy $OldCliHere 0
   ${If} ${FileExists} "$INSTDIR\${MAINBINARYNAME}.exe"
     StrCpy $AlreadyInstalled 1
+    ${IfNot} ${FileExists} "$INSTDIR\ai-usage-radar-cli.exe"
+      StrCpy $OldCliHere 1
+    ${EndIf}
   ${EndIf}
 !macroend
 
@@ -15,6 +23,11 @@ Var AlreadyInstalled
 ; the old app had one. Later updates, and installs asked without shortcuts (/NS), leave the
 ; shortcuts as the user keeps them.
 !macro NSIS_HOOK_POSTINSTALL
+  ; The CLI was agent-burn.exe up to 0.9.1: an install over it writes the new name and leaves the
+  ; old file. Only over 0.9.1 or earlier in this folder, never a file of someone else's.
+  ${If} $OldCliHere = 1
+    Delete "$INSTDIR\agent-burn.exe"
+  ${EndIf}
   ${If} $UpdateMode = 1
   ${AndIf} $NoShortcutMode <> 1
   ${AndIf} $AlreadyInstalled = 0

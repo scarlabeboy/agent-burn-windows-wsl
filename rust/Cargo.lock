@@ -3,12 +3,21 @@
 version = 4
 
 [[package]]
-name = "agent-burn"
+name = "aho-corasick"
+version = "1.1.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ddd31a130427c27518df266943a5308ed92d4b226cc639f5a8f1002816174301"
+dependencies = [
+ "memchr",
+]
+
+[[package]]
+name = "ai-usage-radar"
 version = "20.0.21"
 dependencies = [
- "agent-burn-cli",
- "agent-burn-terminal",
- "agent-burn-test-support",
+ "ai-usage-radar-args",
+ "ai-usage-radar-terminal",
+ "ai-usage-radar-test-support",
  "compact_str",
  "insta",
  "jiff",
@@ -26,7 +35,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "agent-burn-cli"
+name = "ai-usage-radar-args"
 version = "20.0.21"
 dependencies = [
  "insta",
@@ -34,7 +43,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "agent-burn-terminal"
+name = "ai-usage-radar-terminal"
 version = "20.0.21"
 dependencies = [
  "insta",
@@ -43,19 +52,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "agent-burn-test-support"
+name = "ai-usage-radar-test-support"
 version = "20.0.21"
 dependencies = [
  "assert_fs",
-]
-
-[[package]]
-name = "aho-corasick"
-version = "1.1.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ddd31a130427c27518df266943a5308ed92d4b226cc639f5a8f1002816174301"
-dependencies = [
- "memchr",
 ]
 
 [[package]]

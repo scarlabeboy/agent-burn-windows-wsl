@@ -57,13 +57,13 @@ jobs:
             Invoke-WebRequest -Uri "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json" -OutFile $path -MaximumRetryCount 3 -TimeoutSec 60
             $models = (Get-Content $path -Raw | ConvertFrom-Json -AsHashtable).Count
             if ($models -lt 1000) { throw "only $models models" }
-            "AGENT_BURN_PRICING_JSON_PATH=$path" >> $env:GITHUB_ENV
+            "AI_USAGE_RADAR_PRICING_JSON_PATH=$path" >> $env:GITHUB_ENV
             Write-Host "Embedding today's LiteLLM prices ($models models)."
           } catch {
             Write-Warning "LiteLLM prices not fetched ($_); the CLI keeps the locked version."
           }
 
-      - name: Build the Agent Burn CLI (sidecar)
+      - name: Build the CLI (sidecar)
         run: ./apps/windows/scripts/prepare-cli.ps1
 
       - name: Install the app dependencies

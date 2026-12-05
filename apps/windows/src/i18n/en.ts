@@ -283,7 +283,7 @@ export const en: Strings = {
     updateAvailable: (version: string) => `Version ${version} available · See`,
     updateTitle: "See what's new before installing",
     installing: (percent?: number) => `Updating${percent !== undefined ? ` · ${percent}%` : "…"}`,
-    cliMissing: "agent-burn.exe is missing from the app folder: reinstall the app (an antivirus may have removed it).",
+    cliMissing: "ai-usage-radar-cli.exe is missing from the app folder: reinstall the app (an antivirus may have removed it).",
   },
   views: {
     wholePeriod: "Over the whole period",

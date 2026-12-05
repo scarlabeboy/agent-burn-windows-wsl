@@ -179,7 +179,7 @@ export const trayTone = (remaining: number): "ok" | "warn" | "danger" =>
 
 /**
  * The cause to give for a quota that could not be read in these sources, when the app knows it
- * (agent-burn.exe missing, a time limit, WSL that could not be listed). A failure of the CLI
+ * (ai-usage-radar-cli.exe missing, a time limit, WSL that could not be listed). A failure of the CLI
  * itself has none to give: the page then names the usual ones, a sign-in or the service.
  */
 export function quotaFailure(errors: (string | undefined)[]): string | undefined {

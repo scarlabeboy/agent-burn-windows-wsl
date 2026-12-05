@@ -7,14 +7,14 @@ import { PERIODS, type Period } from "./periods";
 import { wslSettings } from "./settingsHints";
 import { PALETTES, QUOTA_HARNESSES, type Detected, type Palette, type QuotaReading, type Settings, type TabId, type UsageReport } from "./types";
 
-/** Starts the error of a read when agent-burn.exe is missing; the page words it in its language. */
+/** Starts the error of a read when ai-usage-radar-cli.exe is missing; the page words it in its language. */
 export const CLI_MISSING = "cli-missing";
 
 /**
  * Starts the error of a CLI run that ended in failure (`run_to_file` in cli.rs). For a quota it
  * only means the quota was unavailable: no sign-in, or no answer from the service.
  */
-export const CLI_FAILED = "agent-burn exited with";
+export const CLI_FAILED = "ai-usage-radar-cli exited with";
 /** A quota read refused because the sign-in ended: the harness, this, then its date in ms (cli.rs). */
 export const SIGN_IN_ENDED = /^(claude|codex)-sign-in-ended:/;
 

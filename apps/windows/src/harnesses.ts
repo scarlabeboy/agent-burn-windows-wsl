@@ -1,4 +1,4 @@
-/** Every harness the Agent Burn CLI can read (`--agents`). */
+/** Every harness the CLI can read (`--agents`). */
 export const SUPPORTED_HARNESSES = [
   "amp",
   "claude",

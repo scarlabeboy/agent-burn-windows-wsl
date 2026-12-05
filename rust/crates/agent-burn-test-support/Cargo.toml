@@ -1,8 +1,0 @@
-[package]
-name = "agent-burn-test-support"
-version = "20.0.21"
-edition = "2024"
-publish = false
-
-[dependencies]
-assert_fs = "1"

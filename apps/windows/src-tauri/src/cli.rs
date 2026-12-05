@@ -16,11 +16,11 @@ use crate::sources;
 
 /// The whole run of one source: its preparation (WSL user, home, OpenCode copy) and the CLI.
 const TIMEOUT: Duration = Duration::from_secs(180);
-const TIMED_OUT: &str = "agent-burn timed out";
+const TIMED_OUT: &str = "ai-usage-radar-cli timed out";
 /// A run refused while an earlier preparation of the same distribution still hangs.
 const SHARE_STUCK: &str = "WSL files do not answer";
 const MAX_OUTPUT_BYTES: u64 = 16_000_000;
-const CLI_NAME: &str = "agent-burn.exe";
+const CLI_NAME: &str = "ai-usage-radar-cli.exe";
 
 pub fn hide_window(command: &mut Command) {
     #[cfg(windows)]
@@ -65,16 +65,16 @@ fn locate_cli() -> Result<PathBuf, String> {
         .find(|path| path.is_file())
         .ok_or_else(|| {
             if cfg!(debug_assertions) {
-                "agent-burn.exe not found. Build it with `cargo build -p agent-burn` in rust/, or set ABF_CLI."
+                "ai-usage-radar-cli.exe not found. Build it with `cargo build -p ai-usage-radar` in rust/, or set ABF_CLI."
                     .to_string()
             } else {
                 // A code: the page says it in its own language (`CLI_MISSING` in api.ts).
-                "cli-missing: agent-burn.exe is missing from the app folder.".to_string()
+                "cli-missing: ai-usage-radar-cli.exe is missing from the app folder.".to_string()
             }
         })
 }
 
-/// The CLI also reads an `agent-burn.json` it finds in the current folder, `~/.config/agent-burn/`
+/// The CLI also reads an `ai-usage-radar.json` it finds in the current folder, `~/.config/ai-usage-radar/`
 /// or the Claude folder, which can change its figures (`until`, `jq`, prices) without the app
 /// knowing. An explicit `--config` replaces that search; the null device never holds one, and a
 /// configuration that cannot be read is simply none.
@@ -96,7 +96,7 @@ fn cli_command(program: PathBuf, args: &[&str]) -> Command {
     let mut command = Command::new(program);
     command.args(args).args(NO_USER_CONFIG);
     if !CLAUDE_RENEW.load(Ordering::SeqCst) {
-        command.env("AGENT_BURN_NO_RENEW", "1");
+        command.env("AI_USAGE_RADAR_NO_RENEW", "1");
     }
     command
 }
@@ -144,11 +144,13 @@ fn apply_source(
 /// Variables of the Windows session the CLI reads to find a harness, its cache or a token. Set
 /// on Windows, they point at Windows data, which the Windows source already counts: a WSL
 /// source inherits none of them, and finds everything under the distribution's home instead.
-const WINDOWS_ONLY: [&str; 18] = [
+const WINDOWS_ONLY: [&str; 20] = [
     "CLAUDE_CONFIG_DIR",
     "XDG_CONFIG_HOME",
     "XDG_CACHE_HOME",
-    "AGENT_BURN_CACHE_DIR",
+    "AI_USAGE_RADAR_CACHE_DIR",
+    "AI_USAGE_RADAR_EXTRA_CLAUDE_DIRS",
+    "AI_USAGE_RADAR_EXTRA_CODEX_DIRS",
     "OPENCODE_DATA_DIR",
     "CURSOR_ACCESS_TOKEN",
     "GOOSE_PATH_ROOT",
@@ -247,8 +249,8 @@ pub struct ExtraFolders {
 /// usage, never sign-in, plan, quota or settings, so another account's never stands in.
 fn folder_kind(harness: &str) -> Option<(&'static str, &'static [&'static str])> {
     match harness {
-        "claude" => Some(("AGENT_BURN_EXTRA_CLAUDE_DIRS", &["projects"])),
-        "codex" => Some(("AGENT_BURN_EXTRA_CODEX_DIRS", &["sessions", "archived_sessions"])),
+        "claude" => Some(("AI_USAGE_RADAR_EXTRA_CLAUDE_DIRS", &["projects"])),
+        "codex" => Some(("AI_USAGE_RADAR_EXTRA_CODEX_DIRS", &["sessions", "archived_sessions"])),
         _ => None,
     }
 }
@@ -481,9 +483,9 @@ pub fn run_quota(harness: &str, distro: Option<&str>, force: bool) -> Result<Val
         locate_cli()?,
         &["harness", harness, "--json", "--no-color", "--no-offline"],
     );
-    command.env("AGENT_BURN_QUOTA_ONLY", "1");
+    command.env("AI_USAGE_RADAR_QUOTA_ONLY", "1");
     if force {
-        command.env("AGENT_BURN_FORCE_REFRESH", "1");
+        command.env("AI_USAGE_RADAR_FORCE_REFRESH", "1");
     }
     let deadline = Instant::now() + TIMEOUT;
     let (command, _snapshot) = prepared(command, distro, deadline)?;
@@ -672,8 +674,8 @@ fn run_to_file(
         .stdout(output_file)
         .stderr(Stdio::null())
         .spawn()
-        .map_err(|error| format!("could not start agent-burn: {error}"))?;
-    // The run ends with the app: a scan left running would keep agent-burn.exe locked and stop
+        .map_err(|error| format!("could not start ai-usage-radar-cli: {error}"))?;
+    // The run ends with the app: a scan left running would keep ai-usage-radar-cli.exe locked and stop
     // an update from replacing it. Outside the job it still runs, as before.
     #[cfg(windows)]
     if let Some(job) = crate::job::app_job() {
@@ -692,17 +694,17 @@ fn run_to_file(
     };
     if !status.success() {
         // The page recognises this start (`CLI_FAILED` in api.ts).
-        return Err(format!("agent-burn exited with {status}"));
+        return Err(format!("ai-usage-radar-cli exited with {status}"));
     }
     let size = fs::metadata(output_path)
         .map_err(|error| error.to_string())?
         .len();
     if size > MAX_OUTPUT_BYTES {
-        return Err("agent-burn output is too large".to_string());
+        return Err("ai-usage-radar-cli output is too large".to_string());
     }
     let bytes = fs::read(output_path).map_err(|error| error.to_string())?;
     serde_json::from_slice(&bytes)
-        .map_err(|_| "agent-burn returned an unsupported report".to_string())
+        .map_err(|_| "ai-usage-radar-cli returned an unsupported report".to_string())
 }
 
 #[cfg(test)]
@@ -1079,7 +1081,7 @@ mod tests {
 
     #[test]
     fn every_run_leaves_out_the_user_configuration() {
-        let command = cli_command(PathBuf::from("agent-burn.exe"), &["summary", "--json"]);
+        let command = cli_command(PathBuf::from("ai-usage-radar-cli.exe"), &["summary", "--json"]);
         let args: Vec<_> = command.get_args().map(|arg| arg.to_string_lossy().into_owned()).collect();
         assert_eq!(args, ["summary", "--json", "--config", "NUL"]);
     }
@@ -1087,9 +1089,9 @@ mod tests {
     #[test]
     fn claude_token_renewal_is_off_unless_the_setting_allows_it() {
         let no_renew = || {
-            cli_command(PathBuf::from("agent-burn.exe"), &["summary", "--json"])
+            cli_command(PathBuf::from("ai-usage-radar-cli.exe"), &["summary", "--json"])
                 .get_envs()
-                .any(|(name, value)| name == "AGENT_BURN_NO_RENEW" && value == Some(std::ffi::OsStr::new("1")))
+                .any(|(name, value)| name == "AI_USAGE_RADAR_NO_RENEW" && value == Some(std::ffi::OsStr::new("1")))
         };
         assert!(no_renew(), "off by default");
         set_claude_renew(true);
@@ -1105,7 +1107,7 @@ mod tests {
     fn a_wsl_run_inherits_no_windows_harness_location() {
         let home = r"\\wsl.localhost\Ubuntu\home\user";
         let value_of = |has_claude: bool, name: &str| {
-            let mut command = Command::new("agent-burn.exe");
+            let mut command = Command::new("ai-usage-radar-cli.exe");
             point_at_wsl(&mut command, home, has_claude);
             command
                 .get_envs()

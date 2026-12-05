@@ -288,7 +288,7 @@ export const fr = {
     updateTitle: "Voir les nouveautés avant d'installer",
     installing: (percent?: number) => `Mise à jour${percent !== undefined ? ` · ${percent} %` : "…"}`,
     /** The app's folder has lost the CLI (said by the Rust side as a code). */
-    cliMissing: "agent-burn.exe est absent du dossier de l'application : réinstallez-la (un antivirus a pu le supprimer).",
+    cliMissing: "ai-usage-radar-cli.exe est absent du dossier de l'application : réinstallez-la (un antivirus a pu le supprimer).",
   },
   views: {
     wholePeriod: "Sur toute la période",

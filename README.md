@@ -103,8 +103,9 @@ release.
 - its settings and history in `%LOCALAPPDATA%\dev.scarlabeboy.aiusageradar`;
 - short-lived scan files in `%TEMP%\ai-usage-radar`, and the installer of each update in
   `%TEMP%\ai-usage-radar\updates`, emptied at the next launch;
-- the CLI's cache of the last Claude quota reading, `~/.cache/agent-burn/claude-usage.json`,
-  in your Windows user folder and in the home folder of each WSL distribution it reads;
+- the CLI's cache of the last Claude quota reading, `~/.cache/ai-usage-radar/claude-usage.json`,
+  in your Windows user folder and in the home folder of each WSL distribution it reads (up to
+  0.9.1 it was `~/.cache/agent-burn`, left as it is);
 - only if you turn on "Renew the Claude Code sign-in", the renewed sign-in in
   `~/.claude/.credentials.json`, on Windows and in each WSL distribution it reads;
 - only if you turn on "Start with Windows", an entry in your user's startup programs (never

@@ -29,7 +29,7 @@ async fn set_wsl_keepalive(enabled: bool) {
     let _ = tauri::async_runtime::spawn_blocking(keepalive::ensure).await;
 }
 
-/// Run the Agent Burn CLI for one source and return its JSON report.
+/// Run the CLI for one source and return its JSON report.
 /// `distro` is `None` for native Windows, or a WSL distribution name.
 #[tauri::command]
 async fn load_usage(

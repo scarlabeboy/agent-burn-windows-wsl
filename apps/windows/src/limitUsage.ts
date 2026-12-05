@@ -1,6 +1,6 @@
 /**
  * How much of the weekly Codex limit each day consumed, split by product surface and by model.
- * It comes from the ChatGPT usage dashboard through `agent-burn harness codex`, so it covers the
+ * It comes from the ChatGPT usage dashboard through `ai-usage-radar-cli harness codex`, so it covers the
  * whole account: the CLI, the desktop app, the IDE extension and the rest, on every device.
  */
 import { t } from "./i18n";

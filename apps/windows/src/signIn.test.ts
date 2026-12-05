@@ -14,7 +14,7 @@ const reading = (signInEndsAt?: number): QuotaReading => ({
 
 test("an ended sign-in is read from the quota error, with its date", () => {
   assert.equal(signInEndedAt("claude-sign-in-ended:1764356310000"), 1_764_356_310_000);
-  assert.equal(signInEndedAt("agent-burn exited with exit code: 1"), undefined);
+  assert.equal(signInEndedAt("ai-usage-radar-cli exited with exit code: 1"), undefined);
   assert.equal(signInEndedAt("claude-sign-in-ended:soon"), undefined);
   assert.equal(signInEndedAt("claude-sign-in-ended:-1"), undefined);
   assert.equal(signInEndedAt("claude-sign-in-ended:9000000000000000"), undefined);
@@ -79,7 +79,7 @@ test("an expired sign-in is the cause only when every source was refused for it"
   assert.equal(allSignInEnded([ended]), true);
   assert.equal(allSignInEnded([ended, ended]), true);
   // Another failure, a source not answered yet, or no source at all: the cause is not certain.
-  assert.equal(allSignInEnded([ended, "agent-burn exited with exit code: 1"]), false);
+  assert.equal(allSignInEnded([ended, "ai-usage-radar-cli exited with exit code: 1"]), false);
   assert.equal(allSignInEnded([ended, undefined]), false);
   assert.equal(allSignInEnded([]), false);
 });

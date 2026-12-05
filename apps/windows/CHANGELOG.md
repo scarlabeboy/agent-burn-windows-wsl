@@ -6,6 +6,26 @@ app shows before installing an update (`scripts/prepare-release.ps1`). Only `###
 Improvements, Fixes, Removed) and an `#### Français` block (Nouveautés, Améliorations,
 Corrections, Retiré); the app shows the block of its language. Older sections are French only.
 
+## 0.9.2
+
+#### English
+
+### Improvements
+- The reading tool that comes with the app is now called ai-usage-radar-cli.exe, like the app (it was agent-burn.exe). The update removes the old file. If your antivirus has an exception for agent-burn.exe, set it on the new name or on the app folder.
+- Its cache of the last Claude quota reading moves to the ai-usage-radar folder of ~/.cache. The old agent-burn folder there is left as it is and can be deleted.
+
+### Fixes
+- Extra Claude Code or Codex folders set by a Windows environment variable are no longer counted a second time under each WSL distribution.
+
+#### Français
+
+### Améliorations
+- L'outil de lecture fourni avec l'application s'appelle maintenant ai-usage-radar-cli.exe, comme elle (avant agent-burn.exe). La mise à jour supprime l'ancien fichier. Si votre antivirus a une exception pour agent-burn.exe, mettez-la sur le nouveau nom ou sur le dossier de l'application.
+- Son cache de la dernière lecture du quota Claude passe dans le dossier ai-usage-radar de ~/.cache. L'ancien dossier agent-burn qui s'y trouve reste tel quel et peut être supprimé.
+
+### Corrections
+- Les dossiers Claude Code ou Codex supplémentaires indiqués par une variable d'environnement Windows ne sont plus comptés une seconde fois dans chaque distribution WSL.
+
 ## 0.9.1
 
 #### English
