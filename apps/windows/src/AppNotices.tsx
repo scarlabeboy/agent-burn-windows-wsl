@@ -1,7 +1,8 @@
 import { useMemo, useSyncExternalStore } from "react";
 import { getVersion, subscribe, weeklyCycles } from "./archive";
+import type { CopyIssue } from "./devices";
 import { errorText } from "./errors";
-import { t } from "./i18n";
+import { locale, t } from "./i18n";
 import { LimitUsageChart, ReadingLimitChart } from "./LimitUsageChart";
 import { limitDays } from "./limitDays";
 import type { LimitUsageDay } from "./limitUsage";
@@ -97,6 +98,30 @@ export function SignInNotices({ alerts, nowMs }: { alerts: SignInAlert[]; nowMs:
           </div>
         );
       })}
+    </>
+  );
+}
+
+/** When a device's copy was made, to the minute. */
+export const formatCopiedAt = (ms: number) =>
+  new Intl.DateTimeFormat(locale(), { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(ms);
+
+/** What is wrong with a device's copy, with what to do. */
+export const copyIssueText = (name: string, issue: CopyIssue) =>
+  issue.kind === "late"
+    ? t().app.deviceLate(name, formatCopiedAt(issue.copiedAt))
+    : t().app.deviceProblem(name, issue.problem, errorText(issue.problem));
+
+/** The other devices shown whose copy is late or could not be read, each named. */
+export function DeviceNotices({ issues }: { issues: { name: string; issue: CopyIssue }[] }) {
+  return (
+    <>
+      {issues.map(({ name, issue }) => (
+        <div key={name} className="notice notice-flag warn">
+          <Glyph kind={issue.kind === "late" ? "clock" : "alert"} size={16} />
+          <span>{copyIssueText(name, issue)}</span>
+        </div>
+      ))}
     </>
   );
 }

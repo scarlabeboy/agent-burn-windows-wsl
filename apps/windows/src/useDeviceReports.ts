@@ -1,17 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { loadDeviceFiles, loadDeviceUsage } from "./api";
 import { cacheReport, keepDeviceDays, setDeviceDays } from "./archive";
-import { deviceData, deviceOf, deviceSource, type Device } from "./devices";
+import { deviceData, deviceOf, deviceSource, type Device, type DeviceCopy } from "./devices";
 import { loadedAtOf, reportOf } from "./sourceState";
 import type { SourceState, UsageReport } from "./types";
-
-/** What is known of the last copy of a device. */
-export interface DeviceCopy {
-  /** When the copy was made, as far as its files tell (null: unknown). */
-  copiedAt: number | null;
-  /** Why the last read failed, until one works: an error code (`device-…`) or a message. */
-  problem?: string;
-}
 
 /** A source with days kept but no report saved: its days still count. */
 const EMPTY_REPORT: UsageReport = { agents: [], daily: [], models: [], totals: { totalCost: 0, totalTokens: 0 } };

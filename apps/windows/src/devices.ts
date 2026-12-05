@@ -157,3 +157,20 @@ export function deviceData(deviceId: string, files: DeviceFiles): DeviceData {
 
 /** Whether a copy made at `copiedAt` is late at `now`; an unknown date is not said to be. */
 export const isLate = (copiedAt: number | null, now: number) => copiedAt !== null && now - copiedAt > STALE_MS;
+
+/** What is known of the last copy of a device (see useDeviceReports). */
+export interface DeviceCopy {
+  /** When the copy was made, as far as its files tell (null: unknown). */
+  copiedAt: number | null;
+  /** Why the last read failed, until one works: an error code (`device-…`) or a message. */
+  problem?: string;
+}
+
+/** What the page and the side bar flag about a device: its last read failed, or its copy is late. */
+export type CopyIssue = { kind: "problem"; problem: string } | { kind: "late"; copiedAt: number };
+
+export function copyIssue(copy: DeviceCopy | undefined, now: number): CopyIssue | undefined {
+  if (!copy) return undefined;
+  if (copy.problem !== undefined) return { kind: "problem", problem: copy.problem };
+  return copy.copiedAt !== null && isLate(copy.copiedAt, now) ? { kind: "late", copiedAt: copy.copiedAt } : undefined;
+}

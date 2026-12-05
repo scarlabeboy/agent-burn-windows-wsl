@@ -46,6 +46,21 @@ export const en: Strings = {
     emptyWhereAll: "on any device",
     emptyWhereDevice: (name: string) => `on ${name}`,
     deviceNoDetail: "the copies of another computer only keep its last full report.",
+    copiedOn: (date: string) => `copied ${date}`,
+    deviceLate: (name: string, date: string) =>
+      `${name}: last copied ${date}, more than 2 days ago. Its figures stop there; copy its files to its folder again.`,
+    deviceProblem: (name: string, problem: string, detail: string) =>
+      `${name}: ${
+        problem.includes("device-not-found")
+          ? "no copy found in its folder."
+          : problem.includes("device-unknown-format")
+            ? "copy of an unknown format; update both apps."
+            : problem.includes("device-too-large")
+              ? "a file of the copy is over 20 MB."
+              : problem.includes("device-unreadable")
+                ? "the copy could not be read."
+                : `the copy could not be read (${detail}).`
+      } The figures shown are those of the last read that worked.`,
     noUsageData: (agent: string) => `No usage data for ${agent} in this environment.`,
     emptyPeriod: (period: string, harness?: string) =>
       `No ${harness ? `${harness} ` : ""}usage in the period “${period}”. Choose another period at the top right.`,

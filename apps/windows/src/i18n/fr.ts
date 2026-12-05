@@ -47,6 +47,22 @@ export const fr = {
     emptyWhereAll: "sur aucun appareil",
     emptyWhereDevice: (name: string) => `sur ${name}`,
     deviceNoDetail: "les copies d'un autre PC ne gardent que son dernier rapport complet.",
+    copiedOn: (date: string) => `copie du ${date}`,
+    deviceLate: (name: string, date: string) =>
+      `${name} : dernière copie du ${date}, il y a plus de 2 jours. Ses chiffres s'arrêtent là ; refaites une copie dans son dossier.`,
+    /** `detail`: the error in words, for a cause without a text of its own. */
+    deviceProblem: (name: string, problem: string, detail: string): string =>
+      `${name} : ${
+        problem.includes("device-not-found")
+          ? "copie introuvable dans son dossier."
+          : problem.includes("device-unknown-format")
+            ? "copie d'un format inconnu ; mettez à jour les deux applications."
+            : problem.includes("device-too-large")
+              ? "un fichier de la copie dépasse 20 Mo."
+              : problem.includes("device-unreadable")
+                ? "la copie n'a pas pu être lue."
+                : `la copie n'a pas pu être lue (${detail}).`
+      } Les chiffres affichés sont ceux de la dernière lecture réussie.`,
     noUsageData: (agent: string) => `Aucune donnée d'usage pour ${agent} dans cet environnement.`,
     emptyPeriod: (period: string, harness?: string) =>
       `Aucun usage${harness ? ` de ${harness}` : ""} sur la période « ${period} ». Choisissez une autre période en haut à droite.`,

@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { readPeriod, readSeen, readStoredSelection, setAppLogo, writePeriod, writeSeen, writeSelection, writeSettings } from "./api";
-import { EmptyPeriod, LimitUsageSection, Pending, QuotaMissing, ReadingLimitSection, SignInNotices, noUsage } from "./AppNotices";
+import { DeviceNotices, EmptyPeriod, LimitUsageSection, Pending, QuotaMissing, ReadingLimitSection, SignInNotices, copyIssueText, formatCopiedAt, noUsage } from "./AppNotices";
 import { totalBreakdown } from "./aggregate";
 import { archivedDays } from "./archive";
 import { hasUsage } from "./dailyArchive";
-import { deviceOf } from "./devices";
+import { copyIssue, deviceOf } from "./devices";
 import { EmptyState } from "./EmptyState";
 import { errorText } from "./errors";
 import { SUBSCRIPTIONS, SUPPORTED_HARNESSES, disabledHarnesses, groupHarnesses, scanAgents } from "./harnesses";
@@ -511,11 +511,27 @@ export default function App({ initialSettings, onThemeChange }: {
     return result;
   }, [states, sourceIds, allDeviceIds, disabledKey, navRange?.since, navRange?.until]);
   const costOf = (ids: string[]) => ids.reduce((sum, id) => sum + (costs.get(id) ?? 0), 0);
+  // A device whose copy is late or could not be read: flagged on its line, and on the page that
+  // shows it (alone, or with every device).
+  const issueOf = (deviceId: string) => copyIssue(deviceReports.copies[deviceId], nowMs);
   const deviceEntries: DeviceEntry[] = devices.map((device) => {
     const ids = deviceIds[device.id] ?? [];
     const wsl = ids.find((id) => id.includes(":wsl:"));
-    return { device, cost: costOf(ids), wsl: wsl?.slice(wsl.indexOf(":wsl:") + 5) };
+    const issue = issueOf(device.id);
+    return {
+      device,
+      cost: costOf(ids),
+      wsl: wsl?.slice(wsl.indexOf(":wsl:") + 5),
+      flag: issue && copyIssueText(device.name, issue),
+    };
   });
+  const shownIssues = devices
+    .filter((device) => choice.kind === "all" || (choice.kind === "device" && choice.device.id === device.id))
+    .flatMap((device) => {
+      const issue = issueOf(device.id);
+      return issue ? [{ name: device.name, issue }] : [];
+    });
+  const copiedAt = choice.kind === "device" ? deviceReports.copies[choice.device.id]?.copiedAt : undefined;
 
   const header = showSettings ? (
     <div className="page-head">
@@ -546,6 +562,7 @@ export default function App({ initialSettings, onThemeChange }: {
                 ? `WSL · ${activeDistro?.name ?? ""}`
                 : text.app.subWindows}{" "}
         · {periodLabel(effectivePeriod)}
+        {copiedAt != null && ` · ${text.app.copiedOn(formatCopiedAt(copiedAt))}`}
         {period === "rtd" && effectivePeriod === "all" && text.app.rtdNote}
       </p>
     </div>
@@ -641,13 +658,17 @@ export default function App({ initialSettings, onThemeChange }: {
               detectedPlans={detectedPlans}
             />
           ) : !report ? (
-            stoppedNames.length > 0 && !pendingState ? (
+            // A device never read: what went wrong rather than a read that never ends.
+            choice.kind === "device" && shownIssues.length > 0 ? (
+              <DeviceNotices issues={shownIssues} />
+            ) : stoppedNames.length > 0 && !pendingState ? (
               <div className="notice">{text.app.wslOffNoData(stoppedNames.join(", "))}</div>
             ) : (
               <Pending state={pendingState} label={pendingLabel} />
             )
           ) : (
             <Page>
+              <DeviceNotices issues={shownIssues} />
               {staleNames.length > 0 && <div className="notice">{text.app.wslOffStale(staleNames.join(", "))}</div>}
               {unreadNames.length > 0 && <div className="notice">{text.app.wslOffNoData(unreadNames.join(", "))}</div>}
               {activeIds.length > 1 && localParts.length < activeIds.length - stoppedNames.length && (

@@ -22,12 +22,22 @@ export interface DeviceEntry {
   cost: number;
   /** Its WSL distribution, when it has one: its Windows and WSL parts can then be chosen apart. */
   wsl?: string;
+  /** What is wrong with its copy (late, or not read), flagged by a clock beside its name. */
+  flag?: string;
 }
 
 /** The fold of "Other devices", kept for the next launch with the settings sections' folds. */
 const DEVICES_FOLD = "sidebar-devices";
 
 const usd = (cost: number | undefined) => (cost !== undefined ? formatUsd(cost) : "");
+
+/** An orange clock beside a device's name, as for a sign-in to renew; its text says what is wrong. */
+const CopyFlag = ({ text }: { text: string }) => (
+  <span className="nav-flag warn" title={text}>
+    <Glyph kind="clock" size={13} />
+    <span className="sr-only">{text}</span>
+  </span>
+);
 
 /**
  * The side bar: the devices (every device, the other ones, this computer and its environments),
@@ -92,6 +102,10 @@ export function Sidebar({
     setFolded(!folded);
   };
   const chosen = choice.kind === "device" ? choice.device : undefined;
+  const flagged = devices
+    .map((entry) => entry.flag)
+    .filter(Boolean)
+    .join(" ");
   const envButton = (id: TabId, label: string) => (
     <button
       key={id}
@@ -159,10 +173,12 @@ export function Sidebar({
               </span>
               <span className="nav-line nav-quota nav-fold-note" title={chosen?.name}>
                 {folded && chosen ? chosen.name : text.app.deviceCount(devices.length)}
+                {/* Folded, the group says that one of its devices needs a look. */}
+                {folded && flagged && <CopyFlag text={flagged} />}
               </span>
             </button>
             {!folded &&
-              devices.map(({ device, cost, wsl }) => {
+              devices.map(({ device, cost, wsl, flag }) => {
                 const here = choice.kind === "device" && choice.device.id === device.id;
                 const part = here ? choice.part : undefined;
                 return (
@@ -175,6 +191,7 @@ export function Sidebar({
                       <span className="nav-label" title={device.name}>
                         {device.name}
                       </span>
+                      {flag && <CopyFlag text={flag} />}
                       <span className="nav-value">{usd(cost)}</span>
                     </button>
                     {/* Its two parts only while it is chosen: the list stays short. */}

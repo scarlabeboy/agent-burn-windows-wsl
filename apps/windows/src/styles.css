@@ -291,12 +291,15 @@ button { cursor: pointer; }
 /* A device: its name at the left and its total at the right, like the pages below. */
 .nav.env.device { justify-content: flex-start; gap: 8px; }
 .nav.env.device .nav-icon { width: 18px; }
-.nav.env.device .nav-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.nav.env.device .nav-label { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.nav.env.device .nav-value { margin-left: auto; }
 .nav.env.device .nav-line { gap: 8px; }
 .nav.env.device.sub { gap: 2px; }
 /* Under "Other devices": how many there are, or, folded, the one chosen inside. */
 .nav-fold-note { padding-left: 26px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nav.on .nav-fold-note { color: inherit; }
+/* Beside a device's name, outside it: a long name is cut, never its clock. */
+.nav.env.device > .nav-flag { margin-left: -4px; }
 .nav-chevron { color: var(--muted); font-size: 12px; }
 .nav.on .nav-chevron { color: inherit; }
 /* The other devices sit under their group's line. */

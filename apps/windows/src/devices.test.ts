@@ -4,6 +4,7 @@ import { test } from "node:test";
 import {
   STALE_MS,
   UNKNOWN_FORMAT,
+  copyIssue,
   deviceData,
   deviceOf,
   deviceSource,
@@ -148,4 +149,16 @@ test("a copy older than two days is late", () => {
   assert.ok(!isLate(now - STALE_MS, now));
   assert.ok(isLate(now - STALE_MS - 1, now));
   assert.ok(!isLate(null, now), "an unknown date is not said to be late");
+});
+
+test("a failed read is flagged before a late copy, and a fresh copy not at all", () => {
+  const now = Date.UTC(2026, 11, 5);
+  assert.equal(copyIssue(undefined, now), undefined);
+  assert.equal(copyIssue({ copiedAt: now - 3600_000 }, now), undefined);
+  assert.equal(copyIssue({ copiedAt: null }, now), undefined);
+  assert.deepEqual(copyIssue({ copiedAt: now - STALE_MS - 1 }, now), { kind: "late", copiedAt: now - STALE_MS - 1 });
+  assert.deepEqual(copyIssue({ copiedAt: now - STALE_MS - 1, problem: "device-not-found" }, now), {
+    kind: "problem",
+    problem: "device-not-found",
+  });
 });
