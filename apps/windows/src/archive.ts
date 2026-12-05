@@ -268,8 +268,25 @@ function recordDaily(sourceId: string, report: UsageReport) {
   save("daily-metrics");
 }
 
+/**
+ * The days of another computer's sources, read from its own files at each refresh: kept in memory
+ * only, never saved here (its file already is its history). Keyed `device:<id>:…`.
+ */
+const deviceDays: Record<string, DayStore> = {};
+
+/** Replaces the days of one device with those just read (an empty record forgets them). */
+export function setDeviceDays(deviceId: string, days: Record<string, DayStore>) {
+  for (const key of Object.keys(deviceDays)) if (key.startsWith(`device:${deviceId}:`)) delete deviceDays[key];
+  Object.assign(deviceDays, days);
+}
+
+/** Forgets the days of the devices no longer listed. */
+export function keepDeviceDays(deviceIds: string[]) {
+  for (const key of Object.keys(deviceDays)) if (!deviceIds.includes(key.split(":")[1])) delete deviceDays[key];
+}
+
 /** The archived days of one source, to add back what its harnesses no longer report. */
-export const archivedDays = (sourceId: string): DayStore => daily.sources[sourceId] ?? {};
+export const archivedDays = (sourceId: string): DayStore => daily.sources[sourceId] ?? deviceDays[sourceId] ?? {};
 
 const endMinuteOf = (windowMinutes: number, startMs: number) =>
   Math.round((startMs + windowMinutes * 60_000) / 60_000);

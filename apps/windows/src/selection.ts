@@ -1,0 +1,64 @@
+import type { Device } from "./devices";
+import type { TabId } from "./types";
+
+/**
+ * What the side bar has chosen, kept from one launch to the next: every device, this computer or
+ * one of its two parts, another device or one of its two parts (`device:<id>:windows`, `…:wsl`).
+ */
+export type Selection = TabId | "all" | `device:${string}`;
+
+const DEVICE_SELECTION = /^device:[a-z0-9]{8}(:windows|:wsl)?$/;
+
+/** A stored selection, or null for one this version does not know. */
+export function readSelection(raw: string | null): Selection | null {
+  if (raw === "windows" || raw === "wsl" || raw === "computer" || raw === "all") return raw;
+  return raw !== null && DEVICE_SELECTION.test(raw) ? (raw as Selection) : null;
+}
+
+/** The selection as it applies now: a device removed since, or "all" without any device, falls back to this computer. */
+export type Choice =
+  | { kind: "all" }
+  | { kind: "this"; tab: TabId }
+  | { kind: "device"; device: Device; part?: "windows" | "wsl" };
+
+export function choiceOf(selection: Selection | null, devices: Device[], hasWsl: boolean): Choice {
+  if (selection === "all" && devices.length > 0) return { kind: "all" };
+  if (selection?.startsWith("device:")) {
+    const [, id, part] = selection.split(":");
+    const device = devices.find((entry) => entry.id === id);
+    // Only another Windows computer has two parts; a Hermes server has none.
+    if (device) {
+      const split = device.kind === "windows" && (part === "windows" || part === "wsl") ? part : undefined;
+      return split ? { kind: "device", device, part: split } : { kind: "device", device };
+    }
+  }
+  const tab = selection === "windows" || selection === "wsl" ? selection : "computer";
+  // Windows alone when WSL is off or absent.
+  return { kind: "this", tab: hasWsl ? tab : "windows" };
+}
+
+/**
+ * The sources shown for a choice. `thisIds`: this computer's sources; `activeWsl`: the
+ * distribution chosen on this computer; `deviceIds`: the sources found for each other device.
+ */
+export function idsOf(
+  choice: Choice,
+  thisIds: string[],
+  activeWsl: string | undefined,
+  deviceIds: Record<string, string[]>,
+): string[] {
+  if (choice.kind === "all") return [...thisIds, ...Object.values(deviceIds).flat()];
+  if (choice.kind === "device") {
+    const ids = deviceIds[choice.device.id] ?? [];
+    if (choice.part === "windows") return ids.filter((id) => id.endsWith(":windows"));
+    if (choice.part === "wsl") return ids.filter((id) => id.includes(":wsl:"));
+    return ids;
+  }
+  if (choice.tab === "windows") return ["windows"];
+  if (choice.tab === "wsl") return activeWsl ? [`wsl:${activeWsl}`] : [];
+  return thisIds;
+}
+
+/** Whether a selection points at `choice`'s device, or one of its parts. */
+export const isDeviceChoice = (choice: Choice, deviceId: string) =>
+  choice.kind === "device" && choice.device.id === deviceId;

@@ -28,6 +28,8 @@ export function useUsageReports({
   refresh: (queue?: boolean) => void;
   refreshRef: MutableRefObject<(queue?: boolean) => void>;
   nextScan: number;
+  /** Counts the automatic scans, for what is read again with them (other devices). */
+  autoScans: number;
   /** The last scan of a source read now had to use the built-in prices. */
   pricingFallback: boolean;
 } {
@@ -138,6 +140,7 @@ export function useUsageReports({
   // Automatic scans. Changing their interval only resets the timer: it does not scan.
   // The time of the next one is kept for the status bar (0: none planned).
   const [nextScan, setNextScan] = useState(0);
+  const [autoScans, setAutoScans] = useState(0);
   useEffect(() => {
     if (!archiveReady) return;
     if (settings.refreshMinutes <= 0) {
@@ -148,11 +151,12 @@ export function useUsageReports({
     setNextScan(Date.now() + every);
     const timer = setInterval(() => {
       refreshRef.current();
+      setAutoScans((count) => count + 1);
       setNextScan(Date.now() + every);
     }, every);
     return () => clearInterval(timer);
   }, [archiveReady, settings.refreshMinutes]);
 
   const pricingFallback = !settings.offline && readableIds.some((id) => fallbacks[id]);
-  return { states, archiveReady, refresh, refreshRef, nextScan, pricingFallback };
+  return { states, archiveReady, refresh, refreshRef, nextScan, autoScans, pricingFallback };
 }

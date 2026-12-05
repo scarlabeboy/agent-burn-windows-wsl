@@ -5,8 +5,9 @@ import { isLang } from "./i18n";
 import type { LimitUsageDay } from "./limitUsage";
 import { readMultiAccount } from "./multiAccount";
 import { PERIODS, type Period } from "./periods";
+import { readSelection, type Selection } from "./selection";
 import { wslSettings } from "./settingsHints";
-import { PALETTES, QUOTA_HARNESSES, type Detected, type Palette, type QuotaReading, type Settings, type TabId, type UsageReport } from "./types";
+import { PALETTES, QUOTA_HARNESSES, type Detected, type Palette, type QuotaReading, type Settings, type UsageReport } from "./types";
 
 /** Starts the error of a read when ai-usage-radar-cli.exe is missing; the page words it in its language. */
 export const CLI_MISSING = "cli-missing";
@@ -228,22 +229,22 @@ export function writeFolded(id: string, folded: boolean) {
   }
 }
 
+// Named after the environment tab it held before other devices: that choice stays valid.
 const TAB_KEY = "abf.tab";
 
-export function readTab(): TabId | null {
+export function readStoredSelection(): Selection | null {
   try {
-    const raw = localStorage.getItem(TAB_KEY);
-    return raw === "windows" || raw === "wsl" || raw === "computer" ? raw : null;
+    return readSelection(localStorage.getItem(TAB_KEY));
   } catch {
     return null;
   }
 }
 
-export function writeTab(tab: TabId) {
+export function writeSelection(selection: Selection) {
   try {
-    localStorage.setItem(TAB_KEY, tab);
+    localStorage.setItem(TAB_KEY, selection);
   } catch {
-    // The start tab simply is not remembered.
+    // The start selection simply is not remembered.
   }
 }
 

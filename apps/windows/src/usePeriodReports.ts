@@ -1,15 +1,26 @@
 import { useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import type { DataFolders } from "./dataFolders";
 import { mergeReports, withoutHarnesses } from "./aggregate";
-import { loadUsage } from "./api";
+import { loadDeviceUsage, loadUsage } from "./api";
 import { archivedDays } from "./archive";
-import { withArchive } from "./dailyArchive";
+import { withArchive, type DayStore } from "./dailyArchive";
 import { SUBSCRIPTIONS } from "./harnesses";
 import { compactDate, filterReport, isoDate, rangeFor, type DateRange, type Period } from "./periods";
 import type { QuotaCard } from "./quota";
 import { OVERVIEW } from "./Sidebar";
 import { loadedAtOf, reportOf } from "./sourceState";
 import type { Detected, ModelPricing, SourceState, UsageReport } from "./types";
+
+/**
+ * One source's report over a range (null: all time), as every total of the app counts it: its
+ * last report filtered locally, without the harnesses turned off, plus the days only the daily
+ * archive still has.
+ */
+export function sourceReport(base: UsageReport, days: DayStore, disabled: string[], range: DateRange | null): UsageReport {
+  // A harness turned off since this report was read (a stopped WSL keeps it) stays out.
+  const current = withoutHarnesses(base, disabled);
+  return withArchive(range ? filterReport(current, range) : current, days, disabled, range ?? undefined);
+}
 
 /**
  * The reports of the chosen period for the open tab and page. Totals and daily series are
@@ -34,6 +45,9 @@ export function usePeriodReports({
   offline,
   agentsToScan,
   folders,
+  hermesFolders,
+  noDetailText,
+  labelsKey,
   setPricing,
 }: {
   period: Period;
@@ -54,6 +68,12 @@ export function usePeriodReports({
   agentsToScan: string[] | undefined;
   /** Extra data folders read on Windows (Settings › Data folders). */
   folders: DataFolders | undefined;
+  /** The folder of each Hermes device, by its source: its period detail is a scan of its copy. */
+  hermesFolders: Record<string, string>;
+  /** Why another computer's sources have no period detail: its files only hold its last report. */
+  noDetailText: string;
+  /** Changes when a source is renamed. */
+  labelsKey: string;
   setPricing: Dispatch<SetStateAction<Record<string, ModelPricing>>>;
 }) {
   // Per-model detail of a period, with when it was asked for: it is only used while no scan of
@@ -91,16 +111,16 @@ export function usePeriodReports({
         const base = reportOf(states[id]);
         if (!base) return [];
         // Days a harness no longer reports (old logs purged) come back from the daily archive.
-        // A harness turned off since this report was read (a stopped WSL keeps it) stays out.
-        const current = withoutHarnesses(base, disabled);
-        const report = withArchive(range ? filterReport(current, range) : current, archivedDays(id), disabled, range ?? undefined);
-        return [{ id, label: label(id), report }];
+        return [{ id, label: label(id), report: sourceReport(base, archivedDays(id), disabled, range) }];
       });
   const localReportFor = (range: DateRange | null) => {
     const parts = localPartsFor(range);
     return parts.length ? mergeReports(parts.map((part) => part.report)) : undefined;
   };
-  const localParts = useMemo(() => localPartsFor(range), [activeKey, states, rangeSince, rangeUntil, disabledKey]);
+  const localParts = useMemo(
+    () => localPartsFor(range),
+    [activeKey, states, rangeSince, rangeUntil, disabledKey, labelsKey],
+  );
   const localReport = useMemo(
     () => (localParts.length ? mergeReports(localParts.map((part) => part.report)) : undefined),
     [localParts],
@@ -150,12 +170,20 @@ export function usePeriodReports({
     () => !!range && localParts.some((part) => currentDetail(part.id, detailKey(part.id))?.pricingFallback === true),
     [localParts, details, states, rangeSince, rangeUntil, detailScope],
   );
-  const detailError = activeKey
-    .split(",")
-    .map((id) => detailErrors[detailKey(id)])
-    .find(Boolean);
+  // Another AI Usage Radar's files only hold its last full report: no per-model detail of a period.
+  const noDetail = !!range && activeKey.split(",").some((id) => id.startsWith("device:") && !hermesFolders[id]);
+  const detailError =
+    activeKey
+      .split(",")
+      .map((id) => detailErrors[detailKey(id)])
+      .find(Boolean) ?? (noDetail ? noDetailText : undefined);
 
   const detailReads = useRef(new Set<string>());
+  const hermesKey = JSON.stringify(hermesFolders);
+  // A Hermes copy read again makes its detail stale, as a scan of this computer's sources does.
+  const hermesReadKey = Object.keys(hermesFolders)
+    .map((id) => loadedAtOf(states[id]))
+    .join(",");
   const [detailRetry, setDetailRetry] = useState(0);
   // The detail waits for a scan to end, failed or not: a failed scan still lets it be asked.
   const scanningKey = activeIds.filter((id) => states[id]?.status === "loading").join(",");
@@ -163,7 +191,8 @@ export function usePeriodReports({
     if (!rangeSince || !archiveReady) return;
     let cancelled = false;
     void (async () => {
-      for (const id of activeKey.split(",").filter((entry) => entry && readableKey.split(",").includes(entry))) {
+      const detailed = (id: string) => readableKey.split(",").includes(id) || hermesFolders[id] !== undefined;
+      for (const id of activeKey.split(",").filter((entry) => entry && detailed(entry))) {
         if (cancelled) return;
         const key = `${id}|${rangeSince}|${rangeUntil ?? ""}|${detailScope}`;
         // Asked again after each scan of the source, so per-model figures follow the totals.
@@ -174,14 +203,19 @@ export function usePeriodReports({
         detailReads.current.add(key);
         const requestedAt = Date.now();
         try {
-          const { pricing: nextPricing, ...detail } = await loadUsage(
-            id === "windows" ? null : id.slice(4),
-            offline,
-            false,
-            { since: compactDate(rangeSince), until: rangeUntil ? compactDate(rangeUntil) : undefined },
-            detailScope === "*" ? agentsToScan : [detailScope],
-            folders,
-          );
+          const scope = { since: compactDate(rangeSince), until: rangeUntil ? compactDate(rangeUntil) : undefined };
+          const hermes = hermesFolders[id];
+          const { pricing: nextPricing, ...detail } =
+            hermes !== undefined
+              ? (await loadDeviceUsage(hermes, offline, scope)).report
+              : await loadUsage(
+                  id === "windows" ? null : id.slice(4),
+                  offline,
+                  false,
+                  scope,
+                  detailScope === "*" ? agentsToScan : [detailScope],
+                  folders,
+                );
           if (nextPricing) setPricing((current) => ({ ...current, ...nextPricing }));
           setDetails((current) => ({ ...current, [key]: { report: detail, requestedAt } }));
           setDetailErrors(({ [key]: _cleared, ...rest }) => rest);
@@ -197,7 +231,7 @@ export function usePeriodReports({
     return () => {
       cancelled = true;
     };
-  }, [rangeSince, rangeUntil, detailScope, activeKey, readableKey, detected, archiveReady, lastScan, scanningKey, offline, agentsToScan, folders, detailRetry]);
+  }, [rangeSince, rangeUntil, detailScope, activeKey, readableKey, detected, archiveReady, lastScan, scanningKey, offline, agentsToScan, folders, hermesKey, hermesReadKey, detailRetry]);
 
   return { effectivePeriod, range, localParts, localReport, navReport, resetRtd, resetSpend, report, detailError, detailFallback };
 }

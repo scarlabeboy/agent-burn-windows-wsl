@@ -35,6 +35,14 @@ const GLYPHS = {
       <path d="M7 7h.01M7 17h.01" />
     </>
   ),
+  // A screen with a smaller one beside it: every device together.
+  devices: (
+    <>
+      <path d="M17 8V6a1.6 1.6 0 0 0-1.6-1.6H3.6A1.6 1.6 0 0 0 2 6v8a1.6 1.6 0 0 0 1.6 1.6H12" />
+      <path d="M8 15.6V19M5.5 19.5H12" />
+      <rect x="15" y="11" width="7" height="10" rx="1.6" />
+    </>
+  ),
   subscription: (
     <>
       <rect x="2" y="5" width="20" height="14" rx="2" />

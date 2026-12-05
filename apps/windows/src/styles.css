@@ -288,6 +288,26 @@ button { cursor: pointer; }
 .nav.env .nav-label { flex: none; }
 /* The distribution list spans the pair under it, so a long distribution name fits. */
 .nav-pair + .nav-select { margin-left: 0; width: 100%; }
+/* A device: its name at the left and its total at the right, like the pages below. */
+.nav.env.device { justify-content: flex-start; gap: 8px; }
+.nav.env.device .nav-icon { width: 18px; }
+.nav.env.device .nav-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.nav.env.device .nav-line { gap: 8px; }
+.nav.env.device.sub { gap: 2px; }
+/* Under "Other devices": how many there are, or, folded, the one chosen inside. */
+.nav-fold-note { padding-left: 26px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav.on .nav-fold-note { color: inherit; }
+.nav-chevron { color: var(--muted); font-size: 12px; }
+.nav.on .nav-chevron { color: inherit; }
+/* The other devices sit under their group's line. */
+.nav.nav-sub, .nav-row.nav-sub { padding-left: 22px; }
+.nav-row.nav-sub .nav { padding-left: 10px; }
+/* This computer: a discreet frame titled "Current environment" (only the selection is coloured). */
+.nav-frame {
+  margin-top: 8px; padding: 6px; border: 1px solid var(--line); border-radius: 12px;
+  display: flex; flex-direction: column; gap: 2px;
+}
+.nav-frame-title { color: var(--muted); font-size: 11px; font-weight: 600; padding: 2px 6px 4px; }
 .nav-label { flex: 1; white-space: nowrap; }
 .nav-value { color: var(--muted); font-variant-numeric: tabular-nums; }
 .nav.on .nav-value { color: #fff; }

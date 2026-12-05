@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { readPeriod, readSeen, readTab, setAppLogo, writePeriod, writeSeen, writeSettings, writeTab } from "./api";
+import { readPeriod, readSeen, readStoredSelection, setAppLogo, writePeriod, writeSeen, writeSelection, writeSettings } from "./api";
 import { EmptyPeriod, LimitUsageSection, Pending, QuotaMissing, ReadingLimitSection, SignInNotices, noUsage } from "./AppNotices";
 import { totalBreakdown } from "./aggregate";
 import { archivedDays } from "./archive";
 import { hasUsage } from "./dailyArchive";
+import { deviceOf } from "./devices";
 import { EmptyState } from "./EmptyState";
 import { errorText } from "./errors";
 import { SUBSCRIPTIONS, SUPPORTED_HARNESSES, disabledHarnesses, groupHarnesses, scanAgents } from "./harnesses";
@@ -20,21 +21,23 @@ import {
   readingLimitOffReason,
   subscriptionOffReason,
 } from "./settingsHints";
-import { OVERVIEW, Sidebar } from "./Sidebar";
+import { choiceOf, idsOf, type Selection } from "./selection";
+import { OVERVIEW, Sidebar, type DeviceEntry } from "./Sidebar";
 import { allSignInEnded, signInAlerts, signInEndedAt } from "./signIn";
 import { loadedAtOf, reportOf } from "./sourceState";
 import { StatusBar, useAppVersion } from "./StatusBar";
 import { pickClaudeAccount, pickSubscription, withAccountSpend } from "./subscription";
 import { showPalette } from "./theme";
 import { Tooltip } from "./Tooltip";
-import { QUOTA_HARNESSES, type ModelPricing, type QuotaHarness, type QuotaReading, type Settings, type SourceId, type TabId, type UpdateSettings, type UsageReport } from "./types";
+import { QUOTA_HARNESSES, type ModelPricing, type QuotaHarness, type QuotaReading, type Settings, type SourceId, type SourceState, type TabId, type UpdateSettings, type UsageReport } from "./types";
 import { OldAppNotice } from "./OldAppNotice";
 import { UpdateDialog } from "./UpdateDialog";
 import { useUpdater } from "./updater";
 import { useCodexBackfill, useCodexLimitUsage } from "./useCodexHistory";
 import { useDesktopPreferences } from "./useDesktopPreferences";
 import { useNow } from "./useNow";
-import { usePeriodReports } from "./usePeriodReports";
+import { useDeviceReports } from "./useDeviceReports";
+import { sourceReport, usePeriodReports } from "./usePeriodReports";
 import { useQuotaReadings } from "./useQuotaReadings";
 import { useSourceDiscovery } from "./useSourceDiscovery";
 import { useTrayIntegration } from "./useTrayIntegration";
@@ -69,7 +72,7 @@ export default function App({ initialSettings, onThemeChange }: {
   // WSL distributions, detected (and kept running) as the settings ask.
   const detected = useSourceDiscovery(settings.wslRead, settings.wslMode);
   const [pricing, setPricing] = useState<Record<string, ModelPricing>>({});
-  const [storedTab, setStoredTab] = useState<TabId | null>(readTab);
+  const [storedSelection, setStoredSelection] = useState<Selection | null>(readStoredSelection);
   const [distro, setDistro] = useState<string | null>(null);
   const [page, setPage] = useState<string>(OVERVIEW);
   const [showSettings, setShowSettings] = useState(false);
@@ -103,15 +106,21 @@ export default function App({ initialSettings, onThemeChange }: {
   const agentsToScan = useMemo(() => (scanKey ? scanKey.split(",") : undefined), [scanKey]);
   const activeDistro = distros.find((entry) => entry.name === distro) ?? distros[0];
   const hasWsl = distros.length > 0;
-  // Windows alone when WSL is off or absent; otherwise the last tab, Computer on first run.
-  const tab: TabId = hasWsl ? (storedTab ?? "computer") : "windows";
-  const setTab = (next: TabId) => {
-    setStoredTab(next);
-    writeTab(next);
+  // Other devices (Settings › Other devices) and what the side bar has chosen among every device.
+  const devices = settings.devices ?? [];
+  const thisName = settings.thisDeviceName ?? text.app.computer;
+  const choice = choiceOf(storedSelection, devices, hasWsl);
+  const deviceOnly = choice.kind === "device";
+  // This computer's environment: Windows alone when WSL is off or absent; otherwise the last one
+  // chosen, Computer on first run. Every device counts all of this computer.
+  const tab: TabId = choice.kind === "this" ? choice.tab : hasWsl ? "computer" : "windows";
+  const select = (next: Selection) => {
+    setStoredSelection(next);
+    writeSelection(next);
   };
 
   // Archive first, then full scans of every readable source.
-  const { states, archiveReady, refresh, refreshRef, nextScan, pricingFallback } = useUsageReports({
+  const { states: usageStates, archiveReady, refresh, refreshRef, nextScan, autoScans, pricingFallback } = useUsageReports({
     settings,
     readableIds,
     agentsToScan,
@@ -119,6 +128,18 @@ export default function App({ initialSettings, onThemeChange }: {
     setPricing,
   });
   useCodexBackfill({ archiveReady, readableIds, disabled, disabledKey, detected });
+  // The other devices are read again with each automatic scan, and with ⟳.
+  const deviceReports = useDeviceReports({ devices, offline: settings.offline, archiveReady, tick: autoScans });
+  const states = useMemo<Record<string, SourceState>>(
+    () => ({ ...usageStates, ...deviceReports.states }),
+    [usageStates, deviceReports.states],
+  );
+  const deviceIds = deviceReports.ids;
+  const allDeviceIds = useMemo(() => Object.values(deviceIds).flat(), [deviceIds]);
+  const refreshAll = () => {
+    refresh();
+    deviceReports.reload();
+  };
 
   // Quotas off, or offline: no read at all; the readings already shown stay with their time.
   const quotasOn = quotasActive(settings);
@@ -163,9 +184,18 @@ export default function App({ initialSettings, onThemeChange }: {
     writeSettings(next);
   };
 
-  const label = (id: string) => (id === "windows" ? "Windows" : `WSL · ${id.slice(4)}`);
-  const activeIds: string[] =
-    tab === "windows" ? ["windows"] : tab === "wsl" ? (activeDistro ? [`wsl:${activeDistro.name}`] : []) : sourceIds;
+  // A source of this computer by its environment; another device's by its name first.
+  const label = (id: string) => {
+    const deviceId = deviceOf(id);
+    if (!deviceId) return id === "windows" ? "Windows" : `WSL · ${id.slice(4)}`;
+    const name = devices.find((device) => device.id === deviceId)?.name ?? deviceId;
+    const own = id.slice(`device:${deviceId}:`.length);
+    return id === `device:${deviceId}` ? name : own === "windows" ? `${name} · Windows` : `${name} · WSL · ${own.slice(4)}`;
+  };
+  // With every device, this computer's sources take its name too.
+  const partLabel = (id: string) => (choice.kind === "all" && !deviceOf(id) ? `${thisName} · ${label(id)}` : label(id));
+  const labelsKey = JSON.stringify([thisName, devices.map((device) => device.name)]);
+  const activeIds: string[] = idsOf(choice, sourceIds, activeDistro?.name, deviceIds);
   const activeKey = activeIds.join(",");
   // Every source of this tab answered and none has a harness or an archived day: a first launch,
   // or a machine where no supported agent was used yet. A stopped distribution never read yet has
@@ -187,6 +217,14 @@ export default function App({ initialSettings, onThemeChange }: {
   const staleNames = stoppedNames.filter((name) => reportOf(states[`wsl:${name}`]));
   const unreadNames = stoppedNames.filter((name) => !reportOf(states[`wsl:${name}`]));
   const pendingState = states[activeIds[0] ?? "windows"];
+  const pendingLabel =
+    choice.kind === "all"
+      ? text.app.theDevices
+      : choice.kind === "device"
+        ? label(activeIds[0] ?? `device:${choice.device.id}`)
+        : tab === "computer"
+          ? text.app.theComputer
+          : label(activeIds[0] ?? "windows");
   // A failed read keeps the previous figures on screen; the status bar says it failed.
   const failedId = readableIds.find((id) => states[id]?.status === "error");
   const failedState = failedId ? states[failedId] : undefined;
@@ -281,7 +319,7 @@ export default function App({ initialSettings, onThemeChange }: {
     trayWindow: settings.trayWindow,
     quotasOn,
     lang,
-    refresh,
+    refresh: refreshAll,
     refreshQuotas,
     multiHarnesses,
   });
@@ -290,6 +328,13 @@ export default function App({ initialSettings, onThemeChange }: {
     document.documentElement.lang = lang;
   }, [lang]);
 
+  const hermesFolders = useMemo(
+    () =>
+      Object.fromEntries(
+        devices.filter((device) => device.kind === "hermes").map((device) => [`device:${device.id}`, device.folder]),
+      ),
+    [JSON.stringify(devices)],
+  );
   const {
     effectivePeriod,
     range,
@@ -313,13 +358,16 @@ export default function App({ initialSettings, onThemeChange }: {
       states,
       disabled,
       disabledKey,
-      label,
+      label: partLabel,
+      labelsKey,
       archiveReady,
       detected,
       lastScan,
       offline: settings.offline,
       agentsToScan,
       folders: settings.dataFolders,
+      hermesFolders,
+      noDetailText: text.app.deviceNoDetail,
       setPricing,
     });
 
@@ -378,13 +426,13 @@ export default function App({ initialSettings, onThemeChange }: {
       if (event.ctrlKey && event.shiftKey) {
         if (quotasOn) refreshQuotas(true);
       } else if (!loading) {
-        refresh();
+        refreshAll();
         if (quotasOn) refreshQuotas(true);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [refreshQuotas, refresh, quotasOn, loading]);
+  }, [refreshQuotas, refresh, deviceReports.reload, quotasOn, loading]);
 
   // The sidebar always uses the locally filtered report, which lists every harness.
   // A report scanned before a harness was turned off (or from a stopped WSL) may still list it.
@@ -395,10 +443,10 @@ export default function App({ initialSettings, onThemeChange }: {
   const detectedNow = useMemo(
     () => [
       ...new Set(
-        sourceIds.flatMap((id) => reportOf(states[id])?.agents.map((agent) => agent.agent) ?? []),
+        [...sourceIds, ...allDeviceIds].flatMap((id) => reportOf(states[id])?.agents.map((agent) => agent.agent) ?? []),
       ),
     ],
-    [states, sourceIds],
+    [states, sourceIds, allDeviceIds],
   );
   useEffect(() => {
     const fresh = detectedNow.filter((id) => !seen.includes(id) && !disabled.includes(id));
@@ -423,6 +471,8 @@ export default function App({ initialSettings, onThemeChange }: {
   // Claude Code and Codex sign-ins to renew in every source read, whatever the tab: the side bar
   // flags them.
   const signIns = quotasOn ? signInAlerts(readableIds, quotas, quotaErrors, nowMs) : [];
+  // Another device alone has no quota: this computer's sign-ins are not its concern.
+  const shownSignIns = deviceOnly ? [] : signIns;
   const pageErrors = activeIds
     .filter((id) => readableIds.includes(id as SourceId))
     .map((id) => quotaErrors[`${id}|${page}`]);
@@ -445,10 +495,27 @@ export default function App({ initialSettings, onThemeChange }: {
     setPage(id);
     setShowSettings(false);
   };
-  const openTab = (id: TabId) => {
-    setTab(id);
+  const openSelection = (next: Selection) => {
+    select(next);
     setShowSettings(false);
   };
+
+  // Each device's total in the side bar, over the period of the side bar (see `navReport`).
+  const navRange = resetRtd ? null : range;
+  const costs = useMemo(() => {
+    const result = new Map<string, number>();
+    for (const id of [...sourceIds, ...allDeviceIds]) {
+      const base = reportOf(states[id]);
+      if (base) result.set(id, sourceReport(base, archivedDays(id), disabled, navRange).totals.totalCost);
+    }
+    return result;
+  }, [states, sourceIds, allDeviceIds, disabledKey, navRange?.since, navRange?.until]);
+  const costOf = (ids: string[]) => ids.reduce((sum, id) => sum + (costs.get(id) ?? 0), 0);
+  const deviceEntries: DeviceEntry[] = devices.map((device) => {
+    const ids = deviceIds[device.id] ?? [];
+    const wsl = ids.find((id) => id.includes(":wsl:"));
+    return { device, cost: costOf(ids), wsl: wsl?.slice(wsl.indexOf(":wsl:") + 5) };
+  });
 
   const header = showSettings ? (
     <div className="page-head">
@@ -469,11 +536,15 @@ export default function App({ initialSettings, onThemeChange }: {
         )}
       </h1>
       <p className="muted page-sub">
-        {tab === "computer"
-          ? text.app.subComputer
-          : tab === "wsl"
-            ? `WSL · ${activeDistro?.name ?? ""}`
-            : text.app.subWindows}{" "}
+        {choice.kind === "all"
+          ? text.app.subAll
+          : choice.kind === "device"
+            ? `${choice.device.name}${choice.part === "windows" ? " · Windows" : choice.part === "wsl" ? " · WSL" : ""}`
+            : tab === "computer"
+              ? text.app.subComputer
+              : tab === "wsl"
+                ? `WSL · ${activeDistro?.name ?? ""}`
+                : text.app.subWindows}{" "}
         · {periodLabel(effectivePeriod)}
         {period === "rtd" && effectivePeriod === "all" && text.app.rtdNote}
       </p>
@@ -485,7 +556,12 @@ export default function App({ initialSettings, onThemeChange }: {
       <Sidebar
         tabs={tabs}
         tab={tab}
-        openTab={openTab}
+        choice={choice}
+        onSelect={openSelection}
+        devices={deviceEntries}
+        allCost={devices.length > 0 ? costOf([...sourceIds, ...allDeviceIds]) : undefined}
+        thisName={thisName}
+        thisCost={costOf(sourceIds)}
         distros={distros}
         activeDistro={activeDistro}
         onDistro={setDistro}
@@ -500,7 +576,7 @@ export default function App({ initialSettings, onThemeChange }: {
         }
         nowMs={nowMs}
         otherAgents={otherAgents}
-        signIns={signIns}
+        signIns={shownSignIns}
         palette={settings.palette}
       />
 
@@ -525,7 +601,7 @@ export default function App({ initialSettings, onThemeChange }: {
             <button
               className="icon"
               onClick={() => {
-                refresh();
+                refreshAll();
                 if (quotasOn) refreshQuotas(true);
               }}
               disabled={loading}
@@ -568,21 +644,24 @@ export default function App({ initialSettings, onThemeChange }: {
             stoppedNames.length > 0 && !pendingState ? (
               <div className="notice">{text.app.wslOffNoData(stoppedNames.join(", "))}</div>
             ) : (
-              <Pending
-                state={pendingState}
-                label={tab === "computer" ? text.app.theComputer : label(activeIds[0] ?? "windows")}
-              />
+              <Pending state={pendingState} label={pendingLabel} />
             )
           ) : (
             <Page>
               {staleNames.length > 0 && <div className="notice">{text.app.wslOffStale(staleNames.join(", "))}</div>}
               {unreadNames.length > 0 && <div className="notice">{text.app.wslOffNoData(unreadNames.join(", "))}</div>}
-              {tab === "computer" && localParts.length < sourceIds.length - stoppedNames.length && (
-                <div className="notice error">{text.app.partial}</div>
+              {activeIds.length > 1 && localParts.length < activeIds.length - stoppedNames.length && (
+                <div className="notice error">{choice.kind === "this" ? text.app.partial : text.app.partialDevices}</div>
               )}
               {page === OVERVIEW && hasNoData ? (
                 <EmptyState
-                  where={text.app.emptyWhere[tab]}
+                  where={
+                    choice.kind === "all"
+                      ? text.app.emptyWhereAll
+                      : choice.kind === "device"
+                        ? text.app.emptyWhereDevice(choice.device.name)
+                        : text.app.emptyWhere[tab]
+                  }
                   harnesses={SUPPORTED_HARNESSES.map(agentLabel)}
                   disabledCount={disabled.length}
                 />
@@ -591,7 +670,7 @@ export default function App({ initialSettings, onThemeChange }: {
               ) : page === OVERVIEW ? (
                 <>
                   <Stats report={report} label={text.app.allHarnesses} period={periodLabel(effectivePeriod)} />
-                  {tab === "computer" && <EnvironmentSplit parts={localParts} />}
+                  {activeIds.length > 1 && <EnvironmentSplit parts={localParts} />}
                   <div className="grid">
                     <SpendChart
                       key={effectivePeriod}
@@ -606,9 +685,11 @@ export default function App({ initialSettings, onThemeChange }: {
               ) : (
                 <>
                   {(page === "claude" || page === "codex") && (
-                    <SignInNotices alerts={signIns.filter((alert) => alert.harness === page)} nowMs={nowMs} />
+                    <SignInNotices alerts={shownSignIns.filter((alert) => alert.harness === page)} nowMs={nowMs} />
                   )}
+                  {/* Another device alone: costs and tokens only, no quota nor subscription. */}
                   {(page === "claude" || page === "codex") &&
+                    !deviceOnly &&
                     pageCards.length === 0 &&
                     // An ended sign-in is said by its own notice above, with what to do.
                     !onlySignInEnded &&
@@ -651,7 +732,7 @@ export default function App({ initialSettings, onThemeChange }: {
                       />
                     );
                   })}
-                  {(page === "claude" || page === "codex") && pageMultiSummary && (
+                  {(page === "claude" || page === "codex") && !deviceOnly && pageMultiSummary && (
                     <MultiSubscriptionCard
                       harness={page}
                       summary={pageMultiSummary}
@@ -661,7 +742,7 @@ export default function App({ initialSettings, onThemeChange }: {
                       nowMs={nowMs}
                     />
                   )}
-                  {(page === "claude" || page === "codex") && !pageMultiSummary && (
+                  {(page === "claude" || page === "codex") && !deviceOnly && !pageMultiSummary && (
                     <SubscriptionCard
                       harness={page}
                       sub={withPlanProfile(withAccountSpend(pickSubscription(sourceReports, page), accountReadings))}
@@ -675,6 +756,7 @@ export default function App({ initialSettings, onThemeChange }: {
                       (0.16 % for a day that used 7 % of it): the chart would mislead, so it goes.
                       With no readable source in the tab (WSL off), nothing would ever be read. */}
                   {page === "codex" &&
+                    !deviceOnly &&
                     !pageCards.some((card) => isMonthly(card.weekly.window.windowMinutes)) &&
                     (limitUsageOffReason(settings) || activeIds.some((id) => readableIds.includes(id as SourceId))) && (
                     <LimitUsageSection
@@ -687,7 +769,7 @@ export default function App({ initialSettings, onThemeChange }: {
                       label={label}
                     />
                   )}
-                  {page === "claude" && <ReadingLimitSection offReason={readingLimitOffReason(settings)} />}
+                  {page === "claude" && !deviceOnly && <ReadingLimitSection offReason={readingLimitOffReason(settings)} />}
                   {range && (!selected || noUsage(selected.totalTokens, selected.totalCost)) ? (
                     <EmptyPeriod period={periodLabel(effectivePeriod)} harness={agentLabel(page)} />
                   ) : selected ? (
