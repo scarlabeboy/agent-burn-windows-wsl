@@ -8,8 +8,9 @@ automatically.
 
 The app reads Claude Code, Codex, OpenCode and the other supported harnesses on native Windows,
 and inside WSL if you use it, and shows usage, cost and subscription quotas for each
-environment or for the whole computer. It runs the CLI from `rust/` as a sidecar and renders
-its JSON. The cost calculation is Agent Burn's; this fork changes the CLI in these places:
+environment or for the whole computer. From copies of their files, it can also add the
+usage and cost of other computers and of a Hermes server ([Other devices](#other-devices)).
+It runs the CLI from `rust/` as a sidecar and renders its JSON. The cost calculation is Agent Burn's; this fork changes the CLI in these places:
 
 - the Codex 5-hour window, and the end of the Claude Code sign-in and of the Codex access, in
   the quota reading;
@@ -74,7 +75,8 @@ and your prompts, conversations and file paths never leave the machine.
 the supported harnesses (Claude Code, Codex, OpenCode, Cursor…), and, for the subscription
 quotas, the sign-in each harness already stored (for example `~/.claude/.credentials.json` or
 `~/.codex/auth.json`). It also reads the Claude Code and Codex folders you add in Settings ›
-Data folders, for usage only. By default it never writes to those files, and never renews a sign-in.
+Data folders, for usage only, and the copies you put in the folders of Settings › Other
+devices. By default it never writes to those files, and never renews a sign-in.
 One setting, off by default, changes that for Claude Code: **Renew the Claude Code sign-in**
 lets it renew an expired sign-in in `~/.claude/.credentials.json`, as Claude Code itself does.
 Turn it on only if you use the Claude apps without the `claude` command: the apps never renew
@@ -101,7 +103,8 @@ release.
 **What it writes**:
 
 - its settings and history in `%LOCALAPPDATA%\dev.scarlabeboy.aiusageradar`;
-- short-lived scan files in `%TEMP%\ai-usage-radar`, and the installer of each update in
+- short-lived scan files in `%TEMP%\ai-usage-radar`, among them the copy of a Hermes
+  database it scans (never the folder of another device), and the installer of each update in
   `%TEMP%\ai-usage-radar\updates`, emptied at the next launch;
 - the CLI's cache of the last Claude quota reading, `~/.cache/ai-usage-radar/claude-usage.json`,
   in your Windows user folder and in the home folder of each WSL distribution it reads (up to
@@ -113,6 +116,35 @@ release.
 
 Nothing else is changed in your WSL distributions; "Kept running" only keeps WSL awake while
 the app is open. The uninstaller does not remove the CLI's cache files.
+
+## Other devices
+
+The app can show the usage and cost of other computers next to this one's (Settings › Other
+devices, up to 10). It never connects to them: it reads copies of their files that you put in a
+folder of this computer (a synced folder, a network share…), at launch, at each automatic
+refresh and with ⟳. Making those copies is up to you, with the tool of your choice.
+
+![All devices: this computer and another PC added up](apps/windows/docs/devices.jpg)
+
+- **Another Windows PC running AI Usage Radar**: copy its `daily-metrics.json` and
+  `report-cache.json`, which are on that PC in
+  `%LOCALAPPDATA%\dev.scarlabeboy.aiusageradar\archive`. The app shows its Windows and WSL
+  figures, kept in memory only. It reads only that PC's own sources, never the devices that PC
+  shows itself, so two PCs that read each other are not counted twice.
+- **A Hermes server**: put in the folder a copy of its database made on the server with
+  `sqlite3 ~/.hermes/state.db ".backup state.db"`, not a copy of the file in use. The app scans a
+  copy of it with the CLI and keeps its days in its history, like this computer's, so they stay
+  when the copy is replaced.
+
+The side bar then has **All devices**, which adds everything up, each other device, and this
+computer with its Windows and WSL pair. A device shows usage and cost only: no quota,
+subscription or sign-in (All devices keeps this computer's quotas). Another PC's files only
+hold its last full report and its daily totals, so a chosen period shows its totals without
+the per-model detail; a Hermes copy is scanned for each period.
+
+A device's figures are as recent as its last copy, whose date its page gives. When the copy is
+more than 2 days old or could not be read, an orange clock marks the device in the side bar and
+a notice says so; the figures shown are then those of the last read that worked.
 
 ## Moving from Agent Burn Windows
 

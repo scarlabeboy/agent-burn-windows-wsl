@@ -25,6 +25,10 @@ OpenAI announced for it.
 |---|---|
 | ![Settings](docs/settings.jpg) | ![Quota icon and tooltip in the notification area](docs/tray.jpg) |
 
+All devices, with another PC read from copies of its files (Settings › Other devices):
+
+![All devices: this computer and another PC added up](docs/devices.jpg)
+
 ## For testers
 
 What the app does on your PC, in short:
@@ -157,6 +161,11 @@ app is not 1.0 yet.
 
 Keep this list up to date when a change adds or removes one.
 
+- Other devices (Settings › Other devices) are read from copies the user makes; the app never
+  fetches them, so their figures are only as recent as the last copy. Another PC's
+  `daily-metrics.json` and `report-cache.json` hold its daily totals and last full report: a
+  period has no per-model detail there, and its quotas are not shown. A Hermes copy is scanned
+  with the CLI (`HERMES_HOME` set to a copy in the temp folder), so its per-period detail exists.
 - Costs are API-equivalent values from the CLI's price table, not a bill. When the current
   prices cannot be downloaded, the status bar says **Built-in prices**: the costs then use the
   prices built into the version, where recent models may cost $0.
