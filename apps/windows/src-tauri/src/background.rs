@@ -54,6 +54,53 @@ pub fn show_main(app: &AppHandle) {
     }
 }
 
+/// Gives the window a taskbar identity of its own. Launched with a Start menu or desktop shortcut
+/// that carries the app's identity, the window is tied to it and Windows shows the shortcut's blue
+/// icon on its taskbar button, whatever `set_app_logo` sets; with its own, the button follows the
+/// colour theme like the title bar. Set while the window is still hidden.
+#[cfg(windows)]
+pub fn set_window_identity(app: &AppHandle) {
+    use std::mem::ManuallyDrop;
+    use windows::{
+        core::PWSTR,
+        Win32::{
+            Storage::EnhancedStorage::PKEY_AppUserModel_ID,
+            System::{
+                Com::StructuredStorage::{PROPVARIANT, PROPVARIANT_0, PROPVARIANT_0_0, PROPVARIANT_0_0_0},
+                Variant::VT_LPWSTR,
+            },
+            UI::Shell::PropertiesSystem::{IPropertyStore, SHGetPropertyStoreForWindow},
+        },
+    };
+
+    let Some(hwnd) = main_window(app).and_then(|window| window.hwnd().ok()) else {
+        return;
+    };
+    let mut id: Vec<u16> = format!("{}.window", app.config().identifier)
+        .encode_utf16()
+        .chain(Some(0))
+        .collect();
+    // Points at `id`, which outlives it; never cleared, as Windows did not allocate the text.
+    let value = ManuallyDrop::new(PROPVARIANT {
+        Anonymous: PROPVARIANT_0 {
+            Anonymous: ManuallyDrop::new(PROPVARIANT_0_0 {
+                vt: VT_LPWSTR,
+                wReserved1: 0,
+                wReserved2: 0,
+                wReserved3: 0,
+                Anonymous: PROPVARIANT_0_0_0 { pwszVal: PWSTR(id.as_mut_ptr()) },
+            }),
+        },
+    });
+    // SAFETY: a live window of this process; the store copies the value before `id` is dropped.
+    // A failure only leaves the blue icon on the taskbar button.
+    unsafe {
+        if let Ok(store) = SHGetPropertyStoreForWindow::<IPropertyStore>(hwnd) {
+            let _ = store.SetValue(&PKEY_AppUserModel_ID, &*value);
+        }
+    }
+}
+
 /// The tray menu in the page's language; it starts in French until the page sends its words.
 fn tray_menu(app: &AppHandle, open: &str, refresh: &str, quit: &str) -> tauri::Result<Menu<tauri::Wry>> {
     let open = MenuItem::with_id(app, "open", open, true, None::<&str>)?;
@@ -292,8 +339,9 @@ fn logo(app: &AppHandle) -> Option<Image<'static>> {
     }
 }
 
-/// The colour theme chosen in the page. The title bar and the tray logo follow it; the exe,
-/// Start menu and pinned taskbar icons keep the blue one Windows reads from the exe.
+/// The colour theme chosen in the page. The title bar, the taskbar button (see
+/// `set_window_identity`) and the tray logo follow it; the exe, Start menu and pinned taskbar
+/// icons keep the blue one Windows reads from the exe, and a pinned app's button shows its pin's.
 #[tauri::command]
 pub fn set_app_logo(app: AppHandle, palette: String) -> Result<(), String> {
     let index = THEME_LOGOS.iter().position(|(name, _)| *name == palette);

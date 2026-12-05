@@ -24,6 +24,8 @@ tauri-plugin-dialog = "2"
 # Job object: the processes that keep WSL awake end with the app, even if it crashes.
 # Registry: whether any WSL distribution is registered, before running wsl.exe.
 windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_System_JobObjects", "Win32_System_Registry"] }
+# The window's own taskbar identity (background.rs). Tauri already builds this version.
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Storage_EnhancedStorage", "Win32_System_Com_StructuredStorage", "Win32_System_Variant", "Win32_UI_Shell_PropertiesSystem"] }
 
 [profile.release]
 opt-level = "s"

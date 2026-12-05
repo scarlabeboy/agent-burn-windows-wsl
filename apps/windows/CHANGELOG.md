@@ -16,6 +16,7 @@ Corrections, Retiré); the app shows the block of its language. Older sections a
 
 ### Fixes
 - Extra Claude Code or Codex folders set by a Windows environment variable are no longer counted a second time under each WSL distribution.
+- The app's taskbar button follows the colour theme again. Started from the Start menu or a desktop shortcut, it kept the blue icon. Pinned to the taskbar, it still shows the pin's blue icon.
 
 #### Français
 
@@ -25,6 +26,7 @@ Corrections, Retiré); the app shows the block of its language. Older sections a
 
 ### Corrections
 - Les dossiers Claude Code ou Codex supplémentaires indiqués par une variable d'environnement Windows ne sont plus comptés une seconde fois dans chaque distribution WSL.
+- Le bouton de l'application dans la barre des tâches suit de nouveau le thème de couleur. Lancée depuis le menu Démarrer ou un raccourci du bureau, elle gardait l'icône bleue. Épinglée à la barre des tâches, elle garde l'icône bleue de l'épingle.
 
 ## 0.9.1
 

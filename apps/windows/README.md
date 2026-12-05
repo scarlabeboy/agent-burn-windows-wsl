@@ -210,3 +210,8 @@ Keep this list up to date when a change adds or removes one.
 - The remembered WSL user name of a distribution is never checked again.
 - The installer is not code-signed, so Windows SmartScreen or an antivirus may warn about it.
   Updates are still checked against the release key.
+- The colour theme changes the logo in the window, its title bar, its taskbar button and the
+  notification area (when it shows the logo rather than a quota). The exe, the Start menu and a
+  taskbar pin keep the blue icon Windows takes from the exe. A pinned app keeps one button, which
+  shows the pin's blue icon, whether it was pinned from the Start menu or from its button; after
+  it is unpinned, the button stays blue until the app is restarted.

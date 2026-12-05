@@ -201,6 +201,9 @@ fn main() {
             std::thread::spawn(cli::clean_stale_temp);
             // The installers of earlier updates (see updates.rs).
             updates::clean_later();
+            // Before anything can show the window (the tray's menu included).
+            #[cfg(windows)]
+            background::set_window_identity(app.handle());
             background::build_tray(app.handle())?;
             // Here, in the launch that goes on running: with two first launches, the one that
             // copied may be the one that leaves.
