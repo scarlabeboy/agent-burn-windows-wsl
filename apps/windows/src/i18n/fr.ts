@@ -267,6 +267,9 @@ export const fr = {
     body: "L'ancienne application Agent Burn Windows est encore installée. AI Usage Radar la remplace : vous pouvez la désinstaller. D'ici là, évitez de faire tourner les deux, car chacune lit les quotas en ligne.",
     dataCopied:
       "Vos réglages et votre historique ont été copiés ici : dans son désinstalleur, vous pouvez cocher « Supprimer les données de l'application ».",
+    chosenFolder:
+      "Agent Burn Windows était dans un dossier de votre choix ; AI Usage Radar s'est installé dans le dossier par défaut. Pour le déplacer, lancez son installeur, choisissez de désinstaller d'abord en gardant les données, puis votre dossier, et réactivez « Lancer au démarrage de Windows » dans les Réglages.",
+    download: "Télécharger l'installeur",
     uninstall: "Désinstaller l'ancienne application",
     guide: "En savoir plus",
     uninstallFailed: "Le désinstalleur ne s'est pas ouvert. Désinstallez-la depuis Paramètres > Applications.",

@@ -256,7 +256,7 @@ export const setTrayTooltip = (text: string) => invoke<void>("set_tray_tooltip",
 export const setTrayIcon = (rgba: number[] | null, size: number) =>
   invoke<void>("set_tray_icon", { rgba, size });
 /** Agent Burn Windows, this app's earlier name: still installed, and whether its data was copied here. */
-export type OldApp = { installed: boolean; dataCopied: boolean };
+export type OldApp = { installed: boolean; dataCopied: boolean; chosenFolder: boolean };
 export const oldApp = () => invoke<OldApp>("old_app");
 /** Opens its own uninstaller, where the user confirms. */
 export const uninstallOldApp = () => invoke<void>("uninstall_old_app");

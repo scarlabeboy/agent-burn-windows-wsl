@@ -2,7 +2,7 @@ import { openUrl } from "@tauri-apps/plugin-opener";
 import { useEffect, useState } from "react";
 import { oldApp, uninstallOldApp, type OldApp } from "./api";
 import { t } from "./i18n";
-import { MOVING_URL } from "./updater";
+import { LATEST_RELEASE_URL, MOVING_URL } from "./updater";
 
 /** How long the button stays off after a click, while the old uninstaller opens. */
 const OPENING_MS = 8000;
@@ -45,6 +45,14 @@ export function OldAppNotice() {
         {text.body}
         {state.dataCopied && ` ${text.dataCopied}`}
       </div>
+      {state.chosenFolder && (
+        <div>
+          {text.chosenFolder}{" "}
+          <button className="link" onClick={() => void openUrl(LATEST_RELEASE_URL)}>
+            {text.download}
+          </button>
+        </div>
+      )}
       <div className="old-app-actions">
         <button
           className="btn primary"

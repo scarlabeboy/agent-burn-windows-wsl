@@ -207,6 +207,15 @@ fn uninstaller_path(command: &str) -> Option<PathBuf> {
     (name == "uninstall.exe").then_some(path)
 }
 
+/// Whether the old app was installed in a folder the user chose: this app's installer does not
+/// know that folder and installs into its default one, `%LOCALAPPDATA%\AI Usage Radar`.
+fn in_chosen_folder(uninstaller: &Path, local: &Path) -> bool {
+    let folder = |path: &Path| path.to_string_lossy().trim_end_matches('\\').to_lowercase();
+    uninstaller
+        .parent()
+        .is_some_and(|parent| folder(parent) != folder(&local.join(OLD_PRODUCT)))
+}
+
 /// Whether Agent Burn Windows started with Windows: its startup entry exists and was not turned
 /// off in the Task Manager.
 pub fn old_started_with_windows() -> bool {
@@ -227,13 +236,17 @@ pub struct OldApp {
     installed: bool,
     /// Its data was copied here, so its uninstaller may delete its own.
     data_copied: bool,
+    /// It was installed in a folder the user chose, not where this app went.
+    chosen_folder: bool,
 }
 
 #[tauri::command]
 pub fn old_app() -> OldApp {
+    let uninstaller = old_uninstaller().filter(|path| path.is_file());
     OldApp {
-        installed: old_uninstaller().is_some_and(|path| path.is_file()),
+        installed: uninstaller.is_some(),
         data_copied: data_was_copied(&crate::archive::data_directory()),
+        chosen_folder: uninstaller.is_some_and(|path| in_chosen_folder(&path, &crate::archive::local_data())),
     }
 }
 
@@ -503,5 +516,16 @@ mod tests {
         assert_eq!(uninstaller_path(r"C:\Apps\Agent Burn Windows\Uninstall.exe").is_some(), true);
         assert_eq!(uninstaller_path(r#""C:\Windows\System32\cmd.exe" /c del""#), None);
         assert_eq!(uninstaller_path(""), None);
+    }
+
+    #[test]
+    fn a_folder_other_than_the_default_one_was_chosen() {
+        let local = Path::new(r"C:\Users\me\AppData\Local");
+        let default = Path::new(r"C:\Users\me\AppData\Local\Agent Burn Windows\uninstall.exe");
+        assert!(!in_chosen_folder(default, local));
+        // The registry may spell it with another case.
+        assert!(!in_chosen_folder(Path::new(r"c:\users\ME\appdata\local\agent burn windows\uninstall.exe"), local));
+        assert!(in_chosen_folder(Path::new(r"D:\Apps\Agent Burn Windows\uninstall.exe"), local));
+        assert!(in_chosen_folder(Path::new(r"C:\Users\me\AppData\Local\Tools\uninstall.exe"), local));
     }
 }

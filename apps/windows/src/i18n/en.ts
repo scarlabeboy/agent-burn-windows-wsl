@@ -263,6 +263,9 @@ export const en: Strings = {
     body: "The old Agent Burn Windows app is still installed. AI Usage Radar replaces it: you can uninstall it. Until then, avoid running both, as each one reads the quotas online.",
     dataCopied:
       "Your settings and history were copied here: in its uninstaller, you can tick “Delete the application data”.",
+    chosenFolder:
+      "Agent Burn Windows was in a folder you chose; AI Usage Radar went into the default one. To move it, run its installer, choose to uninstall first while keeping the data, pick your folder, then turn “Start with Windows” back on in Settings.",
+    download: "Download the installer",
     uninstall: "Uninstall the old app",
     guide: "Learn more",
     uninstallFailed: "The uninstaller did not open. Uninstall it from Settings > Apps.",

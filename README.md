@@ -130,6 +130,12 @@ next to the old one, which you then uninstall with one click:
   (`%LOCALAPPDATA%\dev.scarlabeboy.agent-burn-windows`) stays as a backup.
 - If Agent Burn Windows was pinned to the taskbar, pin AI Usage Radar again: Windows does not
   let an app pin itself.
+- AI Usage Radar always installs into the default folder (`%LOCALAPPDATA%\AI Usage Radar`),
+  even if Agent Burn Windows was in a folder you chose; from 0.9.2 the notice says so. To move
+  it: download the installer from the [latest release](https://github.com/scarlabeboy/ai-usage-radar/releases/latest)
+  and run it, choose to uninstall first (leave "Delete the application data" unticked), pick
+  your folder, then turn **Start with Windows** back on in Settings: the uninstall removes it.
+  Settings and history are kept.
 
 ## Uninstalling
 
