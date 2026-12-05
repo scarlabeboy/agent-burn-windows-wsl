@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { readDataFolders, type DataFolders } from "./dataFolders";
+import { readDeviceName, readDevices, type DeviceFiles, type DeviceKind } from "./devices";
 import { isLang } from "./i18n";
 import type { LimitUsageDay } from "./limitUsage";
 import { readMultiAccount } from "./multiAccount";
@@ -53,6 +54,21 @@ export const loadUsage = (
 
 /** Whether `path` holds data of `harness` (an extra folder chosen in the settings). */
 export const checkDataFolder = (harness: string, path: string) => invoke<boolean>("check_data_folder", { harness, path });
+
+/** Rejects with a code (`device-…`, devices.rs) when `path` cannot be added as a device of `kind`. */
+export const checkDeviceFolder = (kind: DeviceKind, path: string) => invoke<void>("check_device_folder", { kind, path });
+
+/** The archive files another AI Usage Radar left in `folder` (see `deviceData`). */
+export const loadDeviceFiles = (folder: string) => invoke<DeviceFiles>("read_device_files", { folder });
+
+/** A scan of the Hermes copy in `folder`, with the date of that copy in ms. */
+export const loadDeviceUsage = (folder: string, offline: boolean, scope: UsageScope = {}) =>
+  invoke<{ report: UsageReport; copiedAt: number | null }>("load_device_usage", {
+    folder,
+    offline,
+    since: scope.since ?? null,
+    until: scope.until ?? null,
+  });
 
 /** Weekly Codex limit used per day by surface and model (empty when it cannot be read). */
 export const loadLimitUsage = (distro: string | null) =>
@@ -153,6 +169,8 @@ export function readSettings(): Settings {
     // Checked line by line: a damaged value would break the settings page or the plan total.
     const multiAccount = readMultiAccount(stored.multiAccount);
     const dataFolders = readDataFolders(stored.dataFolders);
+    const devices = readDevices(stored.devices);
+    const thisDeviceName = readDeviceName(stored.thisDeviceName);
     // A switch saved as anything but true or false (a damaged file) takes its default: a text
     // "offline" would otherwise reach the CLI and fail every scan.
     const switches = Object.fromEntries(
@@ -172,6 +190,8 @@ export function readSettings(): Settings {
       trayWindow,
       multiAccount,
       dataFolders,
+      devices,
+      thisDeviceName,
     };
   } catch {
     return defaults;

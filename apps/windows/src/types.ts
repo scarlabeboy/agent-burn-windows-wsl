@@ -1,3 +1,4 @@
+import type { Device } from "./devices";
 import type { HarnessStates } from "./harnesses";
 import type { Lang } from "./i18n";
 
@@ -181,6 +182,10 @@ export interface Settings {
   multiAccount?: Partial<Record<QuotaHarness, MultiAccountConfig>>;
   /** Extra folders read on Windows besides the usual one, per harness (usage only, never quotas). */
   dataFolders?: Partial<Record<"claude" | "codex", string[]>>;
+  /** Other computers whose usage the user copies into a folder (Settings › Other devices). */
+  devices?: Device[];
+  /** This computer's name in the side bar, once chosen; until then the default one. */
+  thisDeviceName?: string;
 }
 
 /** One account declared by hand: an optional name and a plan of `PLAN_CATALOG`, or none chosen yet. */

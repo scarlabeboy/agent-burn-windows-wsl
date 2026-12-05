@@ -326,14 +326,7 @@ pub fn run_summary(
     if value {
         command.arg("--value");
     }
-    for (flag, date) in [("--since", &scope.since), ("--until", &scope.until)] {
-        if let Some(date) = date {
-            if !is_compact_date(date) {
-                return Err(format!("invalid date '{date}'"));
-            }
-            command.args([flag, date]);
-        }
-    }
+    add_dates(&mut command, scope.since.as_deref(), scope.until.as_deref())?;
     if !scope.agents.is_empty() {
         if !scope.agents.iter().all(|agent| is_agent_name(agent)) {
             return Err("invalid harness name".to_string());
@@ -362,6 +355,52 @@ pub fn run_summary(
     })?;
     run_json(command, distro, "summary", deadline)
 }
+
+/// The period of a scan, in compact dates (`YYYYMMDD`), checked before reaching the CLI.
+fn add_dates(command: &mut Command, since: Option<&str>, until: Option<&str>) -> Result<(), String> {
+    for (flag, date) in [("--since", since), ("--until", until)] {
+        if let Some(date) = date {
+            if !is_compact_date(date) {
+                return Err(format!("invalid date '{date}'"));
+            }
+            command.args([flag, date]);
+        }
+    }
+    Ok(())
+}
+
+/// A scan of the Hermes copy of another device (Settings › Other devices): Hermes only, no quota,
+/// plan or extra folder. It reads a copy of the database made in the app's temp folder, so the
+/// user's folder is never written to (SQLite may add files next to a database it opens) and a
+/// copy replaced meanwhile by their transfer tool does not matter. The folder may be on a network
+/// share: the copy runs within the time limit.
+pub fn run_device_summary(
+    folder: &str,
+    offline: bool,
+    since: Option<&str>,
+    until: Option<&str>,
+) -> Result<Value, String> {
+    let mut command = cli_command(
+        locate_cli()?,
+        &["summary", "--json", "--no-color", "--agents", "hermes"],
+    );
+    add_dates(&mut command, since, until)?;
+    if offline {
+        command.arg("--offline");
+    }
+    let deadline = Instant::now() + TIMEOUT;
+    let source = PathBuf::from(folder);
+    let (command, _snapshot) = within(None, deadline, move || {
+        let (home, snapshot) = snapshot_files("hermes", "device", &source, &HERMES_FILES)
+            .unwrap_or((source, Snapshot(None)));
+        command.env("HERMES_HOME", home);
+        Ok((command, snapshot))
+    })?;
+    run_json(command, Some("device"), "summary", deadline)
+}
+
+/// Hermes' database and the files SQLite keeps beside it; only the first one is required.
+const HERMES_FILES: [&str; 3] = ["state.db", "state.db-wal", "state.db-shm"];
 
 /// Preparations of a WSL source that outlived their run and still hang, by `stall_key`.
 static STALLED: Mutex<BTreeMap<String, usize>> = Mutex::new(BTreeMap::new());
@@ -559,31 +598,35 @@ fn run_json(
 /// Returns the directory OpenCode should read (the copy, or the original when there is none to
 /// copy) and the guard that deletes the copy. Each run has its own copy.
 fn snapshot_opencode(distro: &str, source: &str) -> (String, Snapshot) {
-    let source_dir = Path::new(source);
-    if !source_dir.join("opencode.db").is_file() {
-        return (source.to_string(), Snapshot(None));
+    match snapshot_files("opencode", distro, Path::new(source), &["opencode.db", "opencode.db-wal", "opencode.db-shm"]) {
+        Some((copy, guard)) => (copy.to_string_lossy().into_owned(), guard),
+        None => (source.to_string(), Snapshot(None)),
     }
-    let Ok(temp) = temp_directory() else {
-        return (source.to_string(), Snapshot(None));
-    };
-    let target = temp.join(format!(
-        "abf-opencode-{}-{}-{}",
+}
+
+/// Copies the files `names` of `source_dir` into a folder of its own in the app's temp folder,
+/// `abf-<kind>-<pid>-<run>-<tag>`, and returns it with the guard that deletes it. `None` when the
+/// first file is missing or a copy fails: whatever was copied is removed at once.
+fn snapshot_files(kind: &str, tag: &str, source_dir: &Path, names: &[&str]) -> Option<(PathBuf, Snapshot)> {
+    if !source_dir.join(names.first()?).is_file() {
+        return None;
+    }
+    let target = temp_directory().ok()?.join(format!(
+        "abf-{kind}-{}-{}-{}",
         std::process::id(),
         NEXT_RUN.fetch_add(1, Ordering::SeqCst),
-        distro.replace(['/', '\\'], "_")
+        tag.replace(['/', '\\'], "_")
     ));
-    if fs::create_dir(&target).is_err() {
-        return (source.to_string(), Snapshot(None));
-    }
+    fs::create_dir(&target).ok()?;
     // From here the guard removes whatever was copied, including after a failed copy.
     let guard = Snapshot(Some(target.clone()));
-    for name in ["opencode.db", "opencode.db-wal", "opencode.db-shm"] {
+    for name in names {
         let from = source_dir.join(name);
         if from.is_file() && copy_new(&from, &target.join(name)).is_err() {
-            return (source.to_string(), guard);
+            return None;
         }
     }
-    (target.to_string_lossy().into_owned(), guard)
+    Some((target, guard))
 }
 
 fn copy_new(source: &Path, target: &Path) -> io::Result<u64> {
@@ -611,7 +654,7 @@ pub fn clean_stale_temp() {
 fn is_temp_name(name: &str, directory: bool) -> bool {
     let numeric = |value: &str| !value.is_empty() && value.bytes().all(|byte| byte.is_ascii_digit());
     if directory {
-        let Some(rest) = name.strip_prefix("abf-opencode-") else {
+        let Some(rest) = name.strip_prefix("abf-opencode-").or_else(|| name.strip_prefix("abf-hermes-")) else {
             return false;
         };
         let mut parts = rest.splitn(3, '-');
@@ -948,6 +991,9 @@ mod tests {
         assert!(is_temp_name("abf-123-claude-windows-0.json", false));
         assert!(is_temp_name("abf-123-codex-windows-0.json", false));
         assert!(is_temp_name("abf-opencode-123-7-Ubuntu-24.04", true));
+        assert!(is_temp_name("abf-hermes-123-7-device", true));
+        assert!(is_temp_name("abf-123-summary-device-3.json", false));
+        assert!(!is_temp_name("abf-hermes-device", true));
         assert!(!is_temp_name("abf-notes.json", false));
         assert!(!is_temp_name("abf-x-summary-windows-0.json", false));
         assert!(!is_temp_name("abf-123-notes-windows-0.json", false));

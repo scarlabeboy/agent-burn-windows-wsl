@@ -13,18 +13,18 @@ interface QuotaStore {
   backfilled: Record<string, number>;
 }
 
-interface CachedReport {
+export interface CachedReport {
   report: UsageReport;
   loadedAt: number;
 }
 
-interface ReportStore {
+export interface ReportStore {
   version: 1;
   sources: Record<string, CachedReport>;
 }
 
 /** Per source: every day of every harness seen in a full scan (see dailyArchive). Kept forever. */
-interface DailyStore {
+export interface DailyStore {
   version: 1;
   sources: Record<string, DayStore>;
 }
@@ -141,7 +141,7 @@ function migrateLegacy() {
 
 const isObject = (value: unknown) => typeof value === "object" && value !== null;
 /** A plain object used as a dictionary: an array would lose its entries when saved. */
-const isDict = (value: unknown): value is Record<string, unknown> => isObject(value) && !Array.isArray(value);
+export const isDict = (value: unknown): value is Record<string, unknown> => isObject(value) && !Array.isArray(value);
 const finite = (value: unknown) => typeof value === "number" && Number.isFinite(value);
 
 /**
@@ -158,7 +158,7 @@ const validQuota = (value: QuotaStore) =>
   ) &&
   (value.backfilled === undefined || isDict(value.backfilled));
 
-const validReports = (value: ReportStore) =>
+export const validReports = (value: ReportStore) =>
   isDict(value?.sources) &&
   Object.values(value.sources).every(
     (cached) =>
@@ -181,7 +181,7 @@ const validReports = (value: ReportStore) =>
       isObject(cached.report.totals),
   );
 
-const validDaily = (value: DailyStore) =>
+export const validDaily = (value: DailyStore) =>
   isDict(value?.sources) &&
   Object.values(value.sources).every(
     (agents) =>

@@ -4,6 +4,7 @@ mod archive;
 mod backfill;
 mod background;
 mod cli;
+mod devices;
 #[cfg(windows)]
 mod job;
 mod keepalive;
@@ -61,6 +62,42 @@ async fn check_data_folder(harness: String, path: String) -> bool {
     tauri::async_runtime::spawn_blocking(move || cli::holds_data(&harness, &path))
         .await
         .unwrap_or(false)
+}
+
+/// Whether `path` can be added as another device of `kind` ("windows" or "hermes"); the error is
+/// a code the page words (`devices.rs`). Run apart, like `check_data_folder`.
+#[tauri::command]
+async fn check_device_folder(kind: String, path: String) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        devices::check_folder(&kind, &path, &archive::data_directory())
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+/// The archive files another AI Usage Radar left in `folder`, with the date of the copy.
+#[tauri::command]
+async fn read_device_files(folder: String) -> Result<Value, String> {
+    tauri::async_runtime::spawn_blocking(move || devices::read_files(&folder))
+        .await
+        .map_err(|error| error.to_string())?
+}
+
+/// A scan of the Hermes copy in `folder`: `{ report, copiedAt }`, the date of the copy in ms.
+#[tauri::command]
+async fn load_device_usage(
+    folder: String,
+    offline: bool,
+    since: Option<String>,
+    until: Option<String>,
+) -> Result<Value, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let copied_at = devices::hermes_copied_at(&folder)?;
+        let report = cli::run_device_summary(&folder, offline, since.as_deref(), until.as_deref())?;
+        Ok(serde_json::json!({ "report": report, "copiedAt": copied_at }))
+    })
+    .await
+    .map_err(|error| error.to_string())?
 }
 
 /// Live subscription limits (5-hour session and weekly) for one harness and source.
@@ -223,6 +260,9 @@ fn main() {
             detect_sources,
             load_usage,
             check_data_folder,
+            check_device_folder,
+            read_device_files,
+            load_device_usage,
             load_quota,
             load_limit_usage,
             archive_read,
